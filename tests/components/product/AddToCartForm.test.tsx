@@ -330,3 +330,26 @@ describe('AddToCartForm custom bundle picker', () => {
     expect(bundleHost(container)).toBeNull();
   });
 });
+
+describe('AddToCartForm product options', () => {
+  // Once Twilight is loaded (any client-side navigation), the element runs as soon
+  // as it enters the page, and fetches its own options when it has none by then.
+  it('has its options and product id before the element enters the page', async () => {
+    const onConnect = vi.fn();
+    customElements.define(
+      'salla-product-options',
+      class extends HTMLElement {
+        connectedCallback() {
+          onConnect(this.getAttribute('options'), this.getAttribute('product-id'));
+        }
+      }
+    );
+    (window as unknown as { salla: unknown }).salla = {};
+    const options = [{ id: 1, name: 'Country', type: 'country', details: [] }];
+
+    render(<AddToCartForm product={makeProduct({ options: options as never })} />);
+
+    await waitFor(() => expect(onConnect).toHaveBeenCalled());
+    expect(onConnect).toHaveBeenCalledWith(JSON.stringify(options), '266863684');
+  });
+});
