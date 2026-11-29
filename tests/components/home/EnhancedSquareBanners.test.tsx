@@ -41,22 +41,37 @@ describe('EnhancedSquareBanners', () => {
     expect(banners.length).toBe(3);
   });
 
-  it('adds the overlay to a titled banner missing its description or url', () => {
+  it('with show_overlay on, overlays banners that have text only', () => {
     const { container } = render(
       <EnhancedSquareBanners
         data={{
+          show_overlay: true,
           banners: [
-            { image: 'a.jpg', title: 'No url', description: 'Desc' },
-            { image: 'b.jpg', url: '/b', title: 'No description' },
-            { image: 'c.jpg', url: '/c' },
+            { image: 'a.jpg', url: '/a', title: 'Complete', description: 'Desc' },
+            { image: 'b.jpg', url: '/b', title: 'Title only' },
+            { image: 'c.jpg', url: '/c', description: 'Desc only' },
+            { image: 'd.jpg', url: '/d' },
           ],
         }}
       />
     );
-    const [noUrl, noDescription, untitled] = Array.from(container.querySelectorAll('.banner-entry'));
-    expect(noUrl.className).toContain('has-overlay');
-    expect(noDescription.className).toContain('has-overlay');
-    expect(untitled.className).not.toContain('has-overlay');
+    const [complete, titleOnly, descriptionOnly, textless] = Array.from(
+      container.querySelectorAll('.banner-entry')
+    );
+    expect(complete.className).toContain('has-overlay');
+    expect(titleOnly.className).toContain('has-overlay');
+    expect(descriptionOnly.className).toContain('has-overlay');
+    expect(textless.className).not.toContain('has-overlay');
+  });
+
+  it.each([3, 5])('adds no overlay by default (%i banners)', (count) => {
+    const banners = Array.from({ length: count }, (_, i) => ({
+      image: `${i}.jpg`,
+      title: `Title ${i}`,
+      description: 'Desc',
+    }));
+    const { container } = render(<EnhancedSquareBanners data={{ banners }} />);
+    expect(container.querySelector('.has-overlay, .enhanced-square-banner--overlay')).toBeNull();
   });
 
   // TD-18336: a fixed-page link comes with its kind and no url.
@@ -68,12 +83,6 @@ describe('EnhancedSquareBanners', () => {
     );
     // One banner: the plain grid, not the five-banner mosaic.
     expect(container.querySelector('.banner-entry')?.getAttribute('href')).toBe('/offers');
-  });
-
-  it('removes the overlay from a banner with a title, description and url', () => {
-    const { container } = render(<EnhancedSquareBanners data={{ banners: mockBanners }} />);
-    const banner = container.querySelector('.banner-entry');
-    expect(banner?.className).not.toContain('has-overlay');
   });
 
   it('renders banner title', () => {
@@ -172,20 +181,22 @@ describe('EnhancedSquareBanners', () => {
       expect(last.querySelector('.enhanced-square-banner__cta')).toBeNull();
     });
 
-    it('overlays incomplete banners with text; a textless photo gets none', () => {
+    it('with show_overlay on, overlays banners that have text only', () => {
       const banners = [
         fiveBanners[0],
-        { ...fiveBanners[1], url: undefined },
-        { ...fiveBanners[2], title: undefined },
-        { ...fiveBanners[3], description: undefined },
+        { ...fiveBanners[1], title: undefined, description: undefined },
+        { ...fiveBanners[2], description: undefined },
+        { ...fiveBanners[3], title: undefined },
         { image: 'br.jpg' },
       ];
-      const { container } = render(<EnhancedSquareBanners data={{ banners }} />);
+      const { container } = render(
+        <EnhancedSquareBanners data={{ banners, show_overlay: true }} />
+      );
       const overlaid = Array.from(container.querySelectorAll('.enhanced-square-banner')).map(
         (banner) => banner.classList.contains('enhanced-square-banner--overlay')
       );
-      // complete; title+desc no url; desc only; title only; textless
-      expect(overlaid).toEqual([false, true, true, true, false]);
+      // complete; textless; title only; description only; textless
+      expect(overlaid).toEqual([true, false, true, true, false]);
     });
 
     it('names an untitled banner by its own text, or "Discover now" when it has none', () => {

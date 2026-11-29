@@ -1885,6 +1885,17 @@
                     "selected": false
                 },
                 {
+                    "type": "boolean",
+                    "icon": "sicon-toggle-off",
+                    "label": "إظهار طبقة التعتيم (Overlay)",
+                    "description": "تساعد على إظهار النصوص بشكل أوضح عند تداخلها مع صورة الخلفية.",
+                    "id": "show_overlay",
+                    "format": "switch",
+                    "required": false,
+                    "value": false,
+                    "selected": false
+                },
+                {
                     "id": "banners",
                     "type": "collection",
                     "format": "collection",
