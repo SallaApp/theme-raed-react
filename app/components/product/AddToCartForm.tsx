@@ -4,10 +4,6 @@ import { SallaCountDown } from '@salla.sa/twilight-components-react/count-down';
 import { SallaFileUpload } from '@salla.sa/twilight-components-react/file-upload';
 import { SallaGifting } from '@salla.sa/twilight-components-react/gifting';
 import { SallaMultipleBundleProduct } from '@salla.sa/twilight-components-react/multiple-bundle-product';
-// Use the eager (non-deferred) Core export: product options are an essential form
-// control, and the deferred wrapper's visibility-triggered hydration races with the
-// gallery's image layout shift and gets stuck on the skeleton, so options never appear.
-import { SallaProductOptionsCore as SallaProductOptions } from '@salla.sa/twilight-components-react/product-options';
 import { SallaProductSizeGuide } from '@salla.sa/twilight-components-react/product-size-guide';
 import { SallaQuantityInput } from '@salla.sa/twilight-components-react/quantity-input';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
@@ -438,8 +434,10 @@ export function AddToCartForm({
 
   // stable ref: an inline arrow re-runs on every render and resets the user's selection
   const optionsRef = useCallback(
-    (el: { setOptionsData?: (data: never[]) => void } | null) =>
-      void el?.setOptionsData?.(product.options as never[]),
+    (el: HTMLElement | null) =>
+      void (
+        el as (HTMLElement & { setOptionsData?: (data: never[]) => void }) | null
+      )?.setOptionsData?.(product.options as never[]),
     [product.options]
   );
 
@@ -493,12 +491,16 @@ export function AddToCartForm({
 
       {showProductOptions && product.options && product.options.length > 0 && (
         <ProductOptionsPanel options={product.options as PanelOption[]}>
-          <SallaProductOptions
+          {/* The raw tag, not the React wrapper: the wrapper sets props after the
+              element is on the page. With Twilight already loaded the element has
+              run by then, finds no options and fetches its own, which lack the
+              stock data a digital card's values are listed from. */}
+          <salla-product-options
             key={product.id}
             // constructor-only options parse: push data via ref on client remount
             ref={optionsRef}
             options={JSON.stringify(product.options)}
-            productId={product.id}
+            product-id={product.id}
           />
         </ProductOptionsPanel>
       )}
