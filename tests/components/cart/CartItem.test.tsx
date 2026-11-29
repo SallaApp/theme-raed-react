@@ -238,6 +238,7 @@ describe('CartItem move to wishlist (logged in)', () => {
   const deleteItem = vi.fn(() => Promise.resolve());
   const updateItem = vi.fn(() => Promise.resolve());
   const success = vi.fn();
+  const error = vi.fn();
   const dispatch = vi.fn();
   let originalSalla: unknown;
 
@@ -249,7 +250,7 @@ describe('CartItem move to wishlist (logged in)', () => {
     originalSalla = (window as { salla?: unknown }).salla;
     (window as { salla?: unknown }).salla = {
       cart: { deleteItem, updateItem },
-      notify: { success },
+      notify: { success, error },
       event: { dispatch },
     };
   });
@@ -257,7 +258,7 @@ describe('CartItem move to wishlist (logged in)', () => {
   afterEach(() => {
     userState.isLoggedIn = false;
     (window as { salla?: unknown }).salla = originalSalla;
-    [deleteItem, updateItem, success, dispatch].forEach((m) => m.mockClear());
+    [deleteItem, updateItem, success, error, dispatch].forEach((m) => m.mockClear());
   });
 
   const clickDelete = () => fireEvent.click(screen.getByLabelText('common.elements.remove'));
@@ -318,6 +319,16 @@ describe('CartItem move to wishlist (logged in)', () => {
     });
     expect(deleteItem).not.toHaveBeenCalled();
     expect(success).not.toHaveBeenCalled();
+    expect(error).toHaveBeenCalledWith('pages.cart.move_to_wishlist_failed');
+  });
+
+  it('asks to remove when 0 is typed in the quantity box and it loses focus', () => {
+    render(<CartItem item={item} />);
+    const input = screen.getByLabelText('pages.products.quantity');
+    fireEvent.change(input, { target: { value: '0' } });
+    fireEvent.blur(input);
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    expect(updateItem).not.toHaveBeenCalled();
   });
 
   it('keeps the item when the wishlist add throws', async () => {

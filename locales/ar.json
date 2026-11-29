@@ -3,6 +3,7 @@
   "pages.cart.remove_item_body": "احفظه في قائمة الأمنيات بدلاً من حذفه، وعد إليه متى أردت.",
   "pages.cart.move_to_wishlist": "انقله إلى قائمة الأمنيات بدل الحذف",
   "pages.cart.remove_item": "حذف من السلة",
+  "pages.cart.move_to_wishlist_failed": "تعذر نقل المنتج إلى المفضلة",
   "pages.cart.moved_to_wishlist": "تم اضافة المنتج للمفضله",
   "pages.cart.total": "الإجمالي",
   "pages.cart.empty": "السلة فارغة",

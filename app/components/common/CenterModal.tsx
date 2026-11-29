@@ -39,7 +39,7 @@ export function CenterModal({ open, onClose, title, description, image, children
   return createPortal(
     // react-doctor-disable-next-line react-doctor/prefer-html-dialog
     <div
-      className="fixed inset-0 z-[210] flex items-end justify-center md:items-center md:p-4"
+      className="fixed inset-0 z-[230] flex items-end justify-center md:items-center md:p-4"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -58,7 +58,7 @@ export function CenterModal({ open, onClose, title, description, image, children
           {image}
           <div className="min-w-0 flex-1 pt-1">
             <h3 className="text-xl font-bold text-gray-900">{title}</h3>
-            {description && <p className="mt-2 max-w-[360px] text-base leading-7 text-gray-500">{description}</p>}
+            {description && <p className="mt-2 max-w-[300px] text-base leading-7 text-gray-500">{description}</p>}
           </div>
           <button
             type="button"

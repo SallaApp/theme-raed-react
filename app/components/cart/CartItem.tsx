@@ -136,7 +136,11 @@ function CartQuantity({
               setDraft(digits);
             }
           }}
-          onBlur={() => setDraft(null)}
+          onBlur={() => {
+            // Typing 0 (and leaving) at the lowest quantity asks to remove, like "-" at 1.
+            if (draft && parseInt(draft, 10) === 0) onRemoveRequest?.();
+            setDraft(null);
+          }}
         />
         <button
           type="button"
@@ -286,6 +290,7 @@ export function CartItem({ item, isFirst = false, onMutated }: CartItemProps) {
   // stale `updateItem` for an id that's already gone. Set synchronously in
   // `handleDelete`, before the delete request even starts.
   const deletingRef = useRef(false);
+  const movingRef = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
 
   const changeQuantity = useCallback(
@@ -341,11 +346,15 @@ export function CartItem({ item, isFirst = false, onMutated }: CartItemProps) {
 
   // Wishlist first, cart removal only once it succeeded.
   const moveToWishlist = async () => {
+    if (movingRef.current) return;
+    movingRef.current = true;
     emit('cart::move_to_wishlist.clicked');
     setConfirmOpen(false);
     try {
-      if (!wishlist.has(item.product_id) && !(await wishlist.add(item.product_id))) return;
+      if (!wishlist.has(item.product_id) && !(await wishlist.add(item.product_id))) throw new Error('add failed');
     } catch {
+      movingRef.current = false;
+      window.salla?.notify?.error?.(t('pages.cart.move_to_wishlist_failed', 'Could not move to wishlist'));
       return;
     }
     window.salla?.notify?.success(t('pages.cart.moved_to_wishlist', 'Moved to wishlist'));

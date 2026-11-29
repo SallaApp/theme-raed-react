@@ -3,6 +3,7 @@
   "pages.cart.remove_item_body": "Save it to your wishlist instead of deleting it, and come back to it whenever you like.",
   "pages.cart.move_to_wishlist": "Move to wishlist instead of removing",
   "pages.cart.remove_item": "Remove from cart",
+  "pages.cart.move_to_wishlist_failed": "Could not move to wishlist",
   "pages.cart.moved_to_wishlist": "Moved to wishlist",
   "pages.cart.total": "Total",
   "pages.cart.empty": "Your cart is empty",
