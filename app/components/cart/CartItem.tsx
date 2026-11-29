@@ -449,7 +449,7 @@ export function CartItem({ item, isFirst = false, onMutated }: CartItemProps) {
             <Image
               src={item.product_image}
               alt={item.product_name}
-              className="h-14 w-14 shrink-0 rounded-lg border border-gray-200 object-cover"
+              className="h-[72px] w-[72px] shrink-0 rounded-xl border border-gray-200 object-cover"
               aspectRatio="1/1"
             />
           ) : undefined
@@ -457,19 +457,19 @@ export function CartItem({ item, isFirst = false, onMutated }: CartItemProps) {
       >
         <button
           type="button"
-          className="btn btn--primary !flex-none !rounded-full gap-2 !py-3.5"
+          className="btn btn--primary !flex-none !rounded-full gap-2 !py-3.5 !text-base !font-semibold"
           onClick={moveToWishlist}
         >
+          <HeartIcon aria-hidden="true" className="h-5 w-5" />
           {t('pages.cart.move_to_wishlist', 'Move to wishlist instead of removing')}
-          <HeartIcon aria-hidden="true" />
         </button>
         <button
           type="button"
-          className="btn !flex-none !rounded-full gap-2 !py-3.5 border border-red-200 bg-white text-red-800 hover:bg-red-50 !opacity-100"
+          className="btn !flex-none !rounded-full gap-2 !py-3.5 !text-base !font-semibold border border-red-200 bg-white text-red-800 hover:bg-red-50 !opacity-100"
           onClick={removeOnly}
         >
+          <Delete01Icon aria-hidden="true" className="h-5 w-5 text-gray-400" />
           {t('pages.cart.remove_item', 'Remove from cart')}
-          <Delete01Icon aria-hidden="true" />
         </button>
       </CenterModal>
     </form>

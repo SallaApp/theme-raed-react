@@ -48,7 +48,7 @@ export function CenterModal({ open, onClose, title, description, image, children
       <div
         ref={ref}
         tabIndex={-1}
-        className="relative w-full rounded-t-2xl bg-white p-6 pb-[max(1.5rem,var(--safe-bottom))] shadow-2xl md:max-w-xl md:rounded-2xl"
+        className="relative w-full rounded-t-2xl bg-white p-[30px] pb-[max(30px,var(--safe-bottom))] shadow-2xl md:max-w-[566px] md:rounded-3xl"
       >
         <span
           className="mx-auto mb-4 block h-1 w-10 rounded-full bg-gray-200 md:hidden"
@@ -57,12 +57,12 @@ export function CenterModal({ open, onClose, title, description, image, children
         <div className="flex items-start gap-4">
           {image}
           <div className="min-w-0 flex-1 pt-1">
-            <h3 className="text-lg font-bold text-gray-900">{title}</h3>
-            {description && <p className="mt-1 text-sm leading-6 text-gray-500">{description}</p>}
+            <h3 className="text-xl font-bold text-gray-900">{title}</h3>
+            {description && <p className="mt-2 max-w-[360px] text-base leading-7 text-gray-500">{description}</p>}
           </div>
           <button
             type="button"
-            className="shrink-0 p-1 text-gray-900"
+            className="shrink-0 p-1 text-gray-400"
             aria-label={t('blocks.header.close', 'Close')}
             onClick={onClose}
           >
