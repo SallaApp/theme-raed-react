@@ -18,8 +18,8 @@ vi.mock('@salla.sa/twilight-theme-engine/hooks/useWishlist', () => ({
   useWishlist: () => ({ has: (id: number) => wishlistState.ids.includes(id), add: wishlistState.add }),
 }));
 
-vi.mock('../../../app/components/common/BottomSheet', () => ({
-  BottomSheet: ({ open, onClose, children }: { open: boolean; onClose: () => void; children?: unknown }) =>
+vi.mock('../../../app/components/common/CenterModal', () => ({
+  CenterModal: ({ open, onClose, children }: { open: boolean; onClose: () => void; children?: unknown }) =>
     open ? (
       <div role="dialog">
         <button onClick={onClose}>close</button>

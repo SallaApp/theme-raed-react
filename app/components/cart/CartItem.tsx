@@ -7,7 +7,7 @@ import { useWishlist } from '@salla.sa/twilight-theme-engine/hooks/useWishlist';
 import { Link, Image } from '@salla.sa/twilight-theme-engine/common';
 import { SallaCartItemOffers } from '@salla.sa/twilight-components-react/cart-item-offers';
 import { Delete01Icon, MinusIcon, PlusIcon } from '../icons';
-import { BottomSheet } from '../common/BottomSheet';
+import { CenterModal } from '../common/CenterModal';
 import { ProductOptionsPanel, type PanelOption } from '../common/ProductOptionsPanel';
 
 interface CartItemProps {
@@ -436,23 +436,36 @@ export function CartItem({ item, isFirst = false, onMutated }: CartItemProps) {
         )}
       </section>
 
-      <BottomSheet
+      <CenterModal
         open={confirmOpen}
         onClose={() => setConfirmOpen(false)}
         title={t('pages.cart.remove_item_title', 'Remove from cart?')}
+        image={
+          item.product_image ? (
+            <Image
+              src={item.product_image}
+              alt={item.product_name}
+              className="w-14 h-14 rounded-lg border border-gray-200 object-cover"
+              aspectRatio="1/1"
+            />
+          ) : undefined
+        }
       >
-        <p className="mb-4">
-          {t('pages.cart.remove_item_body', 'Do you really want to remove this item from cart?')}
+        <p className="mt-1 mb-4 text-sm text-gray-500">
+          {t(
+            'pages.cart.remove_item_body',
+            'Save it to your wishlist instead of deleting it, and come back to it whenever you like.'
+          )}
         </p>
         <div className="flex flex-col gap-2">
           <button type="button" className="btn btn--primary" onClick={moveToWishlist}>
-            {t('pages.cart.move_to_wishlist', 'Move to Wishlist')}
+            {t('pages.cart.move_to_wishlist', 'Move to wishlist instead of removing')}
           </button>
-          <button type="button" className="btn btn--outline" onClick={removeOnly}>
-            {t('pages.cart.remove_item', 'Remove')}
+          <button type="button" className="btn btn--outline text-red-800" onClick={removeOnly}>
+            {t('pages.cart.remove_item', 'Remove from cart')}
           </button>
         </div>
-      </BottomSheet>
+      </CenterModal>
     </form>
   );
 }

@@ -1,7 +1,7 @@
 {
-  "pages.cart.remove_item_title": "حذف المنتج من سلة التسوق",
-  "pages.cart.remove_item_body": "هل تريد حذف المنتج من سلة التسوق؟",
-  "pages.cart.move_to_wishlist": "اضافة للأمنيات",
+  "pages.cart.remove_item_title": "إزالة المنتج من السلة؟",
+  "pages.cart.remove_item_body": "احفظه في قائمة الأمنيات بدلاً من حذفه، وعد إليه متى أردت.",
+  "pages.cart.move_to_wishlist": "انقله إلى قائمة الأمنيات بدل الحذف",
   "pages.cart.remove_item": "حذف من السلة",
   "pages.cart.moved_to_wishlist": "تم اضافة المنتج للمفضله",
   "pages.cart.total": "الإجمالي",
