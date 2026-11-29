@@ -227,6 +227,9 @@
 
   .s-product-card-content-title {
     @apply mb-1 text-base;
+    /* A name with a word longer than the card (`يييي…`, a long SKU) wraps inside the card
+       instead of running across the cards beside it, as Twig Raed's `break-word` did. */
+    overflow-wrap: anywhere;
   }
 }
 
