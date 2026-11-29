@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeAll, afterEach } from 'vitest';
-import { render, waitFor, fireEvent } from '@testing-library/react';
+import { act, render, waitFor, fireEvent } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import type { Product } from '@salla.sa/twilight-theme-engine/types';
 import { AddToCartForm } from '../../../app/components/product/AddToCartForm';
@@ -55,6 +55,28 @@ const makeProduct = (overrides: Partial<Product> = {}): Product =>
 
 const quantityHost = (container: HTMLElement) =>
   container.querySelector('salla-quantity-input') as HTMLElement | null;
+
+describe('AddToCartForm order fields', () => {
+  it.each([
+    { type: 'booking', optionForms: 0 },
+    { type: 'product', optionForms: 1 },
+  ] as const)(
+    'renders $optionForms order forms for a $type product',
+    async ({ type, optionForms }) => {
+      const ready = Promise.resolve();
+      (window as unknown as { salla: unknown }).salla = { onReady: () => ready };
+      const product = makeProduct({
+        type,
+        options: [{ id: 1, name: 'Full name', type: 'text', required: true, details: [] }],
+      });
+      const { container } = render(<AddToCartForm product={product} />);
+      await act(() => ready);
+
+      await waitFor(() => expect(container.querySelector('salla-add-product-button')).toBeTruthy());
+      expect(container.querySelectorAll('salla-product-options')).toHaveLength(optionForms);
+    }
+  );
+});
 
 describe('AddToCartForm quantity field', () => {
   it('puts name and max on the salla-quantity-input host as attributes', async () => {
