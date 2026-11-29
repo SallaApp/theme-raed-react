@@ -468,6 +468,9 @@ export function AddToCartForm({
 
   const hasPreorder = Boolean(product.has_preorder_campaign && product.preorder);
 
+  // The booking page collects its own order fields after the shopper selects Book now.
+  const showProductOptions = product.type !== 'booking' && optionsReady;
+
   // `has_bundle_products` is a Twig-presenter field: the product API this theme reads
   // (ProductTransformerV2) never sends it, so gate on the group data itself instead.
   const hasBundleSections = Boolean(
@@ -488,7 +491,7 @@ export function AddToCartForm({
 
       {formStartSlot}
 
-      {optionsReady && product.options && product.options.length > 0 && (
+      {showProductOptions && product.options && product.options.length > 0 && (
         <ProductOptionsPanel options={product.options as PanelOption[]}>
           <SallaProductOptions
             key={product.id}
