@@ -10,13 +10,14 @@ interface CenterModalProps {
   open: boolean;
   onClose: () => void;
   title: string;
+  description?: string;
   /** Optional thumbnail beside the title. */
   image?: ReactNode;
   children: ReactNode;
 }
 
 /** Centered confirmation popup over a backdrop. Portalled to `<body>`. */
-export function CenterModal({ open, onClose, title, image, children }: CenterModalProps) {
+export function CenterModal({ open, onClose, title, description, image, children }: CenterModalProps) {
   const { t } = useTranslation();
   const ref = useRef<HTMLDivElement>(null);
 
@@ -38,7 +39,7 @@ export function CenterModal({ open, onClose, title, image, children }: CenterMod
   return createPortal(
     // react-doctor-disable-next-line react-doctor/prefer-html-dialog
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 z-[210] flex items-end justify-center md:items-center md:p-4"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -47,23 +48,28 @@ export function CenterModal({ open, onClose, title, image, children }: CenterMod
       <div
         ref={ref}
         tabIndex={-1}
-        className="relative w-full max-w-md rounded-2xl bg-white p-5 shadow-xl"
+        className="relative w-full rounded-t-2xl bg-white p-6 pb-[max(1.5rem,var(--safe-bottom))] shadow-2xl md:max-w-xl md:rounded-2xl"
       >
-        <div className="flex items-start gap-3">
+        <span
+          className="mx-auto mb-4 block h-1 w-10 rounded-full bg-gray-200 md:hidden"
+          aria-hidden="true"
+        />
+        <div className="flex items-start gap-4">
           {image}
-          <div className="flex-1">
-            <h3 className="text-base font-bold text-gray-900">{title}</h3>
+          <div className="min-w-0 flex-1 pt-1">
+            <h3 className="text-lg font-bold text-gray-900">{title}</h3>
+            {description && <p className="mt-1 text-sm leading-6 text-gray-500">{description}</p>}
           </div>
           <button
             type="button"
-            className="p-1 text-gray-900"
+            className="shrink-0 p-1 text-gray-900"
             aria-label={t('blocks.header.close', 'Close')}
             onClick={onClose}
           >
             <CloseIcon aria-hidden="true" />
           </button>
         </div>
-        {children}
+        <div className="mt-6 flex flex-col gap-3">{children}</div>
       </div>
     </div>,
     document.body

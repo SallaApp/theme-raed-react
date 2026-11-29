@@ -6,7 +6,7 @@ import { useUser } from '@salla.sa/twilight-theme-engine/hooks/useUser';
 import { useWishlist } from '@salla.sa/twilight-theme-engine/hooks/useWishlist';
 import { Link, Image } from '@salla.sa/twilight-theme-engine/common';
 import { SallaCartItemOffers } from '@salla.sa/twilight-components-react/cart-item-offers';
-import { Delete01Icon, MinusIcon, PlusIcon } from '../icons';
+import { Delete01Icon, HeartIcon, MinusIcon, PlusIcon } from '../icons';
 import { CenterModal } from '../common/CenterModal';
 import { ProductOptionsPanel, type PanelOption } from '../common/ProductOptionsPanel';
 
@@ -440,31 +440,37 @@ export function CartItem({ item, isFirst = false, onMutated }: CartItemProps) {
         open={confirmOpen}
         onClose={() => setConfirmOpen(false)}
         title={t('pages.cart.remove_item_title', 'Remove from cart?')}
+        description={t(
+          'pages.cart.remove_item_body',
+          'Save it to your wishlist instead of deleting it, and come back to it whenever you like.'
+        )}
         image={
           item.product_image ? (
             <Image
               src={item.product_image}
               alt={item.product_name}
-              className="w-14 h-14 rounded-lg border border-gray-200 object-cover"
+              className="h-14 w-14 shrink-0 rounded-lg border border-gray-200 object-cover"
               aspectRatio="1/1"
             />
           ) : undefined
         }
       >
-        <p className="mt-1 mb-4 text-sm text-gray-500">
-          {t(
-            'pages.cart.remove_item_body',
-            'Save it to your wishlist instead of deleting it, and come back to it whenever you like.'
-          )}
-        </p>
-        <div className="flex flex-col gap-2">
-          <button type="button" className="btn btn--primary" onClick={moveToWishlist}>
-            {t('pages.cart.move_to_wishlist', 'Move to wishlist instead of removing')}
-          </button>
-          <button type="button" className="btn btn--outline text-red-800" onClick={removeOnly}>
-            {t('pages.cart.remove_item', 'Remove from cart')}
-          </button>
-        </div>
+        <button
+          type="button"
+          className="btn btn--primary !flex-none !rounded-full gap-2 !py-3.5"
+          onClick={moveToWishlist}
+        >
+          {t('pages.cart.move_to_wishlist', 'Move to wishlist instead of removing')}
+          <HeartIcon aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          className="btn !flex-none !rounded-full gap-2 !py-3.5 border border-red-200 bg-white text-red-800 hover:bg-red-50 !opacity-100"
+          onClick={removeOnly}
+        >
+          {t('pages.cart.remove_item', 'Remove from cart')}
+          <Delete01Icon aria-hidden="true" />
+        </button>
       </CenterModal>
     </form>
   );

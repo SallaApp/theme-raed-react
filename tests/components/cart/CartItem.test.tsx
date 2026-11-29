@@ -19,14 +19,32 @@ vi.mock('@salla.sa/twilight-theme-engine/hooks/useWishlist', () => ({
 }));
 
 vi.mock('../../../app/components/common/CenterModal', () => ({
-  CenterModal: ({ open, onClose, children }: { open: boolean; onClose: () => void; children?: unknown }) =>
+  CenterModal: ({
+    open,
+    onClose,
+    title,
+    description,
+    image,
+    children,
+  }: {
+    open: boolean;
+    onClose: () => void;
+    title?: string;
+    description?: string;
+    image?: unknown;
+    children?: unknown;
+  }) =>
     open ? (
       <div role="dialog">
         <button onClick={onClose}>close</button>
+        {image as never}
+        <h3>{title}</h3>
+        <p>{description}</p>
         {children as never}
       </div>
     ) : null,
 }));
+
 
 vi.mock('@salla.sa/twilight-theme-engine/hooks/useMoney', () => ({
   useMoney: () => ({ format: (amount: unknown) => String(amount) }),
