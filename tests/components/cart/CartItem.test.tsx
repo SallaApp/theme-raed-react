@@ -18,33 +18,33 @@ vi.mock('@salla.sa/twilight-theme-engine/hooks/useWishlist', () => ({
   useWishlist: () => ({ has: (id: number) => wishlistState.ids.includes(id), add: wishlistState.add }),
 }));
 
-vi.mock('../../../app/components/common/CenterModal', () => ({
-  CenterModal: ({
-    open,
-    onClose,
-    title,
-    description,
-    image,
+vi.mock('@salla.sa/twilight-theme-engine/hooks', () => ({
+  useIsClient: () => true,
+}));
+
+vi.mock('@salla.sa/twilight-components-react/modal', () => ({
+  SallaModal: ({
+    visible,
+    onModalVisibilityChanged,
+    'modal-title': title,
+    subTitle,
     children,
   }: {
-    open: boolean;
-    onClose: () => void;
-    title?: string;
-    description?: string;
-    image?: unknown;
+    visible: boolean;
+    onModalVisibilityChanged: (e: { detail: boolean }) => void;
+    'modal-title'?: string;
+    subTitle?: string;
     children?: unknown;
   }) =>
-    open ? (
+    visible ? (
       <div role="dialog">
-        <button onClick={onClose}>close</button>
-        {image as never}
+        <button onClick={() => onModalVisibilityChanged({ detail: false })}>close</button>
         <h3>{title}</h3>
-        <p>{description}</p>
+        <p>{subTitle}</p>
         {children as never}
       </div>
     ) : null,
 }));
-
 
 vi.mock('@salla.sa/twilight-theme-engine/hooks/useMoney', () => ({
   useMoney: () => ({ format: (amount: unknown) => String(amount) }),
