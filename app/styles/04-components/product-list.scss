@@ -71,6 +71,16 @@
 }
 
 /*
+  `<salla-filters-widget>` stores its content height inline once, on load, and
+  never again: open and close only swap classes. Measured before its options
+  render, it keeps `height: 0` and an open (−) widget shows nothing. An open
+  widget sizes to its content; closed stays `height: 0 !important` (Salla).
+*/
+.s-filters-widget-content:not(.s-filters-widget-closed) {
+  height: auto !important;
+}
+
+/*
   Filter widgets — the engine gives each `.s-filters-widget-container` 1.25rem of
   top + bottom padding *and* a 1.25rem bottom margin, so the collapsed accordion
   sections sit far apart. Tighten to a compact divided list.
