@@ -24,12 +24,14 @@ vi.mock('@salla.sa/twilight-theme-engine/hooks', () => ({
 
 vi.mock('@salla.sa/twilight-components-react/modal', () => ({
   SallaModal: ({
+    ref,
     visible,
     onModalVisibilityChanged,
     'modal-title': title,
     subTitle,
     children,
   }: {
+    ref?: React.Ref<HTMLDivElement>;
     visible: boolean;
     onModalVisibilityChanged: (e: { detail: boolean }) => void;
     'modal-title'?: string;
@@ -37,7 +39,7 @@ vi.mock('@salla.sa/twilight-components-react/modal', () => ({
     children?: unknown;
   }) =>
     visible ? (
-      <div role="dialog">
+      <div role="dialog" ref={ref}>
         <button onClick={() => onModalVisibilityChanged({ detail: false })}>close</button>
         <h3>{title}</h3>
         <p>{subTitle}</p>
@@ -349,6 +351,12 @@ describe('CartItem move to wishlist (logged in)', () => {
     });
     expect(wishlistState.add).not.toHaveBeenCalled();
     expect(deleteItem).toHaveBeenCalledWith(1);
+  });
+
+  it('moves focus into the popup, so Esc reaches salla-modal', () => {
+    render(<CartItem item={item} />);
+    clickDelete();
+    expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(true);
   });
 
   it('closing the popup changes nothing', () => {
