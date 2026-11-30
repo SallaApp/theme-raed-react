@@ -1,0 +1,16 @@
+/* Custom blocks from Salla component bundles (`<salla-custom-component>`, e.g. a
+   partner's FAQ section) in dark mode.
+
+   They render in their own shadow DOM, which theme CSS can't reach; CSS variables
+   still inherit into it. Bundles built on the `--brand-*` convention (background,
+   text, border, pale primary) read these, so they turn dark with the page. A
+   bundle that hard-codes its colours stays as its author made it. */
+salla-custom-component {
+  @include dark {
+    --brand-bg: rgb(var(--theme-page));
+    --brand-text: rgb(var(--theme-main));
+    --brand-text-light: rgb(var(--theme-muted));
+    --brand-border: rgb(var(--gray-200));
+    --brand-primary-pale: color-mix(in srgb, var(--brand-primary, #df474d) 22%, transparent);
+  }
+}

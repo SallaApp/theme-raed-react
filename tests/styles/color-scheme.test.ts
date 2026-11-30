@@ -1,7 +1,6 @@
 // @vitest-environment node
 import { createRequire } from 'node:module';
-import { readFileSync, readdirSync, realpathSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
 import * as sass from 'sass';
@@ -167,61 +166,6 @@ describe('migrated styles', () => {
 });
 
 describe('Salla web components in dark mode', () => {
-  // Component classes painted white by the component library that are NOT light
-  // islands, and why. Everything else it paints white must be in
-  // $salla-light-surfaces (05-utilities/salla-components-dark.scss).
-  const EXCLUDED: Record<string, string> = {
-    's-product-card-entry': 'the engine renders the product card; it follows the tokens',
-    's-product-card-wishlist-btn': 'part of the engine product card',
-    's-notifications-item': 'the engine renders the notifications page',
-    's-notifications-item-icon': 'the engine renders the notifications page',
-    's-wallet-table-tbody-tr': 'the engine renders the wallet page',
-    's-button-light-outline': "the theme's wishlist heart button, on the product image",
-    's-list-tile-item': 'footer contacts: the theme restyles them onto the footer',
-    's-payments-list-item': 'footer payment logos: the theme restyles them onto the footer',
-    's-user-menu-dropdown': 'the theme restyles the user menu into its header and account sheet',
-    's-user-menu-trigger': 'the theme restyles the user menu into its header and account sheet',
-    's-metadata-box': 'metadata.scss gives it dark-mode colours',
-    's-social-share-list': "sits on the product gallery's share button, which is dark in dark mode",
-    's-search-input': 'the search modal has dark styles (salla-search-dark.scss)',
-    's-search-results': 'the search modal has dark styles (salla-search-dark.scss)',
-  };
-
-  /** The classes of every component selector whose rule sets a white background. */
-  function whiteSurfaceSelectors(): string[][] {
-    // pnpm installs the web components next to their React wrappers; neither
-    // package exports its package.json, so go through the installed folder.
-    const react = realpathSync(`${themeRoot}node_modules/@salla.sa/twilight-components-react`);
-    const dir = join(dirname(react), 'twilight-components', 'dist', 'esm');
-    const white =
-      /background(?:-color)?:\s*(?:#fff(?:fff)?\b|white\b|rgb\(255\s*255\s*255(?:\s*\/[^)]*)?\))/i;
-    const found: string[][] = [];
-    for (const file of readdirSync(dir).filter((f) => f.endsWith('.js'))) {
-      const source = readFileSync(join(dir, file), 'utf8');
-      for (const [, selectors, body] of source.matchAll(/([^{}]{1,400})\{([^{}]*)\}/g)) {
-        if (!white.test(body)) continue;
-        for (const raw of selectors.split(',')) {
-          // Pseudo-elements and states are parts of a component, not its surfaces.
-          if (/::|:(after|before|checked|indeterminate|focus)/.test(raw)) continue;
-          const classes = [...raw.replace(/\\n/g, ' ').matchAll(/\.(s-[\w-]+)/g)].map((m) => m[1]);
-          if (classes.length) found.push(classes);
-        }
-      }
-    }
-    return found;
-  }
-
-  it('makes every white component surface a light island, or says why not', () => {
-    const scss = readFileSync(`${themeRoot}app/styles/05-utilities/salla-components-dark.scss`, 'utf8');
-    const islands = new Set([...scss.matchAll(/^\s*'\.(s-[\w-]+)/gm)].map((m) => m[1]));
-
-    // Covered when any of the selector's classes is an island or excluded.
-    const missing = whiteSurfaceSelectors()
-      .filter((classes) => !classes.some((c) => islands.has(c) || c in EXCLUDED))
-      .map((classes) => classes.join(' '));
-    expect(missing).toEqual([]);
-  });
-
   function compileWithGlobal(file: string): Root {
     const { css } = sass.compileString(
       `@import '01-settings/global';\n@import '${file}';`,
@@ -229,6 +173,42 @@ describe('Salla web components in dark mode', () => {
     );
     return postcss.parse(css);
   }
+
+  const generatedPath = `${themeRoot}app/styles/05-utilities/salla-components-dark.generated.scss`;
+
+  it('the generated overrides match the installed components (run pnpm gen:dark-components)', async () => {
+    const { generate } = await import('../../scripts/salla-components-dark.mjs');
+    expect(readFileSync(generatedPath, 'utf8')).toBe(generate());
+  });
+
+  it('only ever applies under a dark page, so light mode is the components\' own CSS', () => {
+    const root = postcss.parse(readFileSync(generatedPath, 'utf8'));
+    root.walkRules((rule) => {
+      for (const selector of rule.selectors) {
+        const scheme = selector.match(/^html\[data-color-scheme='(dark|system)'\] /)?.[1];
+        expect(scheme, selector).toBeDefined();
+        if (scheme === 'system') {
+          expect((rule.parent as { params?: string }).params).toContain('(prefers-color-scheme: dark)');
+        }
+      }
+    });
+  });
+
+  it('turns white component surfaces dark and greys onto the flipping scale', () => {
+    const root = postcss.parse(readFileSync(generatedPath, 'utf8'));
+    const testimonial = declsFor(root, "html[data-color-scheme='dark'] .s-reviews-testimonial");
+    expect(testimonial['background-color']).toBe(
+      'rgb(var(--theme-surface) / var(--tw-bg-opacity, 1))'
+    );
+    const control = declsFor(root, "html[data-color-scheme='dark'] .s-form-control");
+    expect(control['border-color']).toMatch(/^rgb\(var\(--gray-\d+\)/);
+  });
+
+  it('leaves hand-styled components to their own dark styles', () => {
+    const css = readFileSync(generatedPath, 'utf8');
+    expect(css).not.toMatch(/\.s-search-input\b/);
+    expect(css).not.toMatch(/\.s-user-menu-dropdown-item\b/);
+  });
 
   it("sets the components' own surface tokens as full colours, only in dark mode", () => {
     const tokens = globalTokens();
@@ -239,7 +219,7 @@ describe('Salla web components in dark mode', () => {
     expect(dark['--color-surface-secondary']).toBe('rgb(var(--gray-100))');
   });
 
-  it('gives the search modal dark styles instead of a light island', () => {
+  it('gives the search modal dark styles', () => {
     const root = compileWithGlobal('05-utilities/salla-search-dark');
     const input = declsFor(root, 'html[data-color-scheme=dark] .s-search-input');
     expect(input['background-color']).toBe('rgb(var(--theme-surface))');
@@ -249,31 +229,12 @@ describe('Salla web components in dark mode', () => {
       '(prefers-color-scheme: dark)'
     );
     expect(system['background-color']).toBe('rgb(var(--theme-surface))');
-
-    const islands = readFileSync(
-      `${themeRoot}app/styles/05-utilities/salla-components-dark.scss`,
-      'utf8'
-    );
-    expect(islands).toContain("'.s-modal-body:not(.s-search-modal .s-modal-body)'");
   });
 
-  it('gives an island the light tokens and dark text, only in dark mode', () => {
-    const { css } = sass.compileString(
-      "@import '01-settings/global';\n@import '05-utilities/salla-components-dark';",
-      { loadPaths: [`${themeRoot}app/styles`], silenceDeprecations: ['import'] }
-    );
-    const root = postcss.parse(css);
-    let island: Record<string, string> | undefined;
-    root.walkRules((rule) => {
-      if (rule.selector.startsWith(':where(html[data-color-scheme=dark]) :where(') &&
-          rule.selector.includes('.s-modal-body')) {
-        island = {};
-        rule.walkDecls((d) => { island![d.prop] = d.value; });
-      }
-    });
-    expect(island?.['--theme-surface']).toBe('255 255 255');
-    expect(island?.['--gray-900']).toBe('17 24 39');
-    expect(island?.['color-scheme']).toBe('light');
-    expect(island?.color).toBe('rgb(var(--theme-main))');
+  it("darkens custom bundle blocks through their --brand-* variables", () => {
+    const root = compileWithGlobal('05-utilities/salla-bundles-dark');
+    const bundle = declsFor(root, 'html[data-color-scheme=dark] salla-custom-component');
+    expect(bundle['--brand-bg']).toBe('rgb(var(--theme-page))');
+    expect(bundle['--brand-text']).toBe('rgb(var(--theme-main))');
   });
 });
