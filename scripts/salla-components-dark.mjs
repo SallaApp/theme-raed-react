@@ -8,6 +8,10 @@
 // `--gray-*` scale (which flips in dark mode) for greys. Brand and status colours
 // (primary, red, green, amber) are left alone. Light mode is untouched.
 //
+// It also covers the Salla Tailwind preset's `dark:` greys (skeletons, comment
+// form, coupon card…), written for Tailwind's palette, which the flipped
+// `--gray-*` scale would turn light.
+//
 //   pnpm gen:dark-components            write the file
 //   pnpm gen:dark-components --check    exit 1 when it is out of date
 //
@@ -67,7 +71,31 @@ const COLOR_PROPS = new Set([
   'stroke',
 ]);
 
+/** The `--gray-*` tokens' dark values (global.scss, `dark-color-tokens`). */
+const DARK_GRAYS = [
+  ['50', [24, 26, 26]],
+  ['100', [32, 34, 34]],
+  ['200', [46, 49, 49]],
+  ['300', [66, 70, 70]],
+  ['400', [107, 112, 112]],
+  ['500', [140, 145, 145]],
+  ['600', [170, 175, 175]],
+  ['700', [200, 204, 204]],
+  ['800', [222, 225, 225]],
+  ['900', [238, 240, 240]],
+  ['950', [248, 249, 249]],
+];
+
 const lightness = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+
+/** The `--gray-*` step whose value in `scale` is closest in lightness to `L`. */
+function nearestGray(scale, L) {
+  let best = scale[0];
+  for (const g of scale) {
+    if (Math.abs(lightness(g[1]) - L) < Math.abs(lightness(best[1]) - L)) best = g;
+  }
+  return best[0];
+}
 
 /** `{ rgb, alpha }` for a plain colour value, or null for anything else. */
 function parseColor(value) {
@@ -108,15 +136,13 @@ function darkValue(prop, value) {
     if (translucent(alpha)) return null;
     if (isBackground || prop.startsWith('border') || prop === 'outline-color') token = 'theme-surface';
     else return null;
-  } else if (L <= 4 && isBackground) {
-    return null; // black backgrounds are overlays and scrims
+  } else if (isBackground || prop.startsWith('border') || prop === 'outline-color' ? L < 128 : L > 160) {
+    // A dark background or border, or light text or icon, in the component's
+    // light design is deliberate: a dark bar, a scrim, text on a photo. It stays.
+    return null;
   } else {
     // The grey of the same lightness; flips with the --gray-* tokens.
-    let best = GRAYS[0];
-    for (const g of GRAYS) {
-      if (Math.abs(lightness(g[1]) - L) < Math.abs(lightness(best[1]) - L)) best = g;
-    }
-    token = `gray-${best[0]}`;
+    token = `gray-${nearestGray(GRAYS, L)}`;
   }
   const out = alpha ? `rgb(var(--${token}) / ${alpha})` : `rgb(var(--${token}))`;
   return important ? `${out} !important` : out;
@@ -133,6 +159,45 @@ function componentCss(dir) {
     }
   }
   return sheets;
+}
+
+const DARK_UTILITY = /(?:^|\s)dark:(bg|text|border)-gray-(\d+)(?=\s|$)/g;
+const UTILITY_PROP = { bg: 'background-color', text: 'color', border: 'border-color' };
+
+/**
+ * The Salla Tailwind preset (in tailwind.config.cjs `plugins`) gives some
+ * component classes `dark:` greys written for Tailwind's own palette, where
+ * `gray-700` is dark. The theme's grays flip in dark mode, so those come out
+ * light. Each becomes the dark token as light as the preset meant.
+ * Returns `[selector, declarations]` pairs.
+ */
+function presetDarkUtilities() {
+  const preset = realpathSync(join(themeRoot, 'node_modules/@salla.sa/twilight-tailwind-theme'));
+  const applies = []; // [selector, @apply string]
+  const walk = (node, selector) => {
+    for (const [key, value] of Object.entries(node)) {
+      if (key.startsWith('@apply')) applies.push([selector, key.slice(7)]);
+      else if (value && typeof value === 'object') {
+        const next = !selector ? key : key.includes('&') ? key.replace(/&/g, selector) : `${selector} ${key}`;
+        walk(value, next);
+      }
+    }
+  };
+  walk(JSON.parse(readFileSync(join(preset, 'utilities-v2.json'), 'utf8')), '');
+  const globals = readFileSync(join(preset, 'global-utilities.js'), 'utf8');
+  for (const m of globals.matchAll(/'([^']+)':\s*\{\s*'@apply ([^']+)'/g)) applies.push([m[1], m[2]]);
+
+  const out = [];
+  for (const [selector, apply] of applies) {
+    const important = /!important/.test(apply) ? ' !important' : '';
+    const decls = [...apply.matchAll(DARK_UTILITY)].map(([, kind, step]) => {
+      const meant = GRAYS.find(([s]) => s === step)?.[1];
+      if (!meant) return null;
+      return `${UTILITY_PROP[kind]}: rgb(var(--gray-${nearestGray(DARK_GRAYS, lightness(meant))}))${important}`;
+    });
+    if (decls.length && decls.every(Boolean)) out.push([selector, decls.join('; ')]);
+  }
+  return out;
 }
 
 const handStyled = (selector) =>
@@ -179,6 +244,13 @@ export function generate() {
     });
   }
 
+  for (const [selector, decls] of presetDarkUtilities()) {
+    if (!blocks.has('')) blocks.set('', new Map());
+    const byDecls = blocks.get('');
+    if (!byDecls.has(decls)) byDecls.set(decls, new Set());
+    byDecls.get(decls).add(selector);
+  }
+
   const ruleText = (scheme, selectors, decls, indent) => {
     const sel = [...selectors]
       .sort()
@@ -197,8 +269,9 @@ export function generate() {
 
    Salla web components in dark mode: each neutral colour their CSS hard-codes,
    swapped for the theme token of the same lightness under a dark page (the
-   setting, or the device under \`system\`). Hand-styled components are left out:
-   see HAND_STYLED in the script. */`,
+   setting, or the device under \`system\`), and the Salla Tailwind preset's
+   \`dark:\` greys (meant for Tailwind's palette) put on the flipped scale.
+   Hand-styled components are left out: see HAND_STYLED in the script. */`,
   ];
   const medias = [...blocks.keys()].sort();
   for (const scheme of ['dark', 'system']) {

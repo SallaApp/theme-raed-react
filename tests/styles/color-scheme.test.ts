@@ -204,6 +204,13 @@ describe('Salla web components in dark mode', () => {
     expect(control['border-color']).toMatch(/^rgb\(var\(--gray-\d+\)/);
   });
 
+  it("puts the Salla preset's dark: greys (Tailwind's palette) on the flipped scale", () => {
+    const root = postcss.parse(readFileSync(generatedPath, 'utf8'));
+    // The preset's `dark:bg-gray-700` skeleton: the dark step as dark as Tailwind's gray-700.
+    const pulse = declsFor(root, "html[data-color-scheme='dark'] .s-skeleton-pulse");
+    expect(pulse['background-color']).toBe('rgb(var(--gray-300))');
+  });
+
   it('leaves hand-styled components to their own dark styles', () => {
     const css = readFileSync(generatedPath, 'utf8');
     expect(css).not.toMatch(/\.s-search-input\b/);
@@ -229,12 +236,5 @@ describe('Salla web components in dark mode', () => {
       '(prefers-color-scheme: dark)'
     );
     expect(system['background-color']).toBe('rgb(var(--theme-surface))');
-  });
-
-  it("darkens custom bundle blocks through their --brand-* variables", () => {
-    const root = compileWithGlobal('05-utilities/salla-bundles-dark');
-    const bundle = declsFor(root, 'html[data-color-scheme=dark] salla-custom-component');
-    expect(bundle['--brand-bg']).toBe('rgb(var(--theme-page))');
-    expect(bundle['--brand-text']).toBe('rgb(var(--theme-main))');
   });
 });

@@ -39,7 +39,8 @@
 */
 .s-block--hero-slider {
   .swiper-slide {
-    @apply relative bg-gray-800;
+    /* A fixed dark backdrop behind the photo (Tailwind's gray-800): `gray-*` flips in dark mode. */
+    @apply relative bg-[#1f2937];
     aspect-ratio: 1 / 0.5;
 
     @media (min-width: 640px) {
@@ -816,7 +817,7 @@
   on each. Markup: app/components/home/PhotosSliderWithText.tsx
 */
 .s-text-photos-slider__slide {
-  @apply relative block shrink-0 rounded-2xl overflow-hidden bg-gray-900 text-white hover:no-underline;
+  @apply relative block shrink-0 rounded-2xl overflow-hidden bg-[#111827] text-white hover:no-underline; /* fixed dark: behind a photo */
   flex: 0 0 88%;
   aspect-ratio: 4 / 3; /* room for the title, text and button on a phone */
   container-type: size; /* sizes a YouTube background to cover the card */

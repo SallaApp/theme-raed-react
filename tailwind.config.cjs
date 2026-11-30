@@ -68,17 +68,17 @@ module.exports = {
         'primary-dark': 'var(--color-primary-dark)',
         gray: grays,
         // Semantic colours for new code: they follow dark mode without `dark:`.
-        page: token('color-page'),
-        surface: { DEFAULT: token('color-surface'), alt: token('color-surface-alt') },
-        main: token('color-main'),
-        muted: token('color-muted'),
-        line: token('color-line'),
+        page: token('theme-page'),
+        surface: { DEFAULT: token('theme-surface'), alt: token('theme-surface-alt') },
+        main: token('theme-main'),
+        muted: token('theme-muted'),
+        line: token('theme-line'),
       },
       // `bg-white` is the surface colour: white in light mode, dark in dark mode. It
       // covers the engine's markup too (about 130 `bg-white`s this config compiles).
       // `text-white` / `border-white` stay white; `bg-[#fff]` for a fixed white.
       backgroundColor: {
-        white: token('color-surface'),
+        white: token('theme-surface'),
       },
       spacing: {
         62: '248px',

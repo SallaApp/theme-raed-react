@@ -3,15 +3,18 @@
 
    Salla web components in dark mode: each neutral colour their CSS hard-codes,
    swapped for the theme token of the same lightness under a dark page (the
-   setting, or the device under `system`). Hand-styled components are left out:
-   see HAND_STYLED in the script. */
+   setting, or the device under `system`), and the Salla Tailwind preset's
+   `dark:` greys (meant for Tailwind's palette) put on the flipped scale.
+   Hand-styled components are left out: see HAND_STYLED in the script. */
 
 html[data-color-scheme='dark'] .s-bullet-delivery-branch-icon,
 html[data-color-scheme='dark'] .s-bullet-delivery-cart-view-icon,
 html[data-color-scheme='dark'] .s-bullet-delivery-tab-icon,
 html[data-color-scheme='dark'] .s-button-light:hover,
 html[data-color-scheme='dark'] .s-comments-item-avatar-img,
+html[data-color-scheme='dark'] .s-comments-placeholder span,
 html[data-color-scheme='dark'] .s-count-down-boxed .s-count-down-item,
+html[data-color-scheme='dark'] .s-loyalty-points-history-no-content .icon,
 html[data-color-scheme='dark'] .s-loyalty-points-history-table-transaction-status-revoked,
 html[data-color-scheme='dark'] .s-loyalty-program-circle-variant-fill,
 html[data-color-scheme='dark'] .s-multiple-bundle-product-options-modal-slider-thumb,
@@ -22,28 +25,22 @@ html[data-color-scheme='dark'] .s-order-edit-add-modal-image,
 html[data-color-scheme='dark'] .s-order-edit-item-image,
 html[data-color-scheme='dark'] .s-order-edit-items-divider,
 html[data-color-scheme='dark'] .s-order-totals-card-refund,
+html[data-color-scheme='dark'] .s-orders-no-content .icon,
 html[data-color-scheme='dark'] .s-product-availability-subscribed,
 html[data-color-scheme='dark'] .s-product-card-image,
 html[data-color-scheme='dark'] .s-product-options-grid-mode-span:hover,
+html[data-color-scheme='dark'] .s-products-list-placeholder span,
 html[data-color-scheme='dark'] .s-rating-modal-contact,
 html[data-color-scheme='dark'] .s-rating-modal-product-img-wrap,
 html[data-color-scheme='dark'] .s-rating-modal-uploader .filepond--drop-label,
 html[data-color-scheme='dark'] .s-review-card-slider-container,
-html[data-color-scheme='dark'] .s-verify-back:hover {
+html[data-color-scheme='dark'] .s-verify-back:hover,
+html[data-color-scheme='dark'] .s-wallet-no-content .icon {
   background-color: rgb(var(--gray-100) / var(--tw-bg-opacity, 1));
 }
 
 html[data-color-scheme='dark'] .s-file-upload-wrapper .filepond--panel-root {
   background-color: rgb(var(--gray-100) / var(--tw-bg-opacity, 1)) !important;
-}
-
-html[data-color-scheme='dark'] .s-comments-placeholder span,
-html[data-color-scheme='dark'] .s-loyalty-points-history-no-content .icon,
-html[data-color-scheme='dark'] .s-orders-no-content .icon,
-html[data-color-scheme='dark'] .s-products-list-placeholder span,
-html[data-color-scheme='dark'] .s-wallet-no-content .icon {
-  background-color: rgb(var(--gray-100) / var(--tw-bg-opacity, 1));
-  color: rgb(var(--gray-300) / var(--tw-text-opacity, 1));
 }
 
 html[data-color-scheme='dark'] .s-loyalty-points-history-table-transaction-status-expired,
@@ -69,6 +66,9 @@ html[data-color-scheme='dark'] .s-loyalty-program-rewards-action-off {
 
 html[data-color-scheme='dark'] .filepond--panel-root,
 html[data-color-scheme='dark'] .iti__flag,
+html[data-color-scheme='dark'] .s-cart-coupons-card,
+html[data-color-scheme='dark'] .s-cart-coupons-card:after,
+html[data-color-scheme='dark'] .s-cart-coupons-card:before,
 html[data-color-scheme='dark'] .s-file-upload-gallery-thumb,
 html[data-color-scheme='dark'] .s-offer-drawer-card .s-accordion-body-wrapper::-webkit-scrollbar-track,
 html[data-color-scheme='dark'] .s-offer-drawer-content::-webkit-scrollbar-track,
@@ -76,6 +76,10 @@ html[data-color-scheme='dark'] .s-offer-products-drawer-content::-webkit-scrollb
 html[data-color-scheme='dark'] .s-orders-banner,
 html[data-color-scheme='dark'] .s-rating-modal-loyalty-points-note-container,
 html[data-color-scheme='dark'] .s-scrollbar::-webkit-scrollbar-track,
+html[data-color-scheme='dark'] .s-skeleton-bullet-delivery,
+html[data-color-scheme='dark'] .s-skeleton-card,
+html[data-color-scheme='dark'] .s-skeleton-form,
+html[data-color-scheme='dark'] .s-skeleton-list-item,
 html[data-color-scheme='dark'] .s-social-share-modal-copy-row,
 html[data-color-scheme='dark'] .s-wishlist-actions-menu-item:hover {
   background-color: rgb(var(--gray-100));
@@ -129,8 +133,23 @@ html[data-color-scheme='dark'] .s-rating-stars-label {
   color: rgb(var(--gray-800) / var(--tw-text-opacity, 1));
 }
 
-html[data-color-scheme='dark'] .s-conditional-offer-tier:not(:last-child)::before {
+html[data-color-scheme='dark'] .s-conditional-offer-tier:not(:last-child)::before,
+html[data-color-scheme='dark'] .s-product-options-donation-progress-wrapper,
+html[data-color-scheme='dark'] .s-progress-bar-wrapper,
+html[data-color-scheme='dark'] .s-skeleton-button,
+html[data-color-scheme='dark'] .s-skeleton-item,
+html[data-color-scheme='dark'] .s-skeleton-pulse {
   background-color: rgb(var(--gray-300));
+}
+
+html[data-color-scheme='dark'] .form-input,
+html[data-color-scheme='dark'] .s-comment-form-input,
+html[data-color-scheme='dark'] .s-product-availability-input,
+html[data-color-scheme='dark'] .s-rating-modal-comment,
+html[data-color-scheme='dark'] .s-tel-input-control,
+html[data-color-scheme='dark'] .s-verify-input {
+  background-color: rgb(var(--gray-300));
+  border-color: rgb(var(--gray-300));
 }
 
 html[data-color-scheme='dark'] .s-button-gray-outline:hover,
@@ -189,50 +208,6 @@ html[data-color-scheme='dark'] .s-file-upload-gallery-remove:hover {
   background-color: rgb(var(--gray-50));
 }
 
-html[data-color-scheme='dark'] .s-button-gray:hover,
-html[data-color-scheme='dark'] .s-drawer-overlay,
-html[data-color-scheme='dark'] .s-modal-overlay {
-  background-color: rgb(var(--gray-500) / var(--tw-bg-opacity, 1));
-}
-
-html[data-color-scheme='dark'] .s-file-upload-wrapper .filepond--drip-blob {
-  background-color: rgb(var(--gray-600) / var(--tw-bg-opacity, 1));
-}
-
-html[data-color-scheme='dark'] .filepond--item-panel,
-html[data-color-scheme='dark'] .s-tooltip-item--dark {
-  background-color: rgb(var(--gray-600));
-}
-
-html[data-color-scheme='dark'] .dark .iti__country-list {
-  background-color: rgb(var(--gray-600));
-  border-color: rgb(var(--gray-600));
-}
-
-html[data-color-scheme='dark'] .s-button-dark-outline:hover,
-html[data-color-scheme='dark'] .s-file-upload-wrapper .filepond--item-panel,
-html[data-color-scheme='dark'] .s-gifting-step-one .filepond-bg,
-html[data-color-scheme='dark'] .s-product-options-donation-progress-wrapper:is(.dark *),
-html[data-color-scheme='dark'] .s-progress-bar-wrapper:is(.dark *),
-html[data-color-scheme='dark'] .s-skeleton-item:is(.dark *) {
-  background-color: rgb(var(--gray-700) / var(--tw-bg-opacity, 1));
-}
-
-html[data-color-scheme='dark'] .s-checkbox:before {
-  background-color: rgb(var(--gray-700));
-}
-
-html[data-color-scheme='dark'] .s-button-dark:hover,
-html[data-color-scheme='dark'] .s-cart-coupons-card:is(.dark *),
-html[data-color-scheme='dark'] .s-cart-coupons-card:is(.dark *):after,
-html[data-color-scheme='dark'] .s-cart-coupons-card:is(.dark *):before {
-  background-color: rgb(var(--gray-800) / var(--tw-bg-opacity, 1));
-}
-
-html[data-color-scheme='dark'] .s-social-share-modal {
-  background-color: rgb(var(--gray-900) / 0.5);
-}
-
 html[data-color-scheme='dark'] .bg-white,
 html[data-color-scheme='dark'] .s-accordion-wrapper,
 html[data-color-scheme='dark'] .s-basket-gap-entry,
@@ -249,6 +224,7 @@ html[data-color-scheme='dark'] .s-drawer-bg-normal,
 html[data-color-scheme='dark'] .s-drawer-body,
 html[data-color-scheme='dark'] .s-drawer-close,
 html[data-color-scheme='dark'] .s-filters-widget-container,
+html[data-color-scheme='dark'] .s-loyalty-program-circle-variant-outline,
 html[data-color-scheme='dark'] .s-loyalty-program-circle-variant-outline-primary,
 html[data-color-scheme='dark'] .s-loyalty-program-panel-exchange-wrapper,
 html[data-color-scheme='dark'] .s-loyalty-program-point-wrapper,
@@ -265,6 +241,7 @@ html[data-color-scheme='dark'] .s-offer-drawer-card .s-accordion-head-wrapper,
 html[data-color-scheme='dark'] .s-order-cancel-radio,
 html[data-color-scheme='dark'] .s-order-cancel-radio:checked,
 html[data-color-scheme='dark'] .s-order-details-multiple-bundle-product,
+html[data-color-scheme='dark'] .s-order-edit-products-search-input:focus,
 html[data-color-scheme='dark'] .s-order-totals-card-panel,
 html[data-color-scheme='dark'] .s-product-card-compact,
 html[data-color-scheme='dark'] .s-product-options-thumbnails-badge-overlay,
@@ -352,16 +329,6 @@ html[data-color-scheme='dark'] .s-wallet-table-transaction-status-default {
   background: rgb(var(--gray-50));
 }
 
-html[data-color-scheme='dark'] .filepond--drip-blob,
-html[data-color-scheme='dark'] .filepond--image-preview {
-  background: rgb(var(--gray-800));
-}
-
-html[data-color-scheme='dark'] .s-oom-step.active {
-  background: rgb(var(--gray-800));
-  border-color: rgb(var(--gray-800));
-}
-
 html[data-color-scheme='dark'] #tabbyPromoWrapper,
 html[data-color-scheme='dark'] .flatpickr-calendar,
 html[data-color-scheme='dark'] .s-attachment-view-modal .s-slider-block__title-nav button,
@@ -419,14 +386,6 @@ html[data-color-scheme='dark'] .flatpickr-calendar.arrowTop:before {
   border-bottom-color: rgb(var(--gray-200));
 }
 
-html[data-color-scheme='dark'] .flatpickr-time .numInputWrapper span.arrowUp:after {
-  border-bottom-color: rgb(var(--gray-700));
-}
-
-html[data-color-scheme='dark'] .flatpickr-current-month .numInputWrapper span.arrowUp:after {
-  border-bottom-color: rgb(var(--gray-950) / 0.9);
-}
-
 html[data-color-scheme='dark'] .flatpickr-calendar.arrowTop:after,
 html[data-color-scheme='dark'] .s-conditional-offer-tooltip::before {
   border-bottom-color: rgb(var(--theme-surface));
@@ -458,29 +417,19 @@ html[data-color-scheme='dark'] .s-offer-modal-discount-table tr {
 }
 
 html[data-color-scheme='dark'] .s-bullet-delivery-address-item--skeleton,
+html[data-color-scheme='dark'] .s-conditional-offer-gift-thumb,
 html[data-color-scheme='dark'] .s-conditional-offer-panel,
 html[data-color-scheme='dark'] .s-offer-bank-wrapper,
 html[data-color-scheme='dark'] .s-offer-drawer-card,
+html[data-color-scheme='dark'] .s-offer-modal-brand-item.swiper-slide,
+html[data-color-scheme='dark'] .s-offer-modal-cat-item.swiper-slide,
+html[data-color-scheme='dark'] .s-offer-modal-tag-item.swiper-slide,
+html[data-color-scheme='dark'] .s-offer-slide-cat-entry,
 html[data-color-scheme='dark'] .s-order-details-product-image,
 html[data-color-scheme='dark'] .s-order-edit-add-modal-actions,
 html[data-color-scheme='dark'] .s-order-edit-product-card {
   border-color: rgb(var(--gray-100) / var(--tw-border-opacity, 1));
   background-color: rgb(var(--theme-surface) / var(--tw-bg-opacity, 1));
-}
-
-html[data-color-scheme='dark'] .s-conditional-offer-gift-thumb {
-  border-color: rgb(var(--gray-100) / var(--tw-border-opacity, 1));
-  background-color: rgb(var(--theme-surface) / var(--tw-bg-opacity, 1));
-  color: rgb(var(--gray-300) / var(--tw-text-opacity, 1));
-}
-
-html[data-color-scheme='dark'] .s-offer-modal-brand-item.swiper-slide,
-html[data-color-scheme='dark'] .s-offer-modal-cat-item.swiper-slide,
-html[data-color-scheme='dark'] .s-offer-modal-tag-item.swiper-slide,
-html[data-color-scheme='dark'] .s-offer-slide-cat-entry {
-  border-color: rgb(var(--gray-100) / var(--tw-border-opacity, 1));
-  background-color: rgb(var(--theme-surface) / var(--tw-bg-opacity, 1));
-  color: rgb(var(--gray-400) / var(--tw-text-opacity, 1));
 }
 
 html[data-color-scheme='dark'] .s-tiered-offer-milestone-icon {
@@ -711,7 +660,6 @@ html[data-color-scheme='dark'] .flatpickr-day.today:hover {
 html[data-color-scheme='dark'] .s-button-light {
   border-color: rgb(var(--gray-50) / var(--tw-border-opacity, 1));
   background-color: rgb(var(--gray-50) / var(--tw-bg-opacity, 1));
-  color: rgb(var(--gray-400) / var(--tw-text-opacity, 1));
 }
 
 html[data-color-scheme='dark'] .s-loyalty-points-history-table-tbody-tr,
@@ -721,48 +669,10 @@ html[data-color-scheme='dark'] .s-wallet-table-tbody-tr {
   background-color: rgb(var(--theme-surface) / var(--tw-bg-opacity, 1));
 }
 
-html[data-color-scheme='dark'] .s-conditional-offer-badge-link-unmet {
-  border-color: rgb(var(--gray-600) / var(--tw-border-opacity, 1));
-}
-
-html[data-color-scheme='dark'] .form-input:is(.dark *),
-html[data-color-scheme='dark'] .s-comment-form-input:is(.dark *),
-html[data-color-scheme='dark'] .s-product-availability-input:is(.dark *),
-html[data-color-scheme='dark'] .s-rating-modal-comment:is(.dark *),
-html[data-color-scheme='dark'] .s-tel-input-control:is(.dark *),
-html[data-color-scheme='dark'] .s-verify-input:is(.dark *) {
-  border-color: rgb(var(--gray-600) / var(--tw-border-opacity, 1));
-  background-color: rgb(var(--gray-600) / var(--tw-bg-opacity, 1));
-}
-
-html[data-color-scheme='dark'] .s-loyalty-program-circle-variant-outline {
-  border-color: rgb(var(--gray-600) / var(--tw-border-opacity, 1));
-  background-color: rgb(var(--theme-surface) / var(--tw-bg-opacity, 1));
-}
-
-html[data-color-scheme='dark'] .s-button-dark {
-  border-color: rgb(var(--gray-700) / var(--tw-border-opacity, 1));
-  background-color: rgb(var(--gray-700) / var(--tw-bg-opacity, 1));
-}
-
-html[data-color-scheme='dark'] .s-order-edit-product-card:focus-visible {
-  border-color: rgb(var(--gray-900) / var(--tw-border-opacity, 1));
-}
-
-html[data-color-scheme='dark'] .s-order-edit-products-search-input:focus {
-  border-color: rgb(var(--gray-900) / var(--tw-border-opacity, 1));
-  background-color: rgb(var(--theme-surface) / var(--tw-bg-opacity, 1));
-}
-
-html[data-color-scheme='dark'] .s-offer-product-thumbnail {
-  border-color: rgb(var(--theme-surface) / var(--tw-border-opacity, 1));
-  background-color: rgb(var(--gray-100) / var(--tw-bg-opacity, 1));
-}
-
+html[data-color-scheme='dark'] .s-offer-product-thumbnail,
 html[data-color-scheme='dark'] .s-offer-products-more-count {
   border-color: rgb(var(--theme-surface) / var(--tw-border-opacity, 1));
   background-color: rgb(var(--gray-100) / var(--tw-bg-opacity, 1));
-  color: rgb(var(--gray-400) / var(--tw-text-opacity, 1));
 }
 
 html[data-color-scheme='dark'] .s-product-options-colors-wrapper input[type=radio]+label span {
@@ -784,14 +694,6 @@ html[data-color-scheme='dark'] .flatpickr-calendar.arrowBottom:before {
   border-top-color: rgb(var(--gray-200));
 }
 
-html[data-color-scheme='dark'] .flatpickr-time .numInputWrapper span.arrowDown:after {
-  border-top-color: rgb(var(--gray-700));
-}
-
-html[data-color-scheme='dark'] .flatpickr-current-month .numInputWrapper span.arrowDown:after {
-  border-top-color: rgb(var(--gray-950) / 0.9);
-}
-
 html[data-color-scheme='dark'] .s-button-solid .s-button-loader:before {
   border-top-color: rgb(var(--theme-surface) / var(--tw-border-opacity, 1));
   border-right-color: rgb(var(--theme-surface) / var(--tw-border-opacity, 1));
@@ -801,105 +703,14 @@ html[data-color-scheme='dark'] .flatpickr-calendar.arrowBottom:after {
   border-top-color: rgb(var(--theme-surface));
 }
 
-html[data-color-scheme='dark'] .s-offer-wrapper .s-slider-block__title::before {
-  color: rgb(var(--gray-100) / 1);
-}
-
-html[data-color-scheme='dark'] .s-loyalty-program-login-action-dark,
-html[data-color-scheme='dark'] .s-offer-.s-slider-block__title::before {
-  color: rgb(var(--gray-100) / var(--tw-text-opacity, 1));
-}
-
-html[data-color-scheme='dark'] .s-comments-item-time:is(.dark *),
-html[data-color-scheme='dark'] .s-comments-item-timestamp:is(.dark *),
-html[data-color-scheme='dark'] .s-loyalty-points-history-unrated-text,
-html[data-color-scheme='dark'] .s-multiple-bundle-product-slide-one-third-disabled .s-multiple-bundle-product-button,
-html[data-color-scheme='dark'] .s-orders-unrated-text,
-html[data-color-scheme='dark'] .s-product-card-image::before,
-html[data-color-scheme='dark'] .s-wallet-unrated-text {
-  color: rgb(var(--gray-200) / var(--tw-text-opacity, 1));
-}
-
-html[data-color-scheme='dark'] .s-comments-count-label:is(.dark *),
-html[data-color-scheme='dark'] .s-offer-modal-skeleton-item-subtitle div svg,
-html[data-color-scheme='dark'] .s-rating-modal-skeleton-stars div svg {
-  color: rgb(var(--gray-300) / var(--tw-text-opacity, 1));
-}
-
-html[data-color-scheme='dark'] .s-accordion-head-wrapper [slot='progress'],
-html[data-color-scheme='dark'] .s-basket-gap-card-sale-price del,
-html[data-color-scheme='dark'] .s-basket-gap-card-weight,
-html[data-color-scheme='dark'] .s-bullet-delivery-branch-search-icon,
-html[data-color-scheme='dark'] .s-bullet-delivery-select-loader,
-html[data-color-scheme='dark'] .s-cart-item-offers-discount,
-html[data-color-scheme='dark'] .s-cart-summary-card-bar-original,
-html[data-color-scheme='dark'] .s-comments-placeholder,
-html[data-color-scheme='dark'] .s-comments-placeholder p,
-html[data-color-scheme='dark'] .s-conditional-offer-tier-status-unmet,
-html[data-color-scheme='dark'] .s-count-down-ended .s-count-down-item,
-html[data-color-scheme='dark'] .s-count-down-ended .s-count-down-item::after,
-html[data-color-scheme='dark'] .s-filters-widget-arrow,
-html[data-color-scheme='dark'] .s-localization-modal-currency,
-html[data-color-scheme='dark'] .s-loyalty-points-history-balance-label,
-html[data-color-scheme='dark'] .s-loyalty-points-history-mobile-title,
-html[data-color-scheme='dark'] .s-loyalty-points-history-no-content,
-html[data-color-scheme='dark'] .s-loyalty-points-history-table-placeholder-sub-title,
-html[data-color-scheme='dark'] .s-loyalty-program-reward-details .s-tabs-bg-normal,
-html[data-color-scheme='dark'] .s-notifications-no-content,
-html[data-color-scheme='dark'] .s-offer-discount-amount,
-html[data-color-scheme='dark'] .s-offer-max-discount,
-html[data-color-scheme='dark'] .s-offer-min-items,
-html[data-color-scheme='dark'] .s-offer-min-spend,
-html[data-color-scheme='dark'] .s-offer-modal-condition,
-html[data-color-scheme='dark'] .s-offer-modal-footer,
-html[data-color-scheme='dark'] .s-offer-modal-product-old-price,
-html[data-color-scheme='dark'] .s-offer-slide-offer-entry-price,
-html[data-color-scheme='dark'] .s-order-cancel-cancelled-header-label,
-html[data-color-scheme='dark'] .s-order-details-product-quantity,
-html[data-color-scheme='dark'] .s-order-details-product-regular-price,
-html[data-color-scheme='dark'] .s-order-edit-expired .icon,
-html[data-color-scheme='dark'] .s-order-edit-modal-tax-icon,
-html[data-color-scheme='dark'] .s-order-edit-no-content-placeholder .icon,
-html[data-color-scheme='dark'] .s-order-edit-product-card-placeholder,
-html[data-color-scheme='dark'] .s-order-edit-products-search i,
-html[data-color-scheme='dark'] .s-orders-mobile-title,
-html[data-color-scheme='dark'] .s-orders-no-content,
-html[data-color-scheme='dark'] .s-placeholder-description,
-html[data-color-scheme='dark'] .s-product-card-rating,
-html[data-color-scheme='dark'] .s-product-card-sale-price span,
-html[data-color-scheme='dark'] .s-product-options-donation-amount-currency,
-html[data-color-scheme='dark'] .s-product-options-donation-amount-curruncy,
-html[data-color-scheme='dark'] .s-product-options-donation-progress-target-data,
-html[data-color-scheme='dark'] .s-products-list-placeholder,
-html[data-color-scheme='dark'] .s-products-list-placeholder p,
-html[data-color-scheme='dark'] .s-rating-modal-thanks-msg,
-html[data-color-scheme='dark'] .s-rating-modal-thanks-time,
-html[data-color-scheme='dark'] .s-rating-stars-reviews,
-html[data-color-scheme='dark'] .s-scopes-color-gray,
-html[data-color-scheme='dark'] .s-scopes-header-title,
-html[data-color-scheme='dark'] .s-verify-resend-message,
-html[data-color-scheme='dark'] .s-wallet-mobile-title,
-html[data-color-scheme='dark'] .s-wallet-no-content,
-html[data-color-scheme='dark'] .text-gray-400 {
-  color: rgb(var(--gray-400) / var(--tw-text-opacity, 1));
-}
-
 html[data-color-scheme='dark'] .flatpickr-months .flatpickr-next-month:hover,
 html[data-color-scheme='dark'] .flatpickr-months .flatpickr-prev-month:hover,
 html[data-color-scheme='dark'] .iti__arrow:after,
 html[data-color-scheme='dark'] .iti__dial-code,
 html[data-color-scheme='dark'] .s-bullet-delivery-address-confirm-description-optional,
-html[data-color-scheme='dark'] .s-cookies-bar-category-description,
-html[data-color-scheme='dark'] .s-gift-card-input::placeholder,
 html[data-color-scheme='dark'] .s-gift-card-subtitle,
-html[data-color-scheme='dark'] .s-oom-step,
 html[data-color-scheme='dark'] .s-wallet-balance-label {
   color: rgb(var(--gray-400));
-}
-
-html[data-color-scheme='dark'] .s-comments-item-content:is(.dark *),
-html[data-color-scheme='dark'] .s-loyalty-program-points-action-completed {
-  color: rgb(var(--gray-50) / var(--tw-text-opacity, 1));
 }
 
 html[data-color-scheme='dark'] .s-accordion-head-wrapper [slot='note'],
@@ -1006,15 +817,10 @@ html[data-color-scheme='dark'] .s-verified-review-subtitle {
   color: rgb(var(--gray-500));
 }
 
+html[data-color-scheme='dark'] .branch-status-badge.gray,
 html[data-color-scheme='dark'] .s-oom-free-offer-name {
   color: rgb(var(--gray-500));
   background: rgb(var(--gray-100));
-}
-
-html[data-color-scheme='dark'] .branch-status-badge.gray {
-  color: rgb(var(--gray-500));
-  background: rgb(var(--gray-100));
-  border-color: rgb(var(--gray-500));
 }
 
 html[data-color-scheme='dark'] .s-oom-step.done {
@@ -1125,6 +931,7 @@ html[data-color-scheme='dark'] .flatpickr-time input,
 html[data-color-scheme='dark'] .s-bullet-delivery-address-confirm-description-label,
 html[data-color-scheme='dark'] .s-bullet-delivery-location-distance-warning-text,
 html[data-color-scheme='dark'] .s-bullet-delivery-location-permission-text,
+html[data-color-scheme='dark'] .s-comments-count-label,
 html[data-color-scheme='dark'] .s-wishlist-actions-menu-item {
   color: rgb(var(--gray-700));
 }
@@ -1181,6 +988,8 @@ html[data-color-scheme='dark'] .s-basket-gap-card-offer span {
 }
 
 html[data-color-scheme='dark'] .s-bullet-delivery-address-confirm-text,
+html[data-color-scheme='dark'] .s-comments-item-time,
+html[data-color-scheme='dark'] .s-comments-item-timestamp,
 html[data-color-scheme='dark'] .s-cookies-bar-category-title,
 html[data-color-scheme='dark'] .s-cookies-bar-title,
 html[data-color-scheme='dark'] .s-orders-banner-text,
@@ -1274,6 +1083,7 @@ html[data-color-scheme='dark'] .s-product-options-donation-message span {
   color: rgb(var(--gray-950) / var(--tw-text-opacity, 1));
 }
 
+html[data-color-scheme='dark'] .s-comments-item-content,
 html[data-color-scheme='dark'] .s-gifting-modal .s-searchable-dropdown-trigger-placeholder {
   color: rgb(var(--gray-950));
 }
@@ -1286,36 +1096,8 @@ html[data-color-scheme='dark'] .s-installment-rajehi-wrapper {
   background-color: rgb(var(--theme-surface));
 }
 
-html[data-color-scheme='dark'] .s-gifting-filepond-placeholder-icon svg,
-html[data-color-scheme='dark'] .s-placeholder-icon {
-  fill: rgb(var(--gray-200));
-}
-
-html[data-color-scheme='dark'] .s-comments-placeholder span svg,
-html[data-color-scheme='dark'] .s-products-list-placeholder span svg,
-html[data-color-scheme='dark'] .s-rating-stars-btn-star,
-html[data-color-scheme='dark'] .s-slider-thumbs-nav button.swiper-button-disabled svg,
-html[data-color-scheme='dark'] .s-slider-v-centered .s-slider-block__title-nav button.swiper-button-disabled svg {
-  fill: rgb(var(--gray-300));
-}
-
-html[data-color-scheme='dark'] .s-comments-item-reply-icon svg,
-html[data-color-scheme='dark'] .s-drawer-icon svg,
-html[data-color-scheme='dark'] .s-modal-icon svg,
-html[data-color-scheme='dark'] .s-offer-modal-header-icon svg,
-html[data-color-scheme='dark'] .s-product-availability-header-icon svg,
-html[data-color-scheme='dark'] .s-product-size-guide-header-icon svg,
-html[data-color-scheme='dark'] .s-quantity-input-button,
-html[data-color-scheme='dark'] .s-quick-order-expandable .s-form-group span svg,
-html[data-color-scheme='dark'] .s-scopes-search-icon svg,
-html[data-color-scheme='dark'] .s-user-settings-confirmation-icon svg {
+html[data-color-scheme='dark'] .s-quick-order-expandable .s-form-group span svg {
   fill: rgb(var(--gray-400));
-}
-
-html[data-color-scheme='dark'] .s-button-gray-link,
-html[data-color-scheme='dark'] .s-button-gray-outline {
-  fill: rgb(var(--gray-400));
-  color: rgb(var(--gray-400) / var(--tw-text-opacity, 1));
 }
 
 html[data-color-scheme='dark'] .s-custom-fields-filepond-placeholder-icon svg,
@@ -1353,10 +1135,6 @@ html[data-color-scheme='dark'] .s-product-options-digital-card-option {
   outline-color: rgb(var(--gray-200));
 }
 
-html[data-color-scheme='dark'] .s-product-card-content-pie-svg circle {
-  stroke: rgb(var(--gray-200));
-}
-
 @media (max-width: 1023px) {
   html[data-color-scheme='dark'] .s-cart-summary-card-sheet-wrap {
     background: rgb(var(--theme-surface));
@@ -1375,7 +1153,9 @@ html[data-color-scheme='dark'] .s-product-card-content-pie-svg circle {
   html[data-color-scheme='system'] .s-bullet-delivery-tab-icon,
   html[data-color-scheme='system'] .s-button-light:hover,
   html[data-color-scheme='system'] .s-comments-item-avatar-img,
+  html[data-color-scheme='system'] .s-comments-placeholder span,
   html[data-color-scheme='system'] .s-count-down-boxed .s-count-down-item,
+  html[data-color-scheme='system'] .s-loyalty-points-history-no-content .icon,
   html[data-color-scheme='system'] .s-loyalty-points-history-table-transaction-status-revoked,
   html[data-color-scheme='system'] .s-loyalty-program-circle-variant-fill,
   html[data-color-scheme='system'] .s-multiple-bundle-product-options-modal-slider-thumb,
@@ -1386,28 +1166,22 @@ html[data-color-scheme='dark'] .s-product-card-content-pie-svg circle {
   html[data-color-scheme='system'] .s-order-edit-item-image,
   html[data-color-scheme='system'] .s-order-edit-items-divider,
   html[data-color-scheme='system'] .s-order-totals-card-refund,
+  html[data-color-scheme='system'] .s-orders-no-content .icon,
   html[data-color-scheme='system'] .s-product-availability-subscribed,
   html[data-color-scheme='system'] .s-product-card-image,
   html[data-color-scheme='system'] .s-product-options-grid-mode-span:hover,
+  html[data-color-scheme='system'] .s-products-list-placeholder span,
   html[data-color-scheme='system'] .s-rating-modal-contact,
   html[data-color-scheme='system'] .s-rating-modal-product-img-wrap,
   html[data-color-scheme='system'] .s-rating-modal-uploader .filepond--drop-label,
   html[data-color-scheme='system'] .s-review-card-slider-container,
-  html[data-color-scheme='system'] .s-verify-back:hover {
+  html[data-color-scheme='system'] .s-verify-back:hover,
+  html[data-color-scheme='system'] .s-wallet-no-content .icon {
     background-color: rgb(var(--gray-100) / var(--tw-bg-opacity, 1));
   }
 
   html[data-color-scheme='system'] .s-file-upload-wrapper .filepond--panel-root {
     background-color: rgb(var(--gray-100) / var(--tw-bg-opacity, 1)) !important;
-  }
-
-  html[data-color-scheme='system'] .s-comments-placeholder span,
-  html[data-color-scheme='system'] .s-loyalty-points-history-no-content .icon,
-  html[data-color-scheme='system'] .s-orders-no-content .icon,
-  html[data-color-scheme='system'] .s-products-list-placeholder span,
-  html[data-color-scheme='system'] .s-wallet-no-content .icon {
-    background-color: rgb(var(--gray-100) / var(--tw-bg-opacity, 1));
-    color: rgb(var(--gray-300) / var(--tw-text-opacity, 1));
   }
 
   html[data-color-scheme='system'] .s-loyalty-points-history-table-transaction-status-expired,
@@ -1433,6 +1207,9 @@ html[data-color-scheme='dark'] .s-product-card-content-pie-svg circle {
 
   html[data-color-scheme='system'] .filepond--panel-root,
   html[data-color-scheme='system'] .iti__flag,
+  html[data-color-scheme='system'] .s-cart-coupons-card,
+  html[data-color-scheme='system'] .s-cart-coupons-card:after,
+  html[data-color-scheme='system'] .s-cart-coupons-card:before,
   html[data-color-scheme='system'] .s-file-upload-gallery-thumb,
   html[data-color-scheme='system'] .s-offer-drawer-card .s-accordion-body-wrapper::-webkit-scrollbar-track,
   html[data-color-scheme='system'] .s-offer-drawer-content::-webkit-scrollbar-track,
@@ -1440,6 +1217,10 @@ html[data-color-scheme='dark'] .s-product-card-content-pie-svg circle {
   html[data-color-scheme='system'] .s-orders-banner,
   html[data-color-scheme='system'] .s-rating-modal-loyalty-points-note-container,
   html[data-color-scheme='system'] .s-scrollbar::-webkit-scrollbar-track,
+  html[data-color-scheme='system'] .s-skeleton-bullet-delivery,
+  html[data-color-scheme='system'] .s-skeleton-card,
+  html[data-color-scheme='system'] .s-skeleton-form,
+  html[data-color-scheme='system'] .s-skeleton-list-item,
   html[data-color-scheme='system'] .s-social-share-modal-copy-row,
   html[data-color-scheme='system'] .s-wishlist-actions-menu-item:hover {
     background-color: rgb(var(--gray-100));
@@ -1493,8 +1274,23 @@ html[data-color-scheme='dark'] .s-product-card-content-pie-svg circle {
     color: rgb(var(--gray-800) / var(--tw-text-opacity, 1));
   }
 
-  html[data-color-scheme='system'] .s-conditional-offer-tier:not(:last-child)::before {
+  html[data-color-scheme='system'] .s-conditional-offer-tier:not(:last-child)::before,
+  html[data-color-scheme='system'] .s-product-options-donation-progress-wrapper,
+  html[data-color-scheme='system'] .s-progress-bar-wrapper,
+  html[data-color-scheme='system'] .s-skeleton-button,
+  html[data-color-scheme='system'] .s-skeleton-item,
+  html[data-color-scheme='system'] .s-skeleton-pulse {
     background-color: rgb(var(--gray-300));
+  }
+
+  html[data-color-scheme='system'] .form-input,
+  html[data-color-scheme='system'] .s-comment-form-input,
+  html[data-color-scheme='system'] .s-product-availability-input,
+  html[data-color-scheme='system'] .s-rating-modal-comment,
+  html[data-color-scheme='system'] .s-tel-input-control,
+  html[data-color-scheme='system'] .s-verify-input {
+    background-color: rgb(var(--gray-300));
+    border-color: rgb(var(--gray-300));
   }
 
   html[data-color-scheme='system'] .s-button-gray-outline:hover,
@@ -1553,50 +1349,6 @@ html[data-color-scheme='dark'] .s-product-card-content-pie-svg circle {
     background-color: rgb(var(--gray-50));
   }
 
-  html[data-color-scheme='system'] .s-button-gray:hover,
-  html[data-color-scheme='system'] .s-drawer-overlay,
-  html[data-color-scheme='system'] .s-modal-overlay {
-    background-color: rgb(var(--gray-500) / var(--tw-bg-opacity, 1));
-  }
-
-  html[data-color-scheme='system'] .s-file-upload-wrapper .filepond--drip-blob {
-    background-color: rgb(var(--gray-600) / var(--tw-bg-opacity, 1));
-  }
-
-  html[data-color-scheme='system'] .filepond--item-panel,
-  html[data-color-scheme='system'] .s-tooltip-item--dark {
-    background-color: rgb(var(--gray-600));
-  }
-
-  html[data-color-scheme='system'] .dark .iti__country-list {
-    background-color: rgb(var(--gray-600));
-    border-color: rgb(var(--gray-600));
-  }
-
-  html[data-color-scheme='system'] .s-button-dark-outline:hover,
-  html[data-color-scheme='system'] .s-file-upload-wrapper .filepond--item-panel,
-  html[data-color-scheme='system'] .s-gifting-step-one .filepond-bg,
-  html[data-color-scheme='system'] .s-product-options-donation-progress-wrapper:is(.dark *),
-  html[data-color-scheme='system'] .s-progress-bar-wrapper:is(.dark *),
-  html[data-color-scheme='system'] .s-skeleton-item:is(.dark *) {
-    background-color: rgb(var(--gray-700) / var(--tw-bg-opacity, 1));
-  }
-
-  html[data-color-scheme='system'] .s-checkbox:before {
-    background-color: rgb(var(--gray-700));
-  }
-
-  html[data-color-scheme='system'] .s-button-dark:hover,
-  html[data-color-scheme='system'] .s-cart-coupons-card:is(.dark *),
-  html[data-color-scheme='system'] .s-cart-coupons-card:is(.dark *):after,
-  html[data-color-scheme='system'] .s-cart-coupons-card:is(.dark *):before {
-    background-color: rgb(var(--gray-800) / var(--tw-bg-opacity, 1));
-  }
-
-  html[data-color-scheme='system'] .s-social-share-modal {
-    background-color: rgb(var(--gray-900) / 0.5);
-  }
-
   html[data-color-scheme='system'] .bg-white,
   html[data-color-scheme='system'] .s-accordion-wrapper,
   html[data-color-scheme='system'] .s-basket-gap-entry,
@@ -1613,6 +1365,7 @@ html[data-color-scheme='dark'] .s-product-card-content-pie-svg circle {
   html[data-color-scheme='system'] .s-drawer-body,
   html[data-color-scheme='system'] .s-drawer-close,
   html[data-color-scheme='system'] .s-filters-widget-container,
+  html[data-color-scheme='system'] .s-loyalty-program-circle-variant-outline,
   html[data-color-scheme='system'] .s-loyalty-program-circle-variant-outline-primary,
   html[data-color-scheme='system'] .s-loyalty-program-panel-exchange-wrapper,
   html[data-color-scheme='system'] .s-loyalty-program-point-wrapper,
@@ -1629,6 +1382,7 @@ html[data-color-scheme='dark'] .s-product-card-content-pie-svg circle {
   html[data-color-scheme='system'] .s-order-cancel-radio,
   html[data-color-scheme='system'] .s-order-cancel-radio:checked,
   html[data-color-scheme='system'] .s-order-details-multiple-bundle-product,
+  html[data-color-scheme='system'] .s-order-edit-products-search-input:focus,
   html[data-color-scheme='system'] .s-order-totals-card-panel,
   html[data-color-scheme='system'] .s-product-card-compact,
   html[data-color-scheme='system'] .s-product-options-thumbnails-badge-overlay,
@@ -1716,16 +1470,6 @@ html[data-color-scheme='dark'] .s-product-card-content-pie-svg circle {
     background: rgb(var(--gray-50));
   }
 
-  html[data-color-scheme='system'] .filepond--drip-blob,
-  html[data-color-scheme='system'] .filepond--image-preview {
-    background: rgb(var(--gray-800));
-  }
-
-  html[data-color-scheme='system'] .s-oom-step.active {
-    background: rgb(var(--gray-800));
-    border-color: rgb(var(--gray-800));
-  }
-
   html[data-color-scheme='system'] #tabbyPromoWrapper,
   html[data-color-scheme='system'] .flatpickr-calendar,
   html[data-color-scheme='system'] .s-attachment-view-modal .s-slider-block__title-nav button,
@@ -1783,14 +1527,6 @@ html[data-color-scheme='dark'] .s-product-card-content-pie-svg circle {
     border-bottom-color: rgb(var(--gray-200));
   }
 
-  html[data-color-scheme='system'] .flatpickr-time .numInputWrapper span.arrowUp:after {
-    border-bottom-color: rgb(var(--gray-700));
-  }
-
-  html[data-color-scheme='system'] .flatpickr-current-month .numInputWrapper span.arrowUp:after {
-    border-bottom-color: rgb(var(--gray-950) / 0.9);
-  }
-
   html[data-color-scheme='system'] .flatpickr-calendar.arrowTop:after,
   html[data-color-scheme='system'] .s-conditional-offer-tooltip::before {
     border-bottom-color: rgb(var(--theme-surface));
@@ -1822,29 +1558,19 @@ html[data-color-scheme='dark'] .s-product-card-content-pie-svg circle {
   }
 
   html[data-color-scheme='system'] .s-bullet-delivery-address-item--skeleton,
+  html[data-color-scheme='system'] .s-conditional-offer-gift-thumb,
   html[data-color-scheme='system'] .s-conditional-offer-panel,
   html[data-color-scheme='system'] .s-offer-bank-wrapper,
   html[data-color-scheme='system'] .s-offer-drawer-card,
+  html[data-color-scheme='system'] .s-offer-modal-brand-item.swiper-slide,
+  html[data-color-scheme='system'] .s-offer-modal-cat-item.swiper-slide,
+  html[data-color-scheme='system'] .s-offer-modal-tag-item.swiper-slide,
+  html[data-color-scheme='system'] .s-offer-slide-cat-entry,
   html[data-color-scheme='system'] .s-order-details-product-image,
   html[data-color-scheme='system'] .s-order-edit-add-modal-actions,
   html[data-color-scheme='system'] .s-order-edit-product-card {
     border-color: rgb(var(--gray-100) / var(--tw-border-opacity, 1));
     background-color: rgb(var(--theme-surface) / var(--tw-bg-opacity, 1));
-  }
-
-  html[data-color-scheme='system'] .s-conditional-offer-gift-thumb {
-    border-color: rgb(var(--gray-100) / var(--tw-border-opacity, 1));
-    background-color: rgb(var(--theme-surface) / var(--tw-bg-opacity, 1));
-    color: rgb(var(--gray-300) / var(--tw-text-opacity, 1));
-  }
-
-  html[data-color-scheme='system'] .s-offer-modal-brand-item.swiper-slide,
-  html[data-color-scheme='system'] .s-offer-modal-cat-item.swiper-slide,
-  html[data-color-scheme='system'] .s-offer-modal-tag-item.swiper-slide,
-  html[data-color-scheme='system'] .s-offer-slide-cat-entry {
-    border-color: rgb(var(--gray-100) / var(--tw-border-opacity, 1));
-    background-color: rgb(var(--theme-surface) / var(--tw-bg-opacity, 1));
-    color: rgb(var(--gray-400) / var(--tw-text-opacity, 1));
   }
 
   html[data-color-scheme='system'] .s-tiered-offer-milestone-icon {
@@ -2075,7 +1801,6 @@ html[data-color-scheme='dark'] .s-product-card-content-pie-svg circle {
   html[data-color-scheme='system'] .s-button-light {
     border-color: rgb(var(--gray-50) / var(--tw-border-opacity, 1));
     background-color: rgb(var(--gray-50) / var(--tw-bg-opacity, 1));
-    color: rgb(var(--gray-400) / var(--tw-text-opacity, 1));
   }
 
   html[data-color-scheme='system'] .s-loyalty-points-history-table-tbody-tr,
@@ -2085,48 +1810,10 @@ html[data-color-scheme='dark'] .s-product-card-content-pie-svg circle {
     background-color: rgb(var(--theme-surface) / var(--tw-bg-opacity, 1));
   }
 
-  html[data-color-scheme='system'] .s-conditional-offer-badge-link-unmet {
-    border-color: rgb(var(--gray-600) / var(--tw-border-opacity, 1));
-  }
-
-  html[data-color-scheme='system'] .form-input:is(.dark *),
-  html[data-color-scheme='system'] .s-comment-form-input:is(.dark *),
-  html[data-color-scheme='system'] .s-product-availability-input:is(.dark *),
-  html[data-color-scheme='system'] .s-rating-modal-comment:is(.dark *),
-  html[data-color-scheme='system'] .s-tel-input-control:is(.dark *),
-  html[data-color-scheme='system'] .s-verify-input:is(.dark *) {
-    border-color: rgb(var(--gray-600) / var(--tw-border-opacity, 1));
-    background-color: rgb(var(--gray-600) / var(--tw-bg-opacity, 1));
-  }
-
-  html[data-color-scheme='system'] .s-loyalty-program-circle-variant-outline {
-    border-color: rgb(var(--gray-600) / var(--tw-border-opacity, 1));
-    background-color: rgb(var(--theme-surface) / var(--tw-bg-opacity, 1));
-  }
-
-  html[data-color-scheme='system'] .s-button-dark {
-    border-color: rgb(var(--gray-700) / var(--tw-border-opacity, 1));
-    background-color: rgb(var(--gray-700) / var(--tw-bg-opacity, 1));
-  }
-
-  html[data-color-scheme='system'] .s-order-edit-product-card:focus-visible {
-    border-color: rgb(var(--gray-900) / var(--tw-border-opacity, 1));
-  }
-
-  html[data-color-scheme='system'] .s-order-edit-products-search-input:focus {
-    border-color: rgb(var(--gray-900) / var(--tw-border-opacity, 1));
-    background-color: rgb(var(--theme-surface) / var(--tw-bg-opacity, 1));
-  }
-
-  html[data-color-scheme='system'] .s-offer-product-thumbnail {
-    border-color: rgb(var(--theme-surface) / var(--tw-border-opacity, 1));
-    background-color: rgb(var(--gray-100) / var(--tw-bg-opacity, 1));
-  }
-
+  html[data-color-scheme='system'] .s-offer-product-thumbnail,
   html[data-color-scheme='system'] .s-offer-products-more-count {
     border-color: rgb(var(--theme-surface) / var(--tw-border-opacity, 1));
     background-color: rgb(var(--gray-100) / var(--tw-bg-opacity, 1));
-    color: rgb(var(--gray-400) / var(--tw-text-opacity, 1));
   }
 
   html[data-color-scheme='system'] .s-product-options-colors-wrapper input[type=radio]+label span {
@@ -2148,14 +1835,6 @@ html[data-color-scheme='dark'] .s-product-card-content-pie-svg circle {
     border-top-color: rgb(var(--gray-200));
   }
 
-  html[data-color-scheme='system'] .flatpickr-time .numInputWrapper span.arrowDown:after {
-    border-top-color: rgb(var(--gray-700));
-  }
-
-  html[data-color-scheme='system'] .flatpickr-current-month .numInputWrapper span.arrowDown:after {
-    border-top-color: rgb(var(--gray-950) / 0.9);
-  }
-
   html[data-color-scheme='system'] .s-button-solid .s-button-loader:before {
     border-top-color: rgb(var(--theme-surface) / var(--tw-border-opacity, 1));
     border-right-color: rgb(var(--theme-surface) / var(--tw-border-opacity, 1));
@@ -2165,105 +1844,14 @@ html[data-color-scheme='dark'] .s-product-card-content-pie-svg circle {
     border-top-color: rgb(var(--theme-surface));
   }
 
-  html[data-color-scheme='system'] .s-offer-wrapper .s-slider-block__title::before {
-    color: rgb(var(--gray-100) / 1);
-  }
-
-  html[data-color-scheme='system'] .s-loyalty-program-login-action-dark,
-  html[data-color-scheme='system'] .s-offer-.s-slider-block__title::before {
-    color: rgb(var(--gray-100) / var(--tw-text-opacity, 1));
-  }
-
-  html[data-color-scheme='system'] .s-comments-item-time:is(.dark *),
-  html[data-color-scheme='system'] .s-comments-item-timestamp:is(.dark *),
-  html[data-color-scheme='system'] .s-loyalty-points-history-unrated-text,
-  html[data-color-scheme='system'] .s-multiple-bundle-product-slide-one-third-disabled .s-multiple-bundle-product-button,
-  html[data-color-scheme='system'] .s-orders-unrated-text,
-  html[data-color-scheme='system'] .s-product-card-image::before,
-  html[data-color-scheme='system'] .s-wallet-unrated-text {
-    color: rgb(var(--gray-200) / var(--tw-text-opacity, 1));
-  }
-
-  html[data-color-scheme='system'] .s-comments-count-label:is(.dark *),
-  html[data-color-scheme='system'] .s-offer-modal-skeleton-item-subtitle div svg,
-  html[data-color-scheme='system'] .s-rating-modal-skeleton-stars div svg {
-    color: rgb(var(--gray-300) / var(--tw-text-opacity, 1));
-  }
-
-  html[data-color-scheme='system'] .s-accordion-head-wrapper [slot='progress'],
-  html[data-color-scheme='system'] .s-basket-gap-card-sale-price del,
-  html[data-color-scheme='system'] .s-basket-gap-card-weight,
-  html[data-color-scheme='system'] .s-bullet-delivery-branch-search-icon,
-  html[data-color-scheme='system'] .s-bullet-delivery-select-loader,
-  html[data-color-scheme='system'] .s-cart-item-offers-discount,
-  html[data-color-scheme='system'] .s-cart-summary-card-bar-original,
-  html[data-color-scheme='system'] .s-comments-placeholder,
-  html[data-color-scheme='system'] .s-comments-placeholder p,
-  html[data-color-scheme='system'] .s-conditional-offer-tier-status-unmet,
-  html[data-color-scheme='system'] .s-count-down-ended .s-count-down-item,
-  html[data-color-scheme='system'] .s-count-down-ended .s-count-down-item::after,
-  html[data-color-scheme='system'] .s-filters-widget-arrow,
-  html[data-color-scheme='system'] .s-localization-modal-currency,
-  html[data-color-scheme='system'] .s-loyalty-points-history-balance-label,
-  html[data-color-scheme='system'] .s-loyalty-points-history-mobile-title,
-  html[data-color-scheme='system'] .s-loyalty-points-history-no-content,
-  html[data-color-scheme='system'] .s-loyalty-points-history-table-placeholder-sub-title,
-  html[data-color-scheme='system'] .s-loyalty-program-reward-details .s-tabs-bg-normal,
-  html[data-color-scheme='system'] .s-notifications-no-content,
-  html[data-color-scheme='system'] .s-offer-discount-amount,
-  html[data-color-scheme='system'] .s-offer-max-discount,
-  html[data-color-scheme='system'] .s-offer-min-items,
-  html[data-color-scheme='system'] .s-offer-min-spend,
-  html[data-color-scheme='system'] .s-offer-modal-condition,
-  html[data-color-scheme='system'] .s-offer-modal-footer,
-  html[data-color-scheme='system'] .s-offer-modal-product-old-price,
-  html[data-color-scheme='system'] .s-offer-slide-offer-entry-price,
-  html[data-color-scheme='system'] .s-order-cancel-cancelled-header-label,
-  html[data-color-scheme='system'] .s-order-details-product-quantity,
-  html[data-color-scheme='system'] .s-order-details-product-regular-price,
-  html[data-color-scheme='system'] .s-order-edit-expired .icon,
-  html[data-color-scheme='system'] .s-order-edit-modal-tax-icon,
-  html[data-color-scheme='system'] .s-order-edit-no-content-placeholder .icon,
-  html[data-color-scheme='system'] .s-order-edit-product-card-placeholder,
-  html[data-color-scheme='system'] .s-order-edit-products-search i,
-  html[data-color-scheme='system'] .s-orders-mobile-title,
-  html[data-color-scheme='system'] .s-orders-no-content,
-  html[data-color-scheme='system'] .s-placeholder-description,
-  html[data-color-scheme='system'] .s-product-card-rating,
-  html[data-color-scheme='system'] .s-product-card-sale-price span,
-  html[data-color-scheme='system'] .s-product-options-donation-amount-currency,
-  html[data-color-scheme='system'] .s-product-options-donation-amount-curruncy,
-  html[data-color-scheme='system'] .s-product-options-donation-progress-target-data,
-  html[data-color-scheme='system'] .s-products-list-placeholder,
-  html[data-color-scheme='system'] .s-products-list-placeholder p,
-  html[data-color-scheme='system'] .s-rating-modal-thanks-msg,
-  html[data-color-scheme='system'] .s-rating-modal-thanks-time,
-  html[data-color-scheme='system'] .s-rating-stars-reviews,
-  html[data-color-scheme='system'] .s-scopes-color-gray,
-  html[data-color-scheme='system'] .s-scopes-header-title,
-  html[data-color-scheme='system'] .s-verify-resend-message,
-  html[data-color-scheme='system'] .s-wallet-mobile-title,
-  html[data-color-scheme='system'] .s-wallet-no-content,
-  html[data-color-scheme='system'] .text-gray-400 {
-    color: rgb(var(--gray-400) / var(--tw-text-opacity, 1));
-  }
-
   html[data-color-scheme='system'] .flatpickr-months .flatpickr-next-month:hover,
   html[data-color-scheme='system'] .flatpickr-months .flatpickr-prev-month:hover,
   html[data-color-scheme='system'] .iti__arrow:after,
   html[data-color-scheme='system'] .iti__dial-code,
   html[data-color-scheme='system'] .s-bullet-delivery-address-confirm-description-optional,
-  html[data-color-scheme='system'] .s-cookies-bar-category-description,
-  html[data-color-scheme='system'] .s-gift-card-input::placeholder,
   html[data-color-scheme='system'] .s-gift-card-subtitle,
-  html[data-color-scheme='system'] .s-oom-step,
   html[data-color-scheme='system'] .s-wallet-balance-label {
     color: rgb(var(--gray-400));
-  }
-
-  html[data-color-scheme='system'] .s-comments-item-content:is(.dark *),
-  html[data-color-scheme='system'] .s-loyalty-program-points-action-completed {
-    color: rgb(var(--gray-50) / var(--tw-text-opacity, 1));
   }
 
   html[data-color-scheme='system'] .s-accordion-head-wrapper [slot='note'],
@@ -2370,15 +1958,10 @@ html[data-color-scheme='dark'] .s-product-card-content-pie-svg circle {
     color: rgb(var(--gray-500));
   }
 
+  html[data-color-scheme='system'] .branch-status-badge.gray,
   html[data-color-scheme='system'] .s-oom-free-offer-name {
     color: rgb(var(--gray-500));
     background: rgb(var(--gray-100));
-  }
-
-  html[data-color-scheme='system'] .branch-status-badge.gray {
-    color: rgb(var(--gray-500));
-    background: rgb(var(--gray-100));
-    border-color: rgb(var(--gray-500));
   }
 
   html[data-color-scheme='system'] .s-oom-step.done {
@@ -2489,6 +2072,7 @@ html[data-color-scheme='dark'] .s-product-card-content-pie-svg circle {
   html[data-color-scheme='system'] .s-bullet-delivery-address-confirm-description-label,
   html[data-color-scheme='system'] .s-bullet-delivery-location-distance-warning-text,
   html[data-color-scheme='system'] .s-bullet-delivery-location-permission-text,
+  html[data-color-scheme='system'] .s-comments-count-label,
   html[data-color-scheme='system'] .s-wishlist-actions-menu-item {
     color: rgb(var(--gray-700));
   }
@@ -2545,6 +2129,8 @@ html[data-color-scheme='dark'] .s-product-card-content-pie-svg circle {
   }
 
   html[data-color-scheme='system'] .s-bullet-delivery-address-confirm-text,
+  html[data-color-scheme='system'] .s-comments-item-time,
+  html[data-color-scheme='system'] .s-comments-item-timestamp,
   html[data-color-scheme='system'] .s-cookies-bar-category-title,
   html[data-color-scheme='system'] .s-cookies-bar-title,
   html[data-color-scheme='system'] .s-orders-banner-text,
@@ -2638,6 +2224,7 @@ html[data-color-scheme='dark'] .s-product-card-content-pie-svg circle {
     color: rgb(var(--gray-950) / var(--tw-text-opacity, 1));
   }
 
+  html[data-color-scheme='system'] .s-comments-item-content,
   html[data-color-scheme='system'] .s-gifting-modal .s-searchable-dropdown-trigger-placeholder {
     color: rgb(var(--gray-950));
   }
@@ -2650,36 +2237,8 @@ html[data-color-scheme='dark'] .s-product-card-content-pie-svg circle {
     background-color: rgb(var(--theme-surface));
   }
 
-  html[data-color-scheme='system'] .s-gifting-filepond-placeholder-icon svg,
-  html[data-color-scheme='system'] .s-placeholder-icon {
-    fill: rgb(var(--gray-200));
-  }
-
-  html[data-color-scheme='system'] .s-comments-placeholder span svg,
-  html[data-color-scheme='system'] .s-products-list-placeholder span svg,
-  html[data-color-scheme='system'] .s-rating-stars-btn-star,
-  html[data-color-scheme='system'] .s-slider-thumbs-nav button.swiper-button-disabled svg,
-  html[data-color-scheme='system'] .s-slider-v-centered .s-slider-block__title-nav button.swiper-button-disabled svg {
-    fill: rgb(var(--gray-300));
-  }
-
-  html[data-color-scheme='system'] .s-comments-item-reply-icon svg,
-  html[data-color-scheme='system'] .s-drawer-icon svg,
-  html[data-color-scheme='system'] .s-modal-icon svg,
-  html[data-color-scheme='system'] .s-offer-modal-header-icon svg,
-  html[data-color-scheme='system'] .s-product-availability-header-icon svg,
-  html[data-color-scheme='system'] .s-product-size-guide-header-icon svg,
-  html[data-color-scheme='system'] .s-quantity-input-button,
-  html[data-color-scheme='system'] .s-quick-order-expandable .s-form-group span svg,
-  html[data-color-scheme='system'] .s-scopes-search-icon svg,
-  html[data-color-scheme='system'] .s-user-settings-confirmation-icon svg {
+  html[data-color-scheme='system'] .s-quick-order-expandable .s-form-group span svg {
     fill: rgb(var(--gray-400));
-  }
-
-  html[data-color-scheme='system'] .s-button-gray-link,
-  html[data-color-scheme='system'] .s-button-gray-outline {
-    fill: rgb(var(--gray-400));
-    color: rgb(var(--gray-400) / var(--tw-text-opacity, 1));
   }
 
   html[data-color-scheme='system'] .s-custom-fields-filepond-placeholder-icon svg,
@@ -2715,10 +2274,6 @@ html[data-color-scheme='dark'] .s-product-card-content-pie-svg circle {
 
   html[data-color-scheme='system'] .s-product-options-digital-card-option {
     outline-color: rgb(var(--gray-200));
-  }
-
-  html[data-color-scheme='system'] .s-product-card-content-pie-svg circle {
-    stroke: rgb(var(--gray-200));
   }
 }
 
