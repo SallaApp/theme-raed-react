@@ -11,7 +11,7 @@ import { TanStackRouterDevtools } from '@tanstack/react-router-devtools';
 import themeTranslations from 'virtual:twilight/theme-translations';
 import devSchema from 'virtual:twilight/schema';
 import { ThemeLayout } from '../components/layout/ThemeLayout';
-import { colorSchemeMeta, settingsColorScheme, type ColorScheme } from '../lib/colorScheme';
+import { colorScheme, colorSchemeMeta, settingsColorScheme, type ColorScheme } from '../lib/colorScheme';
 import { HOME_ROUTE_ID, PRODUCT_ROUTE_ID } from '../lib/routeIds';
 import appCssUrl from '../styles/app.css?url';
 import homeCriticalCss from '../styles/critical.scss?inline';
@@ -37,12 +37,32 @@ const CRITICAL_CSS = {
 };
 
 /**
+ * Dev only: a value set in the dev settings widget. The engine merges those into
+ * the theme settings inside its provider, below this route, so `ctx.settings`
+ * lacks them and the server would paint the store's value, then the client the
+ * widget's. They sit on the global `virtual:twilight/schema` (imported above)
+ * fills on both sides. Not a public engine API: if it moves, dev falls back to the
+ * store's value (one flash), and production never reads it.
+ */
+function devSettingOverride(id: string): unknown {
+  if (!import.meta.env.DEV) return undefined;
+  const state = (
+    globalThis as {
+      __twilightDevPreview__?: { enabled?: boolean; settings?: Record<string, unknown> };
+    }
+  ).__twilightDevPreview__;
+  return state?.enabled ? state.settings?.[id] : undefined;
+}
+
+/**
  * The merchant's `dark_mode` setting, read here so the server renders it on <html>
  * and the first paint is already in the right colours. `settings` throws while the
  * store context is empty; that page renders light, as before.
  */
 function readColorScheme(ctx: ReturnType<typeof getTwilightContext>): ColorScheme {
   try {
+    const devOverride = devSettingOverride('dark_mode');
+    if (devOverride !== undefined) return colorScheme(devOverride);
     return settingsColorScheme(ctx.settings.theme?.settings);
   } catch {
     return 'light';
