@@ -1,8 +1,8 @@
-// @auto-generated
 import { createFileRoute } from '@tanstack/react-router';
 import { Wishlist } from '@salla.sa/twilight-theme-engine/routes/account';
 import type { WishlistPageProps } from '@salla.sa/twilight-theme-engine/routes/account';
 import { CustomerPageSkeleton } from '@salla.sa/twilight-theme-engine/skeleton';
+import { WishlistPage } from '../components/wishlist/WishlistPage';
 import { withHead } from '@salla.sa/twilight-theme-engine/tanstack';
 
 /**
@@ -29,5 +29,5 @@ export const Route = createFileRoute('/{-$locale}/account/wishlist')({
  */
 function WishlistComponent() {
   const data: WishlistPageProps = Route.useLoaderData();
-  return <Wishlist.Component {...data} />;
+  return <WishlistPage {...data} />;
 }
