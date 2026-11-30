@@ -5,6 +5,7 @@ import themeTranslations from 'virtual:twilight/theme-translations';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { useUser } from '@salla.sa/twilight-theme-engine/hooks/useUser';
+import { useDocumentClass } from '@salla.sa/twilight-theme-engine/hooks/useDocumentClass';
 import { Footer } from './Footer';
 import { Header } from './Header';
 import { ImportantLinksSheet } from './ImportantLinksSheet';
@@ -13,6 +14,7 @@ import { MobileBottomBar } from './MobileBottomBar';
 import { MobilePageTitleBar } from './MobilePageTitleBar';
 import { fillComponentTranslations, type ComponentLang } from '../../lib/componentTranslations';
 import { canSwitchScope } from '../../lib/storeSwitchers';
+import { settingsColorScheme } from '../../lib/colorScheme';
 
 /**
  * Theme layout — passed to `<TwilightProvider layout={ThemeLayout}>` in
@@ -159,6 +161,12 @@ export function ThemeLayout({ children }: ThemeLayoutProps) {
     if (typeof lang?.subscribe !== 'function' || typeof lang.add !== 'function') return;
     return lang.subscribe(() => fillComponentTranslations(lang, themeTranslations));
   }, []);
+
+  // `__root.tsx` renders the merchant's `dark_mode` on <html> for the first paint;
+  // this keeps it in step when the setting changes live (the theme editor's preview).
+  useDocumentClass({
+    html: { 'data-color-scheme': settingsColorScheme(theme?.settings) },
+  });
 
   const imgRatio = productImageRatio(theme?.settings?.product_card_img_ratio);
   const squarePhotos = squarePhotosCover(theme?.settings?.squar_photo_bg_image_size)

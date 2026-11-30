@@ -95,17 +95,18 @@ describe('account sheet footer under footer_is_dark', () => {
   it('puts the menu links and the copyright back to the light footer colours', async () => {
     const root = await compile('mobile-account-sheet.scss');
     const sheet = 'body.footer-is-dark .store-footer--sheet';
-    const gray600 = 'rgb(75 85 99';
+    // The `gray-600` token: Tailwind's gray-600 in light mode, a light gray in dark.
+    const gray600 = 'var(--gray-600)';
 
     const [stacked] = rulesFor(root, `${sheet} .store-footer__menu--stacked .s-menu-footer-item`);
     expect(decl(stacked, 'color')).toContain(gray600);
 
     const [inline] = rulesFor(root, `${sheet} .store-footer__menu--inline .s-menu-footer-item`);
     expect(decl(inline, 'color')).toContain(gray600);
-    expect(decl(inline, 'border-color')).toContain('rgb(209 213 219'); // gray-300
+    expect(decl(inline, 'border-color')).toContain('var(--gray-300)');
 
     const [copyright] = rulesFor(root, `${sheet} .copyright-text`);
-    expect(decl(copyright, 'color')).toContain('rgb(55 65 81'); // gray-700
+    expect(decl(copyright, 'color')).toContain('var(--gray-700)');
   });
 });
 

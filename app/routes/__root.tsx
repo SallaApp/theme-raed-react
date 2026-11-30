@@ -11,6 +11,7 @@ import { TanStackRouterDevtools } from '@tanstack/react-router-devtools';
 import themeTranslations from 'virtual:twilight/theme-translations';
 import devSchema from 'virtual:twilight/schema';
 import { ThemeLayout } from '../components/layout/ThemeLayout';
+import { colorSchemeMeta, settingsColorScheme, type ColorScheme } from '../lib/colorScheme';
 import { HOME_ROUTE_ID, PRODUCT_ROUTE_ID } from '../lib/routeIds';
 import appCssUrl from '../styles/app.css?url';
 import homeCriticalCss from '../styles/critical.scss?inline';
@@ -35,12 +36,27 @@ const CRITICAL_CSS = {
   [PRODUCT_ROUTE_ID]: import.meta.env.SSR ? productCriticalCss : '',
 };
 
+/**
+ * The merchant's `dark_mode` setting, read here so the server renders it on <html>
+ * and the first paint is already in the right colours. `settings` throws while the
+ * store context is empty; that page renders light, as before.
+ */
+function readColorScheme(ctx: ReturnType<typeof getTwilightContext>): ColorScheme {
+  try {
+    return settingsColorScheme(ctx.settings.theme?.settings);
+  } catch {
+    return 'light';
+  }
+}
+
 function RootComponent() {
   const ctx = getTwilightContext();
+  const scheme = readColorScheme(ctx);
   return (
-    <html lang={ctx.locale} dir={ctx.dir} suppressHydrationWarning>
+    <html lang={ctx.locale} dir={ctx.dir} data-color-scheme={scheme} suppressHydrationWarning>
       <head>
         <meta charSet="UTF-8" />
+        <meta name="color-scheme" content={colorSchemeMeta(scheme)} />
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         {/* Home and product paint from inline critical CSS; `bootClient` adds the full sheet once

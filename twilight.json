@@ -40,6 +40,40 @@
     ],
     "settings": [
         {
+            "id": "dark_mode",
+            "type": "items",
+            "format": "dropdown-list",
+            "icon": "sicon-moon",
+            "label": "الوضع الداكن",
+            "description": "«حسب جهاز الزائر» يعرض المتجر داكنًا لمن فعّل الوضع الداكن على جهازه.",
+            "source": "Manual",
+            "required": true,
+            "selected": [
+                {
+                    "label": "فاتح",
+                    "value": "light",
+                    "key": "dark-mode-light"
+                }
+            ],
+            "options": [
+                {
+                    "label": "فاتح",
+                    "value": "light",
+                    "key": "dark-mode-light"
+                },
+                {
+                    "label": "داكن",
+                    "value": "dark",
+                    "key": "dark-mode-dark"
+                },
+                {
+                    "label": "حسب جهاز الزائر",
+                    "value": "system",
+                    "key": "dark-mode-system"
+                }
+            ]
+        },
+        {
             "id": "product_card_layout",
             "type": "items",
             "format": "dropdown-list",
