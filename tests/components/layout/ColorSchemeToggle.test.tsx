@@ -43,7 +43,7 @@ describe('shopper choice helpers', () => {
     expect(readShopperScheme('')).toBeNull();
   });
 
-  it("uses the shopper's choice only when the merchant turned the toggle on", () => {
+  it("uses the shopper's choice unless the merchant turned the toggle off", () => {
     expect(effectiveScheme('light', 'dark', true)).toBe('dark');
     expect(effectiveScheme('light', 'dark', false)).toBe('light');
     expect(effectiveScheme('system', null, true)).toBe('system');
@@ -68,8 +68,14 @@ describe('shopper choice helpers', () => {
 });
 
 describe('ColorSchemeToggle', () => {
-  it('renders nothing unless the merchant turned it on', () => {
-    settings = { dark_mode: 'dark' };
+  it('shows by default, before the merchant has saved the setting', () => {
+    settings = { dark_mode: 'light' };
+    const { container } = render(<ColorSchemeToggle />);
+    expect(container.querySelector('button')).not.toBeNull();
+  });
+
+  it('renders nothing when the merchant turns it off', () => {
+    settings = { dark_mode: 'dark', dark_mode_toggle: false };
     const { container } = render(<ColorSchemeToggle />);
     expect(container.innerHTML).toBe('');
   });

@@ -32,14 +32,19 @@ describe('StoreLogo', () => {
     expect(logos(container)).toEqual([{ src: 'https://cdn.test/logo.png', wrapper: null }]);
   });
 
+  // With the shopper toggle off (it is on by default), the merchant's scheme decides.
   it('ignores the dark logo in light mode', () => {
-    settings = { dark_mode: 'light', logo_dark: 'https://cdn.test/dark.png' };
+    settings = { dark_mode: 'light', dark_mode_toggle: false, logo_dark: 'https://cdn.test/dark.png' };
     const { container } = render(<StoreLogo alt="" />);
     expect(logos(container)).toEqual([{ src: 'https://cdn.test/logo.png', wrapper: null }]);
   });
 
   it('shows only the dark logo in dark mode', () => {
-    settings = { dark_mode: [{ value: 'dark' }], logo_dark: 'https://cdn.test/dark.png' };
+    settings = {
+      dark_mode: [{ value: 'dark' }],
+      dark_mode_toggle: false,
+      logo_dark: 'https://cdn.test/dark.png',
+    };
     const { container } = render(<StoreLogo alt="" />);
     expect(logos(container)).toEqual([{ src: 'https://cdn.test/dark.png', wrapper: null }]);
   });
@@ -61,8 +66,8 @@ describe('StoreLogo', () => {
 });
 
 describe('StoreLogo with the shopper toggle', () => {
-  it('renders both logos for CSS to pick, whatever the merchant scheme', () => {
-    settings = { dark_mode: 'light', dark_mode_toggle: true, logo_dark: 'https://cdn.test/dark.png' };
+  it('renders both logos for CSS to pick, whatever the merchant scheme (toggle on by default)', () => {
+    settings = { dark_mode: 'light', logo_dark: 'https://cdn.test/dark.png' };
     const { container } = render(<StoreLogo alt="" />);
     expect(logos(container).map((l) => l.wrapper)).toEqual([
       'contents dark:hidden',

@@ -91,8 +91,8 @@
             "icon": "sicon-toggle-off",
             "label": "زر تبديل الوضع الداكن للزوار",
             "description": "يظهر في رأس الصفحة، ويحفظ اختيار الزائر بين الوضع الفاتح والداكن.",
-            "value": false,
-            "selected": false,
+            "value": true,
+            "selected": true,
             "required": false
         },
         {

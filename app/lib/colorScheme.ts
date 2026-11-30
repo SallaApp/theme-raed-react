@@ -39,9 +39,12 @@ export type ShopperScheme = 'light' | 'dark';
 export const SHOPPER_SCHEME_COOKIE = 'theme_color_scheme';
 const SHOPPER_SCHEME_MAX_AGE = 60 * 60 * 24 * 365;
 
-/** Whether the merchant turned on the header toggle (`dark_mode_toggle`). */
+/**
+ * Whether the header toggle (`dark_mode_toggle`) shows. On by default: a store
+ * that hasn't saved the setting yet has it on, until the merchant turns it off.
+ */
 export function shopperToggleEnabled(settings: object | undefined): boolean {
-  return (settings as { dark_mode_toggle?: unknown } | undefined)?.dark_mode_toggle === true;
+  return (settings as { dark_mode_toggle?: unknown } | undefined)?.dark_mode_toggle !== false;
 }
 
 /** The shopper's choice in a `document.cookie` string, or null. */
