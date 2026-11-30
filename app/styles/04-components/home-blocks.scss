@@ -1674,8 +1674,15 @@ salla-reviews:not(:has(.s-reviews-swiper-slide)) {
 }
 
 .s-blog {
-  /* The band: light gray unless the merchant picks a color (`background_color`). */
-  @apply bg-gray-50 py-10 lg:py-16;
+  /* The band: light gray unless the merchant picks a color (`background_color`,
+     `--blog-bg` from Blog.tsx). The pick is made for a light page, so dark mode
+     keeps its own gray band. */
+  @apply py-10 lg:py-16;
+  background-color: var(--blog-bg, rgb(var(--gray-50)));
+
+  @include dark {
+    background-color: rgb(var(--gray-50));
+  }
 
   &__title {
     @apply text-xl font-bold text-gray-900 lg:text-2xl;

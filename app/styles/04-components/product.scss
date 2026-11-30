@@ -398,6 +398,8 @@ salla-gifting {
     padding: 0;
     border-radius: 0;
     margin-bottom: 0;
+    /* White like a light page, so it only showed as a band in dark mode. */
+    @apply dark:bg-transparent;
   }
 }
 
