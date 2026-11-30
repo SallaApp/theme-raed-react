@@ -75,9 +75,17 @@
   never again: open and close only swap classes. Measured before its options
   render, it keeps `height: 0` and an open (−) widget shows nothing. An open
   widget sizes to its content; closed stays `height: 0 !important` (Salla).
+  `interpolate-size` lets Salla's 300ms transition run between 0 and `auto`;
+  browsers without it just fade. Clipped so the rows don't spill mid-slide.
 */
-.s-filters-widget-content:not(.s-filters-widget-closed) {
-  height: auto !important;
+.s-filters-widget-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  overflow-clip-margin: 0.25rem; /* room for the inputs' focus ring */
+
+  &:not(.s-filters-widget-closed) {
+    height: auto !important;
+  }
 }
 
 /*
