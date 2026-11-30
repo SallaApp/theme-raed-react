@@ -333,6 +333,20 @@ describe('CartItem move to wishlist (logged in)', () => {
     expect(updateItem).not.toHaveBeenCalled();
   });
 
+  it('lets Move to wishlist be retried after the cart removal fails', async () => {
+    deleteItem.mockRejectedValueOnce(new Error('x'));
+    render(<CartItem item={item} />);
+    clickDelete();
+    await act(async () => {
+      fireEvent.click(screen.getByText('pages.cart.move_to_wishlist'));
+    });
+    clickDelete();
+    await act(async () => {
+      fireEvent.click(screen.getByText('pages.cart.move_to_wishlist'));
+    });
+    expect(deleteItem).toHaveBeenCalledTimes(2);
+  });
+
   it('keeps the item when the wishlist add throws', async () => {
     wishlistState.add.mockRejectedValue(new Error('x'));
     render(<CartItem item={item} />);
