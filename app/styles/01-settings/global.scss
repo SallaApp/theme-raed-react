@@ -172,6 +172,21 @@ $form-fields: "[type='text'], [type='email'], [type='url'], [type='password'], [
   }
 }
 
+/* Unticked checkboxes and radios (filters, forms): the forms reset paints them
+   white. Outside the layer so it beats Salla's own (unlayered) component CSS;
+   ticked ones keep their primary fill. */
+$check-fields: "[type='checkbox']:not(:checked), [type='radio']:not(:checked)";
+
+:where(html[data-color-scheme='dark']) :is(#{$check-fields}) {
+  background-color: rgb(var(--theme-surface));
+}
+
+@media (prefers-color-scheme: dark) {
+  :where(html[data-color-scheme='system']) :is(#{$check-fields}) {
+    background-color: rgb(var(--theme-surface));
+  }
+}
+
 /* Only in dark: light mode keeps the browser's own white canvas and text colour. */
 html[data-color-scheme='dark'] body {
   background-color: rgb(var(--theme-page));

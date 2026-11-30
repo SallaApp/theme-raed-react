@@ -145,6 +145,17 @@ describe('form fields', () => {
     expect(dark).toBeGreaterThan(forms);
     expect(utility).toBeGreaterThan(dark);
   });
+
+  it('unticked checkboxes and radios take the surface colour; ticked keep their fill', () => {
+    const { css } = sass.compile(`${themeRoot}app/styles/01-settings/global.scss`);
+    const rule = css.match(
+      /:where\(html\[data-color-scheme=dark\]\) :is\(\[type=checkbox\]:not\(:checked\), \[type=radio\]:not\(:checked\)\) \{\s*background-color: rgb\(var\(--theme-surface\)\);/
+    );
+    expect(rule).not.toBeNull();
+    expect(css).toMatch(
+      /@media \(prefers-color-scheme: dark\) \{\s*:where\(html\[data-color-scheme=system\]\) :is\(\[type=checkbox\]:not\(:checked\)/
+    );
+  });
 });
 
 describe('migrated styles', () => {
