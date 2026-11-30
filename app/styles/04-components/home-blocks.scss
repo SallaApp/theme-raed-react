@@ -1736,3 +1736,11 @@ salla-reviews:not(:has(.s-reviews-swiper-slide)) {
     @apply mt-2 text-sm leading-relaxed text-gray-500 line-clamp-2 lg:mt-3 lg:text-base;
   }
 }
+
+/*
+  Store reviews under a category listing, in the home testimonials cards.
+  Markup: app/components/product/CategoryTestimonials.tsx
+*/
+.s-category-testimonials {
+  @apply mt-10 lg:mt-16;
+}
