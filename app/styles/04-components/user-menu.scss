@@ -125,3 +125,51 @@
     background-color: #ff443a;
   }
 }
+
+/* ── Dark mode ────────────────────────────────────────────────────────────
+   The panel takes the dark surface (bg-white), but `<salla-user-menu>` colours
+   its text and icons with literal greys (#444 items, #9ca3af icons, #374151 login
+   icon), which sink into it. Lighten them while the page is dark; the logout
+   item keeps its red. Light mode is the component's own CSS. */
+.s-user-menu-dropdown-item a {
+  @apply dark:text-main dark:hover:bg-gray-100;
+}
+
+.s-user-menu-dropdown-list,
+.s-user-menu-inline {
+  .s-user-menu-dropdown-item-link .s-user-menu-dropdown-item-prefix {
+    @apply dark:bg-muted;
+  }
+
+  /* Same selector depth as the mixin so this wins on source order. */
+  .s-user-menu-dropdown-item-logout
+    .s-user-menu-dropdown-item-link
+    .s-user-menu-dropdown-item-prefix {
+    @apply dark:bg-[#ff443a];
+  }
+}
+
+.s-user-menu-dropdown-item-prefix svg,
+.s-user-menu-dropdown-item-suffix svg {
+  @apply dark:fill-muted;
+}
+
+.s-user-menu-dropdown-header-content p,
+.s-user-menu-trigger-name,
+.s-user-menu-trigger-text-value {
+  @apply dark:text-main;
+}
+
+.s-user-menu-dropdown-header-content span,
+.s-user-menu-trigger-hello {
+  @apply dark:text-muted;
+}
+
+.s-user-menu-login-btn svg {
+  @apply dark:fill-current;
+}
+
+/* The avatar's notification dot rings itself in the page colour. */
+.s-user-menu-red-dot .s-user-menu-avatar-wrap::after {
+  @apply dark:border-surface;
+}
