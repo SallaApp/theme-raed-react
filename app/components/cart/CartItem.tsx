@@ -366,6 +366,7 @@ export function CartItem({ item, isFirst = false, onMutated }: CartItemProps) {
     }
     window.salla?.notify?.success(t('pages.cart.moved_to_wishlist', 'Moved to wishlist'));
     await handleDelete();
+    movingRef.current = false;
   };
 
   const removeOnly = () => {
