@@ -211,8 +211,9 @@ function FooterLogo({ className }: { className: string }) {
       <Image
         src={store.logo}
         alt={store.name || 'Store'}
-        width={150}
-        height={44}
+        // ~3x the box below (180x44), so the CDN copy stays sharp on 2x/3x screens.
+        width={540}
+        height={132}
         objectFit="contain"
         className="h-11 w-auto max-w-[180px]"
       />

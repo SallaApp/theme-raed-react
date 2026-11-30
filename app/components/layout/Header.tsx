@@ -258,8 +258,10 @@ export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = 
                 src={store?.logo}
                 alt=""
                 priority
-                width={140}
-                height={48}
+                // ~3x the largest box the CSS draws it in (160x48), so the CDN copy
+                // stays sharp on 2x/3x screens. A square logo at 140x48 came back 48x48.
+                width={480}
+                height={144}
               />
               {/* With no intro row, the home page's only `<h1>` is the store name here,
                   as in the engine Header. */}
