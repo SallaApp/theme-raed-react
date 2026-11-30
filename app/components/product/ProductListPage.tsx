@@ -16,12 +16,13 @@ import {
   ReviewItemSkeleton,
   type ItemsLoaderFn,
 } from '@salla.sa/twilight-components-react';
-import { Testimonials, useReorderButtons } from '@salla.sa/twilight-theme-engine/home';
+import { useReorderButtons } from '@salla.sa/twilight-theme-engine/home';
 import { product, parseNextPageToken } from '@salla.sa/twilight-theme-engine/api/product';
 import type { ProductListLoaderData } from '@salla.sa/twilight-theme-engine/routes/product-listing';
 import type { Product } from '@salla.sa/twilight-theme-engine/types';
 import { ProductCard } from './ProductCard';
 import { BrandHeader } from './BrandHeader';
+import { CategoryTestimonials } from './CategoryTestimonials';
 import { useAppliedFilters } from '@salla.sa/twilight-theme-engine/routes/product-listing';
 import type { ProductListFilters } from '@salla.sa/twilight-theme-engine/api/product';
 import { BlockHookSlot, BottomSheet } from '../common';
@@ -363,15 +364,15 @@ function CatalogGrid({
 
 /** The store-reviews block below the listing — categories only, and only when
  * the merchant has enabled it. */
-function CategoryTestimonials({ enabled }: { enabled: boolean }) {
+function CategoryTestimonialsBlock({ enabled }: { enabled: boolean }) {
   if (!enabled) return null;
 
   return (
     // `estimatedHeight="0"`: `RenderWhenVisible` hard-codes `min-height` on
-    // its wrapper and never clears it, so an empty `salla-reviews` (no
-    // category reviews) reserves 400px. It's collapsed by CSS when empty.
+    // its wrapper and never clears it, so a store with no reviews would keep
+    // an empty 400px gap. The block renders nothing until reviews arrive.
     <RenderWhenVisible estimatedHeight="0px" placeholder={<ReviewItemSkeleton />}>
-      <Testimonials data={{}} />
+      <CategoryTestimonials />
     </RenderWhenVisible>
   );
 }
@@ -568,7 +569,7 @@ export function ProductListPage({
         </BottomSheet>
       )}
 
-      <CategoryTestimonials
+      <CategoryTestimonialsBlock
         enabled={source.type === 'categories' && !!store?.settings?.category?.testimonial_enabled}
       />
 

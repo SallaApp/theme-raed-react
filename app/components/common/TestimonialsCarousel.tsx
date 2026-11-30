@@ -69,6 +69,8 @@ export interface TestimonialsCarouselProps {
   items: TestimonialItem[];
   title: string;
   description?: string;
+  /** Wrapper width classes; defaults to `container`. Pass `""` inside a page that is already one. */
+  className?: string;
 }
 
 /**
@@ -78,13 +80,18 @@ export interface TestimonialsCarouselProps {
  * ({@link CustomTestimonials}). Styling: `04-components/home-blocks.scss`
  * (`.s-testimonials` / `.testimonial-card`).
  */
-export function TestimonialsCarousel({ items, title, description }: TestimonialsCarouselProps) {
+export function TestimonialsCarousel({
+  items,
+  title,
+  description,
+  className = 'container',
+}: TestimonialsCarouselProps) {
   const { t } = useTranslation();
 
   if (!items.length) return null;
 
   return (
-    <div className="s-testimonials container">
+    <div className={`s-testimonials ${className}`.trim()}>
       <ScrollCarousel
         heading={
           <>
