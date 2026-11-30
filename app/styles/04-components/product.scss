@@ -237,6 +237,13 @@
   }
 }
 
+/* Dark mode: the card's surface shows against the page (in light mode both are
+   white, so the content can run to the card's edges). Inset the title, price
+   and buttons from it, as the slider-with-header block already does (p-3). */
+.s-product-card-vertical > .s-product-card-content {
+  @apply dark:px-3 dark:pb-3;
+}
+
 /* The placeholder is shown whole, as in Twig, whatever the store's image fit. */
 [data-image-placeholder] .s-product-card-image img {
   object-fit: contain;
