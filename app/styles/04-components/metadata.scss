@@ -18,6 +18,7 @@
   .s-metadata-box-header {
     @apply flex cursor-pointer select-none items-center justify-between gap-3 py-4 text-base font-bold mb-0;
     color: #1f2937;
+    @apply dark:text-main;
 
     /* drop the engine's leading list icon */
     i {
@@ -52,6 +53,7 @@
 
     &:nth-child(even) {
       background: #fafafa;
+      @apply dark:bg-gray-50;
     }
   }
 

@@ -156,6 +156,7 @@ body {
     border-bottom-color: #eee;
     border-left-color: var(--color-primary);
     border-right-color: #eee;
+    @apply dark:border-b-gray-200 dark:border-r-gray-200;
     animation: loader 1s ease-in-out infinite;
 
     .btn--danger & {

@@ -86,7 +86,7 @@ body:has(.profile-header) {
        `@apply` carries such rules over onto anything else applying the same
        utility, silently zeroing this pill's radius/padding. Plain CSS avoids it. */
     @apply rounded-full border border-gray-200 px-4 py-2 text-sm text-gray-600 transition-colors hover:border-gray-300 hover:text-gray-900;
-    background-color: white;
+    background-color: rgb(var(--color-surface));
 
     &-active {
       @apply border-primary text-white hover:border-primary hover:text-white;
@@ -159,6 +159,7 @@ body:has(.profile-header) {
         @apply mb-1;
         i {
           color: #7c8082;
+          @apply dark:text-muted;
           @apply text-xl;
         }
       }
