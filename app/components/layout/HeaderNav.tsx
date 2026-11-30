@@ -227,9 +227,9 @@ function NavHead({ canGoBack, onBack, onClose }: NavHeadProps) {
         </button>
         <a className="site-nav-drawer__brand" href={store?.url || '/'} onClick={onClose}>
           {/* Named by the store name below; an alt would repeat it (with an English "logo"). */}
-          {/* ~3x the box `.site-nav-drawer__brand img` draws it in (150x48), so the CDN copy
+          {/* ~3x the box `.site-nav-drawer__brand img` draws it in (150x40), so the CDN copy
               stays sharp on 2x/3x screens. */}
-          <Image src={store?.logo} alt="" width={450} height={144} priority />
+          <Image src={store?.logo} alt="" width={450} height={120} priority />
           <span className="sr-only">{storeName}</span>
         </a>
       </div>
