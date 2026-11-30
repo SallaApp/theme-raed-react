@@ -9,7 +9,8 @@
 
    `html:where(…)` adds only an element to the component rule's specificity:
    enough to beat it, not a theme rule that restyles the same class with one
-   more class, so the theme's choice wins. */
+   more class, so the theme's choice wins. The preset overrides use the full
+   `html[data-color-scheme=…]` prefix to beat the preset's own `dark:` rules. */
 
 html:where([data-color-scheme='dark']) .s-bullet-delivery-branch-icon,
 html:where([data-color-scheme='dark']) .s-bullet-delivery-cart-view-icon,
@@ -70,9 +71,6 @@ html:where([data-color-scheme='dark']) .s-loyalty-program-rewards-action-off {
 
 html:where([data-color-scheme='dark']) .filepond--panel-root,
 html:where([data-color-scheme='dark']) .iti__flag,
-html:where([data-color-scheme='dark']) .s-cart-coupons-card,
-html:where([data-color-scheme='dark']) .s-cart-coupons-card:after,
-html:where([data-color-scheme='dark']) .s-cart-coupons-card:before,
 html:where([data-color-scheme='dark']) .s-file-upload-gallery-thumb,
 html:where([data-color-scheme='dark']) .s-offer-drawer-card .s-accordion-body-wrapper::-webkit-scrollbar-track,
 html:where([data-color-scheme='dark']) .s-offer-drawer-content::-webkit-scrollbar-track,
@@ -80,10 +78,6 @@ html:where([data-color-scheme='dark']) .s-offer-products-drawer-content::-webkit
 html:where([data-color-scheme='dark']) .s-orders-banner,
 html:where([data-color-scheme='dark']) .s-rating-modal-loyalty-points-note-container,
 html:where([data-color-scheme='dark']) .s-scrollbar::-webkit-scrollbar-track,
-html:where([data-color-scheme='dark']) .s-skeleton-bullet-delivery,
-html:where([data-color-scheme='dark']) .s-skeleton-card,
-html:where([data-color-scheme='dark']) .s-skeleton-form,
-html:where([data-color-scheme='dark']) .s-skeleton-list-item,
 html:where([data-color-scheme='dark']) .s-social-share-modal-copy-row,
 html:where([data-color-scheme='dark']) .s-wishlist-actions-menu-item:hover {
   background-color: rgb(var(--gray-100));
@@ -137,23 +131,8 @@ html:where([data-color-scheme='dark']) .s-rating-stars-label {
   color: rgb(var(--gray-800) / var(--tw-text-opacity, 1));
 }
 
-html:where([data-color-scheme='dark']) .s-conditional-offer-tier:not(:last-child)::before,
-html:where([data-color-scheme='dark']) .s-product-options-donation-progress-wrapper,
-html:where([data-color-scheme='dark']) .s-progress-bar-wrapper,
-html:where([data-color-scheme='dark']) .s-skeleton-button,
-html:where([data-color-scheme='dark']) .s-skeleton-item,
-html:where([data-color-scheme='dark']) .s-skeleton-pulse {
+html:where([data-color-scheme='dark']) .s-conditional-offer-tier:not(:last-child)::before {
   background-color: rgb(var(--gray-300));
-}
-
-html:where([data-color-scheme='dark']) .form-input,
-html:where([data-color-scheme='dark']) .s-comment-form-input,
-html:where([data-color-scheme='dark']) .s-product-availability-input,
-html:where([data-color-scheme='dark']) .s-rating-modal-comment,
-html:where([data-color-scheme='dark']) .s-tel-input-control,
-html:where([data-color-scheme='dark']) .s-verify-input {
-  background-color: rgb(var(--gray-300));
-  border-color: rgb(var(--gray-300));
 }
 
 html:where([data-color-scheme='dark']) .s-button-gray-outline:hover,
@@ -932,7 +911,6 @@ html:where([data-color-scheme='dark']) .flatpickr-time input,
 html:where([data-color-scheme='dark']) .s-bullet-delivery-address-confirm-description-label,
 html:where([data-color-scheme='dark']) .s-bullet-delivery-location-distance-warning-text,
 html:where([data-color-scheme='dark']) .s-bullet-delivery-location-permission-text,
-html:where([data-color-scheme='dark']) .s-comments-count-label,
 html:where([data-color-scheme='dark']) .s-wishlist-actions-menu-item {
   color: rgb(var(--gray-700));
 }
@@ -989,8 +967,6 @@ html:where([data-color-scheme='dark']) .s-basket-gap-card-offer span {
 }
 
 html:where([data-color-scheme='dark']) .s-bullet-delivery-address-confirm-text,
-html:where([data-color-scheme='dark']) .s-comments-item-time,
-html:where([data-color-scheme='dark']) .s-comments-item-timestamp,
 html:where([data-color-scheme='dark']) .s-cookies-bar-category-title,
 html:where([data-color-scheme='dark']) .s-cookies-bar-title,
 html:where([data-color-scheme='dark']) .s-orders-banner-text,
@@ -1084,7 +1060,6 @@ html:where([data-color-scheme='dark']) .s-product-options-donation-message span 
   color: rgb(var(--gray-950) / var(--tw-text-opacity, 1));
 }
 
-html:where([data-color-scheme='dark']) .s-comments-item-content,
 html:where([data-color-scheme='dark']) .s-gifting-modal .s-searchable-dropdown-trigger-placeholder {
   color: rgb(var(--gray-950));
 }
@@ -1148,6 +1123,47 @@ html:where([data-color-scheme='dark']) .s-product-options-digital-card-option {
   }
 }
 
+html[data-color-scheme='dark'] .s-cart-coupons-card,
+html[data-color-scheme='dark'] .s-cart-coupons-card:after,
+html[data-color-scheme='dark'] .s-cart-coupons-card:before,
+html[data-color-scheme='dark'] .s-skeleton-bullet-delivery,
+html[data-color-scheme='dark'] .s-skeleton-card,
+html[data-color-scheme='dark'] .s-skeleton-form,
+html[data-color-scheme='dark'] .s-skeleton-list-item {
+  background-color: rgb(var(--gray-100));
+}
+
+html[data-color-scheme='dark'] .s-product-options-donation-progress-wrapper,
+html[data-color-scheme='dark'] .s-progress-bar-wrapper,
+html[data-color-scheme='dark'] .s-skeleton-button,
+html[data-color-scheme='dark'] .s-skeleton-item,
+html[data-color-scheme='dark'] .s-skeleton-pulse {
+  background-color: rgb(var(--gray-300));
+}
+
+html[data-color-scheme='dark'] .form-input,
+html[data-color-scheme='dark'] .s-comment-form-input,
+html[data-color-scheme='dark'] .s-product-availability-input,
+html[data-color-scheme='dark'] .s-rating-modal-comment,
+html[data-color-scheme='dark'] .s-tel-input-control,
+html[data-color-scheme='dark'] .s-verify-input {
+  background-color: rgb(var(--gray-300));
+  border-color: rgb(var(--gray-300));
+}
+
+html[data-color-scheme='dark'] .s-comments-count-label {
+  color: rgb(var(--gray-700));
+}
+
+html[data-color-scheme='dark'] .s-comments-item-time,
+html[data-color-scheme='dark'] .s-comments-item-timestamp {
+  color: rgb(var(--gray-800));
+}
+
+html[data-color-scheme='dark'] .s-comments-item-content {
+  color: rgb(var(--gray-950));
+}
+
 @media (prefers-color-scheme: dark) {
   html:where([data-color-scheme='system']) .s-bullet-delivery-branch-icon,
   html:where([data-color-scheme='system']) .s-bullet-delivery-cart-view-icon,
@@ -1208,9 +1224,6 @@ html:where([data-color-scheme='dark']) .s-product-options-digital-card-option {
 
   html:where([data-color-scheme='system']) .filepond--panel-root,
   html:where([data-color-scheme='system']) .iti__flag,
-  html:where([data-color-scheme='system']) .s-cart-coupons-card,
-  html:where([data-color-scheme='system']) .s-cart-coupons-card:after,
-  html:where([data-color-scheme='system']) .s-cart-coupons-card:before,
   html:where([data-color-scheme='system']) .s-file-upload-gallery-thumb,
   html:where([data-color-scheme='system']) .s-offer-drawer-card .s-accordion-body-wrapper::-webkit-scrollbar-track,
   html:where([data-color-scheme='system']) .s-offer-drawer-content::-webkit-scrollbar-track,
@@ -1218,10 +1231,6 @@ html:where([data-color-scheme='dark']) .s-product-options-digital-card-option {
   html:where([data-color-scheme='system']) .s-orders-banner,
   html:where([data-color-scheme='system']) .s-rating-modal-loyalty-points-note-container,
   html:where([data-color-scheme='system']) .s-scrollbar::-webkit-scrollbar-track,
-  html:where([data-color-scheme='system']) .s-skeleton-bullet-delivery,
-  html:where([data-color-scheme='system']) .s-skeleton-card,
-  html:where([data-color-scheme='system']) .s-skeleton-form,
-  html:where([data-color-scheme='system']) .s-skeleton-list-item,
   html:where([data-color-scheme='system']) .s-social-share-modal-copy-row,
   html:where([data-color-scheme='system']) .s-wishlist-actions-menu-item:hover {
     background-color: rgb(var(--gray-100));
@@ -1275,23 +1284,8 @@ html:where([data-color-scheme='dark']) .s-product-options-digital-card-option {
     color: rgb(var(--gray-800) / var(--tw-text-opacity, 1));
   }
 
-  html:where([data-color-scheme='system']) .s-conditional-offer-tier:not(:last-child)::before,
-  html:where([data-color-scheme='system']) .s-product-options-donation-progress-wrapper,
-  html:where([data-color-scheme='system']) .s-progress-bar-wrapper,
-  html:where([data-color-scheme='system']) .s-skeleton-button,
-  html:where([data-color-scheme='system']) .s-skeleton-item,
-  html:where([data-color-scheme='system']) .s-skeleton-pulse {
+  html:where([data-color-scheme='system']) .s-conditional-offer-tier:not(:last-child)::before {
     background-color: rgb(var(--gray-300));
-  }
-
-  html:where([data-color-scheme='system']) .form-input,
-  html:where([data-color-scheme='system']) .s-comment-form-input,
-  html:where([data-color-scheme='system']) .s-product-availability-input,
-  html:where([data-color-scheme='system']) .s-rating-modal-comment,
-  html:where([data-color-scheme='system']) .s-tel-input-control,
-  html:where([data-color-scheme='system']) .s-verify-input {
-    background-color: rgb(var(--gray-300));
-    border-color: rgb(var(--gray-300));
   }
 
   html:where([data-color-scheme='system']) .s-button-gray-outline:hover,
@@ -2070,7 +2064,6 @@ html:where([data-color-scheme='dark']) .s-product-options-digital-card-option {
   html:where([data-color-scheme='system']) .s-bullet-delivery-address-confirm-description-label,
   html:where([data-color-scheme='system']) .s-bullet-delivery-location-distance-warning-text,
   html:where([data-color-scheme='system']) .s-bullet-delivery-location-permission-text,
-  html:where([data-color-scheme='system']) .s-comments-count-label,
   html:where([data-color-scheme='system']) .s-wishlist-actions-menu-item {
     color: rgb(var(--gray-700));
   }
@@ -2127,8 +2120,6 @@ html:where([data-color-scheme='dark']) .s-product-options-digital-card-option {
   }
 
   html:where([data-color-scheme='system']) .s-bullet-delivery-address-confirm-text,
-  html:where([data-color-scheme='system']) .s-comments-item-time,
-  html:where([data-color-scheme='system']) .s-comments-item-timestamp,
   html:where([data-color-scheme='system']) .s-cookies-bar-category-title,
   html:where([data-color-scheme='system']) .s-cookies-bar-title,
   html:where([data-color-scheme='system']) .s-orders-banner-text,
@@ -2222,7 +2213,6 @@ html:where([data-color-scheme='dark']) .s-product-options-digital-card-option {
     color: rgb(var(--gray-950) / var(--tw-text-opacity, 1));
   }
 
-  html:where([data-color-scheme='system']) .s-comments-item-content,
   html:where([data-color-scheme='system']) .s-gifting-modal .s-searchable-dropdown-trigger-placeholder {
     color: rgb(var(--gray-950));
   }
@@ -2284,5 +2274,48 @@ html:where([data-color-scheme='dark']) .s-product-options-digital-card-option {
 @media (prefers-color-scheme: dark) and (max-width: 640px) {
   html:where([data-color-scheme='system']) .s-social-share-modal-handle {
     background-color: rgb(var(--gray-300));
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-color-scheme='system'] .s-cart-coupons-card,
+  html[data-color-scheme='system'] .s-cart-coupons-card:after,
+  html[data-color-scheme='system'] .s-cart-coupons-card:before,
+  html[data-color-scheme='system'] .s-skeleton-bullet-delivery,
+  html[data-color-scheme='system'] .s-skeleton-card,
+  html[data-color-scheme='system'] .s-skeleton-form,
+  html[data-color-scheme='system'] .s-skeleton-list-item {
+    background-color: rgb(var(--gray-100));
+  }
+
+  html[data-color-scheme='system'] .s-product-options-donation-progress-wrapper,
+  html[data-color-scheme='system'] .s-progress-bar-wrapper,
+  html[data-color-scheme='system'] .s-skeleton-button,
+  html[data-color-scheme='system'] .s-skeleton-item,
+  html[data-color-scheme='system'] .s-skeleton-pulse {
+    background-color: rgb(var(--gray-300));
+  }
+
+  html[data-color-scheme='system'] .form-input,
+  html[data-color-scheme='system'] .s-comment-form-input,
+  html[data-color-scheme='system'] .s-product-availability-input,
+  html[data-color-scheme='system'] .s-rating-modal-comment,
+  html[data-color-scheme='system'] .s-tel-input-control,
+  html[data-color-scheme='system'] .s-verify-input {
+    background-color: rgb(var(--gray-300));
+    border-color: rgb(var(--gray-300));
+  }
+
+  html[data-color-scheme='system'] .s-comments-count-label {
+    color: rgb(var(--gray-700));
+  }
+
+  html[data-color-scheme='system'] .s-comments-item-time,
+  html[data-color-scheme='system'] .s-comments-item-timestamp {
+    color: rgb(var(--gray-800));
+  }
+
+  html[data-color-scheme='system'] .s-comments-item-content {
+    color: rgb(var(--gray-950));
   }
 }

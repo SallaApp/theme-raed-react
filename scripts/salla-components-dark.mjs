@@ -254,17 +254,20 @@ export function generate() {
     });
   }
 
+  // The preset's own `dark:` rules are `.x:is([data-color-scheme=dark] *)`
+  // (0,2,0), so their overrides take the full `html[data-color-scheme=…]` prefix
+  // (0,2,1) to beat them; `html:where(…)` alone would lose.
+  const preset = new Map(); // declarations -> Set(selectors)
   for (const [selector, decls] of presetDarkUtilities()) {
-    if (!blocks.has('')) blocks.set('', new Map());
-    const byDecls = blocks.get('');
-    if (!byDecls.has(decls)) byDecls.set(decls, new Set());
-    byDecls.get(decls).add(selector);
+    if (!preset.has(decls)) preset.set(decls, new Set());
+    preset.get(decls).add(selector);
   }
 
-  const ruleText = (scheme, selectors, decls, indent) => {
+  const ruleText = (scheme, selectors, decls, indent, strong = false) => {
+    const prefix = strong ? `html[data-color-scheme='${scheme}']` : `html:where([data-color-scheme='${scheme}'])`;
     const sel = [...selectors]
       .sort()
-      .map((s) => `${indent}html:where([data-color-scheme='${scheme}']) ${s}`)
+      .map((s) => `${indent}${prefix} ${s}`)
       .join(',\n');
     const body = decls
       .split('; ')
@@ -285,7 +288,8 @@ export function generate() {
 
    \`html:where(…)\` adds only an element to the component rule's specificity:
    enough to beat it, not a theme rule that restyles the same class with one
-   more class, so the theme's choice wins. */`,
+   more class, so the theme's choice wins. The preset overrides use the full
+   \`html[data-color-scheme=…]\` prefix to beat the preset's own \`dark:\` rules. */`,
   ];
   const medias = [...blocks.keys()].sort();
   for (const scheme of ['dark', 'system']) {
@@ -296,6 +300,10 @@ export function generate() {
       const text = rules.map(([decls, sels]) => ruleText(scheme, sels, decls, indent)).join('\n\n');
       out.push(conditions.length ? `@media ${conditions.join(' and ')} {\n${text}\n}` : text);
     }
+    const presetRules = [...preset.entries()].sort(([a], [b]) => (a < b ? -1 : 1));
+    const indent = scheme === 'system' ? '  ' : '';
+    const text = presetRules.map(([decls, sels]) => ruleText(scheme, sels, decls, indent, true)).join('\n\n');
+    out.push(scheme === 'system' ? `@media (prefers-color-scheme: dark) {\n${text}\n}` : text);
   }
   return `${out.join('\n\n')}\n`;
 }
