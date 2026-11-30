@@ -85,6 +85,17 @@
             "placeholder": null
         },
         {
+            "id": "dark_mode_toggle",
+            "type": "boolean",
+            "format": "switch",
+            "icon": "sicon-toggle-off",
+            "label": "زر تبديل الوضع الداكن للزوار",
+            "description": "يظهر في رأس الصفحة، ويحفظ اختيار الزائر بين الوضع الفاتح والداكن.",
+            "value": false,
+            "selected": false,
+            "required": false
+        },
+        {
             "id": "product_card_layout",
             "type": "items",
             "format": "dropdown-list",

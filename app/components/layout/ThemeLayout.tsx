@@ -14,7 +14,8 @@ import { MobileBottomBar } from './MobileBottomBar';
 import { MobilePageTitleBar } from './MobilePageTitleBar';
 import { fillComponentTranslations, type ComponentLang } from '../../lib/componentTranslations';
 import { canSwitchScope } from '../../lib/storeSwitchers';
-import { settingsColorScheme } from '../../lib/colorScheme';
+import { useColorScheme } from '../../hooks/useColorScheme';
+import { useHydrated } from '../../hooks/useHydrated';
 
 /**
  * Theme layout — passed to `<TwilightProvider layout={ThemeLayout}>` in
@@ -162,10 +163,15 @@ export function ThemeLayout({ children }: ThemeLayoutProps) {
     return lang.subscribe(() => fillComponentTranslations(lang, themeTranslations));
   }, []);
 
-  // `__root.tsx` renders the merchant's `dark_mode` on <html> for the first paint;
-  // this keeps it in step when the setting changes live (the theme editor's preview).
+  // `__root.tsx` renders the scheme on <html> for the first paint (the merchant's
+  // `dark_mode`, then the shopper's saved toggle choice from its <head> script).
+  // This keeps it in step with live changes: the theme editor's preview and the
+  // toggle. Not until hydrated when the toggle is on: through hydration the cookie
+  // reads as unset, and writing the merchant's value would undo the <head> script.
+  const { scheme, toggleEnabled } = useColorScheme();
+  const hydrated = useHydrated();
   useDocumentClass({
-    html: { 'data-color-scheme': settingsColorScheme(theme?.settings) },
+    html: !toggleEnabled || hydrated ? { 'data-color-scheme': scheme } : {},
   });
 
   const imgRatio = productImageRatio(theme?.settings?.product_card_img_ratio);

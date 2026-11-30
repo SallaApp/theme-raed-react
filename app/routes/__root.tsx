@@ -11,7 +11,12 @@ import { TanStackRouterDevtools } from '@tanstack/react-router-devtools';
 import themeTranslations from 'virtual:twilight/theme-translations';
 import devSchema from 'virtual:twilight/schema';
 import { ThemeLayout } from '../components/layout/ThemeLayout';
-import { colorScheme, colorSchemeMeta, settingsColorScheme, type ColorScheme } from '../lib/colorScheme';
+import {
+  colorSchemeMeta,
+  settingsColorScheme,
+  shopperSchemeScript,
+  shopperToggleEnabled,
+} from '../lib/colorScheme';
 import { HOME_ROUTE_ID, PRODUCT_ROUTE_ID } from '../lib/routeIds';
 import appCssUrl from '../styles/app.css?url';
 import homeCriticalCss from '../styles/critical.scss?inline';
@@ -44,39 +49,49 @@ const CRITICAL_CSS = {
  * fills on both sides. Not a public engine API: if it moves, dev falls back to the
  * store's value (one flash), and production never reads it.
  */
-function devSettingOverride(id: string): unknown {
+function devSettingOverrides(): Record<string, unknown> | undefined {
   if (!import.meta.env.DEV) return undefined;
   const state = (
     globalThis as {
       __twilightDevPreview__?: { enabled?: boolean; settings?: Record<string, unknown> };
     }
   ).__twilightDevPreview__;
-  return state?.enabled ? state.settings?.[id] : undefined;
+  return state?.enabled ? state.settings : undefined;
 }
 
 /**
- * The merchant's `dark_mode` setting, read here so the server renders it on <html>
- * and the first paint is already in the right colours. `settings` throws while the
- * store context is empty; that page renders light, as before.
+ * The theme settings this route reads (`dark_mode`, `dark_mode_toggle`), here so
+ * the server renders them on <html> and the first paint is already in the right
+ * colours. `settings` throws while the store context is empty; that page renders
+ * light, as before.
  */
-function readColorScheme(ctx: ReturnType<typeof getTwilightContext>): ColorScheme {
+function readThemeSettings(ctx: ReturnType<typeof getTwilightContext>): object | undefined {
+  let settings: object | undefined;
   try {
-    const devOverride = devSettingOverride('dark_mode');
-    if (devOverride !== undefined) return colorScheme(devOverride);
-    return settingsColorScheme(ctx.settings.theme?.settings);
+    settings = ctx.settings.theme?.settings;
   } catch {
-    return 'light';
+    settings = undefined;
   }
+  const dev = devSettingOverrides();
+  return dev ? { ...settings, ...dev } : settings;
 }
 
 function RootComponent() {
   const ctx = getTwilightContext();
-  const scheme = readColorScheme(ctx);
+  const settings = readThemeSettings(ctx);
+  const scheme = settingsColorScheme(settings);
   return (
     <html lang={ctx.locale} dir={ctx.dir} data-color-scheme={scheme} suppressHydrationWarning>
       <head>
         <meta charSet="UTF-8" />
         <meta name="color-scheme" content={colorSchemeMeta(scheme)} />
+        {/* The shopper's own choice from the header toggle, before the first paint. */}
+        {shopperToggleEnabled(settings) && (
+          <script
+            suppressHydrationWarning
+            dangerouslySetInnerHTML={{ __html: shopperSchemeScript() }}
+          />
+        )}
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         {/* Home and product paint from inline critical CSS; `bootClient` adds the full sheet once

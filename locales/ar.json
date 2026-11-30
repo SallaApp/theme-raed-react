@@ -37,6 +37,7 @@
   "common.titles.profile": "الملف الشخصي",
   "blocks.header.main_menu": "القائمة",
   "blocks.header.search": "بحث",
+  "blocks.header.color_scheme": "التبديل بين الوضع الفاتح والداكن",
   "blocks.header.cart": "السلة",
   "blocks.header.close": "إغلاق",
   "blocks.header.back": "رجوع",
