@@ -290,14 +290,16 @@
 .site-header__brand {
   @apply flex items-center justify-self-center;
 
+  /* The height is the room a square logo gets; a wide one hits the max width
+     first, so it barely changes. */
   img {
-    @apply h-12 w-auto max-w-[160px] object-contain;
+    @apply h-14 w-auto max-w-[160px] object-contain lg:h-16;
     transition: height 0.25s ease;
   }
 }
 
 .site-header__bar.is-scrolled .site-header__brand img {
-  @apply h-9;
+  @apply h-10 lg:h-12;
 }
 
 @media (prefers-reduced-motion: reduce) {
