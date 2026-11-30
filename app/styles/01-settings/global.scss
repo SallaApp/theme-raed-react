@@ -122,6 +122,25 @@ html[data-color-scheme='dark'] {
   }
 }
 
+/* @tailwindcss/forms paints every field `#fff`. In dark mode they take the surface
+   colour instead. In the base layer and at its specificity (`:where` on the html
+   part), so a utility on the field still wins. */
+$form-fields: "[type='text'], [type='email'], [type='url'], [type='password'], [type='number'], [type='date'], [type='datetime-local'], [type='month'], [type='search'], [type='tel'], [type='time'], [type='week'], [multiple], textarea, select";
+
+@layer base {
+  :where(html[data-color-scheme='dark']) :is(#{$form-fields}) {
+    background-color: rgb(var(--color-surface));
+    color: rgb(var(--color-main));
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :where(html[data-color-scheme='system']) :is(#{$form-fields}) {
+      background-color: rgb(var(--color-surface));
+      color: rgb(var(--color-main));
+    }
+  }
+}
+
 /* Only in dark: light mode keeps the browser's own white canvas and text colour. */
 html[data-color-scheme='dark'] body {
   background-color: rgb(var(--color-page));

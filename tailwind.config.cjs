@@ -74,6 +74,12 @@ module.exports = {
         muted: token('color-muted'),
         line: token('color-line'),
       },
+      // `bg-white` is the surface colour: white in light mode, dark in dark mode. It
+      // covers the engine's markup too (about 130 `bg-white`s this config compiles).
+      // `text-white` / `border-white` stay white; `bg-[#fff]` for a fixed white.
+      backgroundColor: {
+        white: token('color-surface'),
+      },
       spacing: {
         62: '248px',
         100: '28rem',

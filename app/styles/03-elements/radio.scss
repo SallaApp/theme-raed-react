@@ -17,7 +17,7 @@
         vertical-align: middle;
         cursor: pointer;
         @apply rounded;
-        border: 2px solid #ffffff;
+        border: 2px solid rgb(var(--color-surface));
         background-repeat: no-repeat;
         background-position: center;
         text-align: center;
@@ -66,12 +66,14 @@
           justify-content: center;
           align-items: center;
           background-color: #ddd;
+          @apply dark:bg-gray-300;
 
           &::after {
             content: "";
             width: 14px;
             height: 14px;
             background-color: #f1f1f1;
+            @apply dark:bg-gray-100;
             border-radius: 50%;
           }
         }
@@ -101,6 +103,7 @@
         .rate-title {
           font-weight: bold;
           color: #2b2d34;
+          @apply dark:text-main;
         }
       }
     }

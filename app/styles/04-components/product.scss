@@ -57,6 +57,7 @@
 .s-product-card-content-pie-svg-base {
   transition: stroke-dashoffset 1s linear;
   stroke: #e8edf2;
+  @apply dark:stroke-gray-200;
   stroke-width: 2px;
   stroke-linecap: round;
   fill: none;
@@ -103,6 +104,7 @@
     circle {
       transition: stroke-dashoffset 1s linear;
       stroke: #e8edf2;
+      @apply dark:stroke-gray-200;
       stroke-width: 2px;
       stroke-linecap: round;
       fill: none;
@@ -119,6 +121,8 @@
     display: block;
     font-size: var(--font-xsm);
     color: var(--color-text);
+    /* The engine sets --color-text inline to the merchant's dark text, in both modes. */
+    @apply dark:text-muted;
     text-align: center;
     position: absolute;
     top: 50%;
@@ -560,7 +564,7 @@ salla-gifting {
         @apply mb-1;
         i {
           color: #7c8082;
-          @apply text-xl;
+          @apply text-xl dark:text-muted;
         }
       }
     }
@@ -760,7 +764,7 @@ salla-gifting {
     pointer-events: auto;
     /* `!important` — the store's Twig CSS otherwise strips the background off
        `<salla-social-share>` */
-    background-color: #fff !important;
+    background-color: rgb(var(--color-surface)) !important;
     box-shadow:
       0 4px 14px rgb(0 0 0 / 5%),
       0 1px 3px rgb(0 0 0 / 3%);

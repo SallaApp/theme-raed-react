@@ -111,12 +111,39 @@ describe('Tailwind', () => {
     }
   });
 
+  it('makes `bg-white` the surface colour, the engine\'s included, but keeps white text white', async () => {
+    const css = await utilities('bg-white text-white border-white bg-[#fff]');
+    expect(css).toMatch(/\.bg-white \{[^}]*rgb\(var\(--color-surface\)/);
+    expect(css).toMatch(/\.text-white \{[^}]*rgb\(255 255 255/);
+    expect(css).toMatch(/\.border-white \{[^}]*rgb\(255 255 255/);
+    // A fixed white for what must stay white (a brand logo's backdrop).
+    expect(css).toMatch(/\.bg-\\\[\\#fff\\\] \{[^}]*rgb\(255 255 255/);
+  });
+
   it('applies `dark:` for dark, and for system only on a dark device', async () => {
     const css = await utilities('dark:bg-surface');
     expect(css).toContain(':is([data-color-scheme="dark"] *)');
     expect(css).toMatch(
       /@media \(prefers-color-scheme: dark\)\s*\{\s*\.dark\\:bg-surface:is\(\[data-color-scheme="system"\] \*\)/
     );
+  });
+});
+
+describe('form fields', () => {
+  it('take the surface colour in dark mode, below utilities', async () => {
+    const { css } = sass.compile(`${themeRoot}app/styles/01-settings/global.scss`);
+    const result = await postcss([
+      tailwindcss({ ...tailwindConfig, content: [{ raw: 'bg-gray-50' }] }),
+    ]).process(`@tailwind base;\n${css}\n@tailwind utilities;`, { from: undefined });
+    const out = result.css;
+
+    const forms = out.indexOf('input:where([type=\'text\'])');
+    const dark = out.indexOf(':where(html[data-color-scheme=dark]) :is(');
+    const utility = out.indexOf('.bg-gray-50');
+    // After the forms plugin's white, before the utilities, so `bg-gray-50` on a field still wins.
+    expect(forms).toBeGreaterThan(-1);
+    expect(dark).toBeGreaterThan(forms);
+    expect(utility).toBeGreaterThan(dark);
   });
 });
 

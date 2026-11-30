@@ -21,6 +21,7 @@
   --rev-line: #f0f0f0;
   --rev-muted: #9ca3af;
   --rev-ink: #1f2937;
+  @apply dark:[--rev-line:rgb(var(--gray-100))] dark:[--rev-ink:rgb(var(--color-main))];
 
   /* ---- section heading + comment form (full-width band) ---------------- */
   .s-comments-title {
@@ -174,6 +175,7 @@
       height: 7px;
       border-radius: 9999px;
       background: #ededed;
+      @apply dark:bg-gray-200;
       overflow: hidden;
     }
 
@@ -290,6 +292,7 @@
     inset-inline-end: 0;
     gap: 0.3rem;
     background: #f4f4f5;
+    @apply dark:bg-gray-100;
   }
 
   .s-comments-item salla-rating-stars {
@@ -321,6 +324,7 @@
   .s-comments-item-content-container p {
     @apply mb-0 text-sm leading-7;
     color: #4b5563;
+    @apply dark:text-gray-600;
 
     &:empty {
       @apply hidden;
