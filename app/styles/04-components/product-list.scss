@@ -80,6 +80,8 @@
   .s-filters-widget-container {
     @apply border-b border-gray-100 py-3.5;
     margin-bottom: 0;
+    /* White like a light page: dark mode keeps the flat divided list, not cards. */
+    @apply dark:rounded-none dark:bg-transparent;
 
     &:last-child {
       @apply border-b-0;
