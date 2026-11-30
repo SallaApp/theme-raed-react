@@ -1,3 +1,6 @@
+/* Dark mode: `bg-white` is the surface colour (dark in dark mode). What sits on a
+   photo -- slider dots and arrows, the slide and banner CTAs -- keeps a fixed white
+   (`bg-[#fff]`) and fixed dark text (`text-[#111827]`, Tailwind's gray-900). */
 /*
   Block Title
 */
@@ -694,7 +697,7 @@
   }
 
   &__arrow {
-    @apply inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-white transition-colors hover:bg-white/15;
+    @apply inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-white transition-colors hover:bg-[#fff]/15;
 
     /* The chevrons are drawn for RTL, where prev sits on the right and points
        right; in LTR both point the other way. */
@@ -717,14 +720,14 @@
   }
 
   &__bar {
-    @apply block h-1.5 w-1.5 rounded-full bg-white/40;
+    @apply block h-1.5 w-1.5 rounded-full bg-[#fff]/40;
     transition:
       width 0.25s ease,
       background-color 0.25s ease;
   }
 
   &__dot.is-active &__bar {
-    @apply w-6 bg-white;
+    @apply w-6 bg-[#fff];
   }
 
   /* Draws nothing: PhotosSlider moves on when this animation ends. It never runs
@@ -1081,7 +1084,7 @@
   /* CTA pill under the title / subtitle — `EnhancedSlider.tsx` and
      `PhotosSliderWithText.tsx` only render it when the slide has a `btnname`. */
   .home-slider__cta {
-    @apply mt-6 inline-flex min-h-11 items-center justify-center rounded bg-white px-5 py-1.5 text-sm font-medium text-gray-900 shadow-sm transition-transform hover:scale-[1.03] hover:no-underline sm:mt-8 sm:min-h-[44px] sm:px-6 sm:text-base;
+    @apply mt-6 inline-flex min-h-11 items-center justify-center rounded bg-[#fff] px-5 py-1.5 text-sm font-medium text-[#111827] shadow-sm transition-transform hover:scale-[1.03] hover:no-underline sm:mt-8 sm:min-h-[44px] sm:px-6 sm:text-base;
   }
 
   /* A slide's background video (EnhancedSlider `SlideVideo`): covers the slide
@@ -1168,7 +1171,7 @@
   }
 
   .s-slider-nav-arrow {
-    @apply shrink-0 z-[1] inline-flex h-12 w-12 m-0 items-center justify-center rounded-full border-0 bg-transparent p-0 text-white shadow-none transition-colors hover:bg-white/15 #{!important};
+    @apply shrink-0 z-[1] inline-flex h-12 w-12 m-0 items-center justify-center rounded-full border-0 bg-transparent p-0 text-white shadow-none transition-colors hover:bg-[#fff]/15 #{!important};
 
     .s-slider-button-icon {
       display: none !important;
@@ -1212,7 +1215,7 @@
   }
 
   .swiper-pagination-bullet {
-    @apply h-1.5 w-1.5 rounded-full bg-white/40 opacity-100;
+    @apply h-1.5 w-1.5 rounded-full bg-[#fff]/40 opacity-100;
     margin: 0 !important;
     transition:
       width 0.25s ease,
@@ -1220,7 +1223,7 @@
   }
 
   .swiper-pagination-bullet-active {
-    @apply w-6 bg-white;
+    @apply w-6 bg-[#fff];
   }
 }
 
@@ -1654,7 +1657,7 @@ salla-reviews:not(:has(.s-reviews-swiper-slide)) {
   }
 
   &__cta {
-    @apply mt-3 inline-flex items-center justify-center rounded bg-white px-6 py-2.5 text-sm font-bold text-gray-900 shadow-lg transition-transform hover:scale-[1.03] hover:no-underline;
+    @apply mt-3 inline-flex items-center justify-center rounded bg-[#fff] px-6 py-2.5 text-sm font-bold text-[#111827] shadow-lg transition-transform hover:scale-[1.03] hover:no-underline;
   }
 }
 /*
