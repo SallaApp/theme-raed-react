@@ -74,6 +74,17 @@
             ]
         },
         {
+            "id": "logo_dark",
+            "type": "string",
+            "format": "image",
+            "icon": "sicon-image",
+            "label": "شعار الوضع الداكن (اختياري)",
+            "description": "يظهر بدل شعار المتجر عندما تكون الصفحة داكنة. يُنصح بشعار فاتح بخلفية شفافة.",
+            "value": null,
+            "required": false,
+            "placeholder": null
+        },
+        {
             "id": "product_card_layout",
             "type": "items",
             "format": "dropdown-list",

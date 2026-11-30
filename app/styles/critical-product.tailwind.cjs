@@ -14,6 +14,8 @@ module.exports = {
   content: [
     './app/routes/__root.tsx',
     './app/components/{layout,product}/**/*.{ts,tsx}',
+    // The header's logo: its light/dark swap must be in the first paint.
+    './app/components/common/StoreLogo.tsx',
     `${engine}/components/{layout,product}/**/*`,
     `${engine}/components/common/BreadcrumbTrail.*`,
     // The SDK's server skeletons, which stand in for its components until they load.

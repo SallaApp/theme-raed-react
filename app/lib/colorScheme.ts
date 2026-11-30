@@ -17,6 +17,12 @@ export function settingsColorScheme(settings: object | undefined): ColorScheme {
   return colorScheme((settings as { dark_mode?: unknown } | undefined)?.dark_mode);
 }
 
+/** The merchant's `logo_dark` image URL, or undefined when they set none. */
+export function logoDarkUrl(settings: object | undefined): string | undefined {
+  const value = (settings as { logo_dark?: unknown } | undefined)?.logo_dark;
+  return typeof value === 'string' && value.trim() ? value : undefined;
+}
+
 /**
  * The `<meta name="color-scheme">` value for a scheme. It tells the browser
  * which canvas, scrollbars and form controls to paint before the stylesheet
