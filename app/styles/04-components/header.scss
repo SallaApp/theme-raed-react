@@ -953,6 +953,26 @@ body.topnav-is-dark .site-header__topnav {
       column-gap: 0.25rem;
     }
 
+    /* Where a link's width is set for it (a column, or a panel capped to the
+       window's room) a long name wraps inside its row instead of running into
+       the next column. Links are `whitespace-nowrap` above, and the one-line
+       menu's root item passes `nowrap` down too, so both are undone here. */
+    .s-menu-sub-menu > ul.s-menu-columns > li,
+    .s-menu-sub-menu[data-capped] li {
+      min-width: 0;
+    }
+
+    .s-menu-sub-menu > ul.s-menu-columns > li > a,
+    .s-menu-sub-menu[data-capped] a {
+      @apply items-start text-start;
+      white-space: normal;
+      overflow-wrap: anywhere;
+
+      > span {
+        min-width: 0;
+      }
+    }
+
     /* nested panel flies out to the inline-end side, level with its row */
     .s-menu-sub-menu .s-menu-sub-menu {
       top: -0.375rem;
