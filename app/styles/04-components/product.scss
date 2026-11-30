@@ -816,6 +816,22 @@ salla-gifting {
   }
 }
 
+/* `<salla-social-share>` list (gallery bar and beside the product title) in dark
+   mode: the surface colour, and icons in the text colour. Its icons carry no fill
+   of their own, so they would be SVG's default black. Primary on hover, as the
+   component does. */
+.s-social-share-list {
+  @apply dark:bg-surface;
+
+  a svg {
+    @apply dark:fill-main;
+  }
+
+  a:hover svg {
+    @apply dark:fill-primary;
+  }
+}
+
 // image zooming
 .magnify-wrapper {
   .img-magnifier-glass {
