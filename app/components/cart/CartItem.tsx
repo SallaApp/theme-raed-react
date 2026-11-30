@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { Money, CartItem as CartItemType } from '@salla.sa/twilight-theme-engine/types';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { useMoney } from '@salla.sa/twilight-theme-engine/hooks/useMoney';
 import { useUser } from '@salla.sa/twilight-theme-engine/hooks/useUser';
 import { useWishlist } from '@salla.sa/twilight-theme-engine/hooks/useWishlist';
+import { useIsClient } from '@salla.sa/twilight-theme-engine/hooks';
 import { Link, Image } from '@salla.sa/twilight-theme-engine/common';
 import { SallaCartItemOffers } from '@salla.sa/twilight-components-react/cart-item-offers';
+import { SallaModal } from '@salla.sa/twilight-components-react/modal';
 import { Delete01Icon, HeartIcon, MinusIcon, PlusIcon } from '../icons';
-import { CenterModal } from '../common/CenterModal';
 import { ProductOptionsPanel, type PanelOption } from '../common/ProductOptionsPanel';
 
 interface CartItemProps {
@@ -282,6 +284,7 @@ export function CartItem({ item, isFirst = false, onMutated }: CartItemProps) {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const { isLoggedIn } = useUser();
   const wishlist = useWishlist();
+  const isClient = useIsClient();
   // Set once the item is deleted with no `onMutated` to refetch the cart.
   const [removed, setRemoved] = useState(false);
   // Belt-and-suspenders against `CartQuantity`'s debounced commit: it cancels
@@ -445,42 +448,50 @@ export function CartItem({ item, isFirst = false, onMutated }: CartItemProps) {
         )}
       </section>
 
-      <CenterModal
-        open={confirmOpen}
-        onClose={() => setConfirmOpen(false)}
-        title={t('pages.cart.remove_item_title', 'Remove from cart?')}
-        description={t(
-          'pages.cart.remove_item_body',
-          'Save it to your wishlist instead of deleting it, and come back to it whenever you like.'
+      {/* salla-modal moves itself under <body>; portalled there so React still
+          removes it when the row unmounts instead of leaving it behind. */}
+      {isClient &&
+        createPortal(
+          <SallaModal
+            visible={confirmOpen}
+            onModalVisibilityChanged={(e) => setConfirmOpen(Boolean(e.detail))}
+            {...{ 'modal-title': t('pages.cart.remove_item_title', 'Remove from cart?') }}
+            subTitle={t(
+              'pages.cart.remove_item_body',
+              'Save it to your wishlist instead of deleting it, and come back to it whenever you like.'
+            )}
+          >
+            {item.product_image && (
+              <div slot="icon">
+                <Image
+                  src={item.product_image}
+                  alt={item.product_name}
+                  className="h-[72px] w-[72px] shrink-0 rounded-xl border border-gray-200 object-cover"
+                  aspectRatio="1/1"
+                />
+              </div>
+            )}
+            <div slot="footer" className="flex flex-col gap-3">
+              <button
+                type="button"
+                className="btn btn--primary !flex-none !rounded-full gap-2 !py-3.5 !text-base !font-semibold"
+                onClick={moveToWishlist}
+              >
+                <HeartIcon aria-hidden="true" className="h-5 w-5" />
+                {t('pages.cart.move_to_wishlist', 'Move to wishlist instead of removing')}
+              </button>
+              <button
+                type="button"
+                className="btn !flex-none !rounded-full gap-2 !py-3.5 !text-base !font-semibold border border-red-200 bg-white text-red-800 hover:bg-red-50 !opacity-100"
+                onClick={removeOnly}
+              >
+                <Delete01Icon aria-hidden="true" className="h-5 w-5 text-gray-400" />
+                {t('pages.cart.remove_item', 'Remove from cart')}
+              </button>
+            </div>
+          </SallaModal>,
+          document.body
         )}
-        image={
-          item.product_image ? (
-            <Image
-              src={item.product_image}
-              alt={item.product_name}
-              className="h-[72px] w-[72px] shrink-0 rounded-xl border border-gray-200 object-cover"
-              aspectRatio="1/1"
-            />
-          ) : undefined
-        }
-      >
-        <button
-          type="button"
-          className="btn btn--primary !flex-none !rounded-full gap-2 !py-3.5 !text-base !font-semibold"
-          onClick={moveToWishlist}
-        >
-          <HeartIcon aria-hidden="true" className="h-5 w-5" />
-          {t('pages.cart.move_to_wishlist', 'Move to wishlist instead of removing')}
-        </button>
-        <button
-          type="button"
-          className="btn !flex-none !rounded-full gap-2 !py-3.5 !text-base !font-semibold border border-red-200 bg-white text-red-800 hover:bg-red-50 !opacity-100"
-          onClick={removeOnly}
-        >
-          <Delete01Icon aria-hidden="true" className="h-5 w-5 text-gray-400" />
-          {t('pages.cart.remove_item', 'Remove from cart')}
-        </button>
-      </CenterModal>
     </form>
   );
 }
