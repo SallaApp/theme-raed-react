@@ -210,6 +210,16 @@ describe('Salla web components in dark mode', () => {
     // under the full prefix (0,2,1) to beat the preset's own `.x:is([data-color-scheme=dark] *)` (0,2,0).
     const pulse = declsFor(root, "html[data-color-scheme='dark'] .s-skeleton-pulse");
     expect(pulse['background-color']).toBe('rgb(var(--gray-300))');
+    // `dark:!bg-gray-600`, the important modifier: the override is !important too.
+    let starImportant = false;
+    root.walkRules((rule) => {
+      if (rule.selectors.includes("html[data-color-scheme='dark'] .s-skeleton-review-star")) {
+        rule.walkDecls('background-color', (d) => {
+          starImportant = d.value === 'rgb(var(--gray-300))' && d.important;
+        });
+      }
+    });
+    expect(starImportant).toBe(true);
   });
 
   it('loses to a theme rule that restyles a component class with one more class', () => {

@@ -161,7 +161,8 @@ function componentCss(dir) {
   return sheets;
 }
 
-const DARK_UTILITY = /(?:^|\s)dark:(bg|text|border)-gray-(\d+)(?=\s|$)/g;
+// `dark:!bg-gray-600` is Tailwind's important modifier: the override is !important too.
+const DARK_UTILITY = /(?:^|\s)dark:(!?)(bg|text|border)-gray-(\d+)(?=\s|$)/g;
 const UTILITY_PROP = { bg: 'background-color', text: 'color', border: 'border-color' };
 
 /**
@@ -189,8 +190,9 @@ function presetDarkUtilities() {
 
   const out = [];
   for (const [selector, apply] of applies) {
-    const important = /!important/.test(apply) ? ' !important' : '';
-    const decls = [...apply.matchAll(DARK_UTILITY)].map(([, kind, step]) => {
+    const allImportant = /!important/.test(apply);
+    const decls = [...apply.matchAll(DARK_UTILITY)].map(([, bang, kind, step]) => {
+      const important = allImportant || bang ? ' !important' : '';
       const meant = GRAYS.find(([s]) => s === step)?.[1];
       if (!meant) return null;
       return `${UTILITY_PROP[kind]}: rgb(var(--gray-${nearestGray(DARK_GRAYS, lightness(meant))}))${important}`;

@@ -1141,6 +1141,10 @@ html[data-color-scheme='dark'] .s-skeleton-pulse {
   background-color: rgb(var(--gray-300));
 }
 
+html[data-color-scheme='dark'] .s-skeleton-review-star {
+  background-color: rgb(var(--gray-300)) !important;
+}
+
 html[data-color-scheme='dark'] .form-input,
 html[data-color-scheme='dark'] .s-comment-form-input,
 html[data-color-scheme='dark'] .s-product-availability-input,
@@ -2294,6 +2298,10 @@ html[data-color-scheme='dark'] .s-comments-item-content {
   html[data-color-scheme='system'] .s-skeleton-item,
   html[data-color-scheme='system'] .s-skeleton-pulse {
     background-color: rgb(var(--gray-300));
+  }
+
+  html[data-color-scheme='system'] .s-skeleton-review-star {
+    background-color: rgb(var(--gray-300)) !important;
   }
 
   html[data-color-scheme='system'] .form-input,
