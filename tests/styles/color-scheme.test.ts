@@ -185,7 +185,7 @@ describe('Salla web components in dark mode', () => {
     const root = postcss.parse(readFileSync(generatedPath, 'utf8'));
     root.walkRules((rule) => {
       for (const selector of rule.selectors) {
-        const scheme = selector.match(/^html\[data-color-scheme='(dark|system)'\] /)?.[1];
+        const scheme = selector.match(/^html:where\(\[data-color-scheme='(dark|system)'\]\) /)?.[1];
         expect(scheme, selector).toBeDefined();
         if (scheme === 'system') {
           expect((rule.parent as { params?: string }).params).toContain('(prefers-color-scheme: dark)');
@@ -196,19 +196,29 @@ describe('Salla web components in dark mode', () => {
 
   it('turns white component surfaces dark and greys onto the flipping scale', () => {
     const root = postcss.parse(readFileSync(generatedPath, 'utf8'));
-    const testimonial = declsFor(root, "html[data-color-scheme='dark'] .s-reviews-testimonial");
+    const testimonial = declsFor(root, "html:where([data-color-scheme='dark']) .s-reviews-testimonial");
     expect(testimonial['background-color']).toBe(
       'rgb(var(--theme-surface) / var(--tw-bg-opacity, 1))'
     );
-    const control = declsFor(root, "html[data-color-scheme='dark'] .s-form-control");
+    const control = declsFor(root, "html:where([data-color-scheme='dark']) .s-form-control");
     expect(control['border-color']).toMatch(/^rgb\(var\(--gray-\d+\)/);
   });
 
   it("puts the Salla preset's dark: greys (Tailwind's palette) on the flipped scale", () => {
     const root = postcss.parse(readFileSync(generatedPath, 'utf8'));
     // The preset's `dark:bg-gray-700` skeleton: the dark step as dark as Tailwind's gray-700.
-    const pulse = declsFor(root, "html[data-color-scheme='dark'] .s-skeleton-pulse");
+    const pulse = declsFor(root, "html:where([data-color-scheme='dark']) .s-skeleton-pulse");
     expect(pulse['background-color']).toBe('rgb(var(--gray-300))');
+  });
+
+  it('loses to a theme rule that restyles a component class with one more class', () => {
+    // `html:where(…) .x` is 0,1,1: above the component's own `.x` (0,1,0), below a
+    // theme rule like `.s-block--main-links .slide--cat-entry` (0,2,0).
+    const css = readFileSync(generatedPath, 'utf8');
+    expect(css).not.toMatch(/^\s*html\[data-color-scheme/m);
+    // No Tailwind utility either: the theme's `@apply bg-white` would copy a dark
+    // `.bg-white` rule onto its own selector (how the main-links tiles got a square).
+    expect(css).not.toMatch(/\) \.(bg|text|border)-[\w-]+\b/);
   });
 
   it('leaves hand-styled components to their own dark styles', () => {

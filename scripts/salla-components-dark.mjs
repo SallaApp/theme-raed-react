@@ -206,6 +206,16 @@ const handStyled = (selector) =>
 /** Selectors that can take the dark prefix: not the document itself or a shadow host. */
 const prefixable = (s) => !/^(html|:root|body|:host)\b/.test(s) && !s.includes('::slotted');
 
+/**
+ * Tailwind colour utilities some component CSS carries (`.bg-white`, `.text-gray-700`).
+ * The theme's own Tailwind already makes those follow dark mode, and a dark rule
+ * naming one would be copied by every `@apply` of it in the theme's SCSS onto
+ * that rule's selector (Tailwind carries compound rules over), overriding the
+ * theme's own choices. Left out.
+ */
+const UTILITY_CLASS = /\.(?:bg|text|border|fill|stroke|from|via|to|ring|divide|outline|placeholder)-[\w[\]#/.%-]+/;
+const namesUtility = (s) => UTILITY_CLASS.test(s);
+
 export function generate() {
   const react = realpathSync(join(themeRoot, 'node_modules/@salla.sa/twilight-components-react'));
   const dir = join(dirname(react), 'twilight-components', 'dist', 'esm');
@@ -234,7 +244,7 @@ export function generate() {
       });
       if (!decls.length) return;
 
-      const selectors = rule.selectors.filter((s) => prefixable(s) && !handStyled(s));
+      const selectors = rule.selectors.filter((s) => prefixable(s) && !handStyled(s) && !namesUtility(s));
       if (!selectors.length) return;
       const key = decls.join('; ');
       if (!blocks.has(media)) blocks.set(media, new Map());
@@ -254,7 +264,7 @@ export function generate() {
   const ruleText = (scheme, selectors, decls, indent) => {
     const sel = [...selectors]
       .sort()
-      .map((s) => `${indent}html[data-color-scheme='${scheme}'] ${s}`)
+      .map((s) => `${indent}html:where([data-color-scheme='${scheme}']) ${s}`)
       .join(',\n');
     const body = decls
       .split('; ')
@@ -271,7 +281,11 @@ export function generate() {
    swapped for the theme token of the same lightness under a dark page (the
    setting, or the device under \`system\`), and the Salla Tailwind preset's
    \`dark:\` greys (meant for Tailwind's palette) put on the flipped scale.
-   Hand-styled components are left out: see HAND_STYLED in the script. */`,
+   Hand-styled components and Tailwind utilities are left out: see the script.
+
+   \`html:where(…)\` adds only an element to the component rule's specificity:
+   enough to beat it, not a theme rule that restyles the same class with one
+   more class, so the theme's choice wins. */`,
   ];
   const medias = [...blocks.keys()].sort();
   for (const scheme of ['dark', 'system']) {
