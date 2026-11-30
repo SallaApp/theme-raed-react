@@ -431,6 +431,9 @@ salla-gifting {
     }
 
     .sticky-product-bar {
+      /* Inline the bar is transparent in dark mode (AddToCartForm); floating over
+         the page here it needs its surface back. */
+      @apply dark:bg-surface;
       @apply flex flex-wrap flex-col gap-2.5 sm:gap-4 fixed z-[2] bottom-0 p-3 justify-between items-center shadow-[-1px_-2px_9px_0_rgba(0,0,0,0.05)] transition duration-700 delay-500 translate-y-100 opacity-0 ease-elastic;
       /* Floats inset from the screen edges, matching the bottom nav's own
          rounded pill (mobile-bottom-bar.scss) rather than running flush edge
