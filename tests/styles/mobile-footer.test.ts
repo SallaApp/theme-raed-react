@@ -61,7 +61,8 @@ describe('page footer on mobile', () => {
 });
 
 describe('account sheet copyright strip', () => {
-  it('is white only inside the sheet, footer_is_dark or not', async () => {
+  // The surface colour: white in light mode, the dark surface in dark mode.
+  it('takes the surface colour only inside the sheet, footer_is_dark or not', async () => {
     const root = await compile('mobile-account-sheet.scss');
 
     expect(rulesFor(root, '.store-footer__bottom')).toHaveLength(0);
@@ -69,7 +70,7 @@ describe('account sheet copyright strip', () => {
     const backgrounds = rulesFor(root, '.store-footer--sheet .store-footer__bottom').map((rule) =>
       decl(rule, 'background-color')
     );
-    expect(backgrounds.some((bg) => bg?.includes('rgb(255 255 255'))).toBe(true);
+    expect(backgrounds.some((bg) => bg?.includes('var(--color-surface)'))).toBe(true);
   });
 });
 

@@ -64,7 +64,7 @@
     }
 
     .sub-menu {
-      @apply z-20 transition opacity-0 invisible pointer-events-none absolute bg-white -translate-y-3 shadow-default rounded-b border-t border-gray-300/30 max-h-[400px] overflow-y-auto;
+      @apply z-20 transition opacity-0 invisible pointer-events-none absolute bg-surface -translate-y-3 shadow-default rounded-b border-t border-gray-300/30 max-h-[400px] overflow-y-auto;
 
       .sub-menu {
         top: -1px;
@@ -183,8 +183,8 @@
   }
 
   .mobile-menu.mobile-menu--light {
-    color: #000;
-    background: #ffffff;
+    color: rgb(var(--color-main));
+    background: rgb(var(--color-surface));
   }
 
   .mobile-menu {
@@ -219,7 +219,7 @@
 	  }
 
 	  img{
-		@apply w-12 h-12 object-cover bg-[#f5f7f9] pointer-events-none;
+		@apply w-12 h-12 object-cover bg-[#f5f7f9] dark:bg-surface-alt pointer-events-none;
 	  }
 
       a span{

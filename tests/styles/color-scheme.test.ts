@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
 import * as sass from 'sass';
@@ -116,5 +117,23 @@ describe('Tailwind', () => {
     expect(css).toMatch(
       /@media \(prefers-color-scheme: dark\)\s*\{\s*\.dark\\:bg-surface:is\(\[data-color-scheme="system"\] \*\)/
     );
+  });
+});
+
+describe('migrated styles', () => {
+  // Files moved onto the colour tokens. A raw white here paints a white box in
+  // dark mode; use `bg-surface` (white in light mode) instead.
+  const migrated = [
+    '04-components/header.scss',
+    '04-components/menus.scss',
+    '04-components/mobile-account-sheet.scss',
+    '04-components/mobile-page-title.scss',
+    '04-components/mobile-bottom-bar.scss',
+  ];
+
+  it.each(migrated)('%s has no hard-coded white surface', (file) => {
+    const source = readFileSync(`${themeRoot}app/styles/${file}`, 'utf8');
+    expect(source).not.toMatch(/\bbg-white\b/);
+    expect(source).not.toMatch(/background(-color)?:\s*(#fff\b|#ffffff\b|white\b)/i);
   });
 });
