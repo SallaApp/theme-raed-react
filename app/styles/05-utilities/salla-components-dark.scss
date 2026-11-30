@@ -68,7 +68,8 @@ $salla-light-surfaces: (
   '.s-loyalty-program-profile-container',
   '.s-loyalty-program-reward-container',
   '.s-modal-bg-normal',
-  '.s-modal-body',
+  // Every modal but search, which has dark styles (salla-search-dark.scss).
+  '.s-modal-body:not(.s-search-modal .s-modal-body)',
   '.s-modal-close',
   '.s-offer-bank-payment-single',
   '.s-offer-bank-wrapper',
@@ -101,8 +102,6 @@ $salla-light-surfaces: (
   '.s-review-card-slider-dot',
   '.s-review-factors-tags-factor-tag',
   '.s-reviews-testimonial',
-  '.s-search-input',
-  '.s-search-results',
   '.s-slider-block__title-nav button',
   '.s-slider-thumbs-nav button',
   '.s-social-share-modal-dialog',
@@ -117,8 +116,12 @@ $salla-light-surfaces: (
 
 @mixin salla-light-island {
   @include light-color-tokens;
+  // The components' own surface tokens back to their light defaults.
+  --color-surface: #fff;
+  --color-surface-secondary: #f3f4f6;
+  --color-surface-disabled: #f9fafb;
   color-scheme: light;
-  color: rgb(var(--color-main));
+  color: rgb(var(--theme-main));
 }
 
 :where(html[data-color-scheme='dark']) :where(#{$salla-light-surfaces}) {

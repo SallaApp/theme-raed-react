@@ -673,6 +673,13 @@
   @apply h-4 w-px shrink-0 bg-gray-200;
 }
 
+/* The bag icon takes the header icons' colour in dark mode. The component colours
+   it `var(--color-text)`, the merchant's text colour the engine pins on <html>,
+   which stays dark on the dark header. Light mode keeps it as before. */
+.header-action .s-cart-summary-wrapper {
+  @apply dark:text-inherit;
+}
+
 /* Cart summary bubble */
 .s-cart-summary-total {
   @apply hidden;

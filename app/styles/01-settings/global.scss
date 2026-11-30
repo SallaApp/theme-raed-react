@@ -29,12 +29,12 @@ $main-text-color: var(--main-text-color);
 @mixin light-color-tokens {
   @include light-gray-tokens;
 
-  --color-page: 255 255 255;
-  --color-surface: 255 255 255;
-  --color-surface-alt: 249 250 251;
-  --color-main: 35 31 30; // --main-text-color
-  --color-muted: 124 128 130; // --color-text
-  --color-line: 229 231 235; // gray-200
+  --theme-page: 255 255 255;
+  --theme-surface: 255 255 255;
+  --theme-surface-alt: 249 250 251;
+  --theme-main: 35 31 30; // --main-text-color
+  --theme-muted: 124 128 130; // --color-text
+  --theme-line: 229 231 235; // gray-200
 
   // The older hex tokens the SCSS reads directly.
   --infinte-color: #c9c9c9;
@@ -99,12 +99,12 @@ $main-text-color: var(--main-text-color);
   --gray-900: 238 240 240;
   --gray-950: 248 249 249;
 
-  --color-page: 18 19 19;
-  --color-surface: 29 31 31; // the theme's `dark`, #1D1F1F
-  --color-surface-alt: 38 40 40;
-  --color-main: 238 240 240;
-  --color-muted: 160 165 165;
-  --color-line: 46 49 49;
+  --theme-page: 18 19 19;
+  --theme-surface: 29 31 31; // the theme's `dark`, #1D1F1F
+  --theme-surface-alt: 38 40 40;
+  --theme-main: 238 240 240;
+  --theme-muted: 160 165 165;
+  --theme-line: 46 49 49;
 
   // The older hex tokens the SCSS reads directly. Not `--color-text` or
   // `--color-title`: the engine sets the merchant's values inline on <html>,
@@ -115,6 +115,29 @@ $main-text-color: var(--main-text-color);
   --color-grey: #262828;
   --color-light-grey: #2e3131;
   --infinte-color: #464a4a;
+
+  // The Salla web components' own surface tokens, which they read as full colours
+  // with a light fallback (`var(--color-surface, #fff)`): unset in light mode, so
+  // they keep their defaults. Not the theme's names, which hold RGB channels.
+  --color-surface: rgb(var(--theme-surface));
+  --color-surface-secondary: rgb(var(--gray-100));
+  --color-surface-disabled: rgb(var(--gray-50));
+}
+
+/* Inside a dark page, Tailwind-like utilities for SCSS: `@include dark { … }`
+   applies its rules when the page is dark (the setting, or the device under
+   `system`). Specificity +0,1,1 over the rule it's in, enough to beat a Salla
+   component's own rule for the same element. */
+@mixin dark {
+  html[data-color-scheme='dark'] & {
+    @content;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    html[data-color-scheme='system'] & {
+      @content;
+    }
+  }
 }
 
 /* The merchant's `dark_mode` setting, rendered on <html> by __root.tsx: `dark`
@@ -137,28 +160,28 @@ $form-fields: "[type='text'], [type='email'], [type='url'], [type='password'], [
 
 @layer base {
   :where(html[data-color-scheme='dark']) :is(#{$form-fields}) {
-    background-color: rgb(var(--color-surface));
-    color: rgb(var(--color-main));
+    background-color: rgb(var(--theme-surface));
+    color: rgb(var(--theme-main));
   }
 
   @media (prefers-color-scheme: dark) {
     :where(html[data-color-scheme='system']) :is(#{$form-fields}) {
-      background-color: rgb(var(--color-surface));
-      color: rgb(var(--color-main));
+      background-color: rgb(var(--theme-surface));
+      color: rgb(var(--theme-main));
     }
   }
 }
 
 /* Only in dark: light mode keeps the browser's own white canvas and text colour. */
 html[data-color-scheme='dark'] body {
-  background-color: rgb(var(--color-page));
-  color: rgb(var(--color-main));
+  background-color: rgb(var(--theme-page));
+  color: rgb(var(--theme-main));
 }
 
 @media (prefers-color-scheme: dark) {
   html[data-color-scheme='system'] body {
-    background-color: rgb(var(--color-page));
-    color: rgb(var(--color-main));
+    background-color: rgb(var(--theme-page));
+    color: rgb(var(--theme-main));
   }
 }
 

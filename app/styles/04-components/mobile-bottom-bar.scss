@@ -14,7 +14,7 @@
   --mbb-muted: color-mix(in srgb, var(--color-text, #7c8082) 55%, #000 45%);
   /* In dark mode darkening would sink them into the bar. Not `--color-text`: the
      engine sets the merchant's (dark) text colour inline on <html>, in both modes. */
-  @apply dark:[--mbb-muted:rgb(var(--color-muted))];
+  @apply dark:[--mbb-muted:rgb(var(--theme-muted))];
 
   /* Above every overlay — the nav side panel (z-200), bottom sheets and the
      user-menu sheet (z-210). Those panels pad their own bottoms to clear it. */
@@ -40,9 +40,9 @@
   pointer-events: none;
   background: linear-gradient(
     to top,
-    rgb(var(--color-page) / 72%) 0%,
-    rgb(var(--color-page) / 52%) 42%,
-    rgb(var(--color-page) / 0%) 100%
+    rgb(var(--theme-page) / 72%) 0%,
+    rgb(var(--theme-page) / 52%) 42%,
+    rgb(var(--theme-page) / 0%) 100%
   );
   backdrop-filter: blur(22px) saturate(180%) brightness(1.06);
   -webkit-backdrop-filter: blur(22px) saturate(180%) brightness(1.06);
@@ -165,7 +165,7 @@
   height: 16px;
   padding: 0 3px;
   /* The bar's own colour, so the badge looks cut out of it. */
-  border: 2px solid rgb(var(--color-surface));
+  border: 2px solid rgb(var(--theme-surface));
   background: var(--mbb-badge-bg);
   color: var(--mbb-badge-text);
   font-size: 10px;

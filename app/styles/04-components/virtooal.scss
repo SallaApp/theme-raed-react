@@ -3,7 +3,7 @@
   @apply rounded;
   border: 1px solid rgb(229, 229, 229);
   @apply dark:border-gray-200;
-  background: rgb(var(--color-surface));
+  background: rgb(var(--theme-surface));
   @media screen and (min-width: 992px) {
     padding: 18px;
   }

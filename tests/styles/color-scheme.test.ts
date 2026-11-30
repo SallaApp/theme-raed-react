@@ -66,7 +66,7 @@ describe('colour tokens', () => {
     const root = declsFor(globalTokens(), ':root');
     expect(root['--gray-100']).toBe('243 244 246');
     expect(root['--gray-900']).toBe('17 24 39');
-    expect(root['--color-surface']).toBe('255 255 255');
+    expect(root['--theme-surface']).toBe('255 255 255');
   });
 
   it('flip the grays when the merchant picks dark', () => {
@@ -75,7 +75,7 @@ describe('colour tokens', () => {
     // gray-100 becomes a dark tone and gray-900 a light one.
     expect(dark['--gray-100']).toBe('32 34 34');
     expect(dark['--gray-900']).toBe('238 240 240');
-    expect(dark['--color-surface']).toBe('29 31 31');
+    expect(dark['--theme-surface']).toBe('29 31 31');
   });
 
   it('follow the device only under `system`', () => {
@@ -93,7 +93,7 @@ describe('colour tokens', () => {
     const tokens = globalTokens();
     expect(declsFor(tokens, 'body')).toEqual({});
     expect(declsFor(tokens, 'html[data-color-scheme=dark] body')['background-color']).toBe(
-      'rgb(var(--color-page))'
+      'rgb(var(--theme-page))'
     );
   });
 });
@@ -108,13 +108,13 @@ describe('Tailwind', () => {
   it('adds semantic colours for new code', async () => {
     const css = await utilities('bg-surface bg-surface-alt text-main text-muted border-line bg-page');
     for (const name of ['surface', 'surface-alt', 'main', 'muted', 'line', 'page']) {
-      expect(css).toContain(`var(--color-${name})`);
+      expect(css).toContain(`var(--theme-${name})`);
     }
   });
 
   it('makes `bg-white` the surface colour, the engine\'s included, but keeps white text white', async () => {
     const css = await utilities('bg-white text-white border-white bg-[#fff]');
-    expect(css).toMatch(/\.bg-white \{[^}]*rgb\(var\(--color-surface\)/);
+    expect(css).toMatch(/\.bg-white \{[^}]*rgb\(var\(--theme-surface\)/);
     expect(css).toMatch(/\.text-white \{[^}]*rgb\(255 255 255/);
     expect(css).toMatch(/\.border-white \{[^}]*rgb\(255 255 255/);
     // A fixed white for what must stay white (a brand logo's backdrop).
@@ -183,6 +183,8 @@ describe('Salla web components in dark mode', () => {
     's-user-menu-trigger': 'the theme restyles the user menu into its header and account sheet',
     's-metadata-box': 'metadata.scss gives it dark-mode colours',
     's-social-share-list': "sits on the product gallery's share button, which is dark in dark mode",
+    's-search-input': 'the search modal has dark styles (salla-search-dark.scss)',
+    's-search-results': 'the search modal has dark styles (salla-search-dark.scss)',
   };
 
   /** The classes of every component selector whose rule sets a white background. */
@@ -220,6 +222,41 @@ describe('Salla web components in dark mode', () => {
     expect(missing).toEqual([]);
   });
 
+  function compileWithGlobal(file: string): Root {
+    const { css } = sass.compileString(
+      `@import '01-settings/global';\n@import '${file}';`,
+      { loadPaths: [`${themeRoot}app/styles`], silenceDeprecations: ['import'] }
+    );
+    return postcss.parse(css);
+  }
+
+  it("sets the components' own surface tokens as full colours, only in dark mode", () => {
+    const tokens = globalTokens();
+    // Components read `var(--color-surface, #fff)`: unset in light mode keeps their default.
+    expect(declsFor(tokens, ':root')['--color-surface']).toBeUndefined();
+    const dark = declsFor(tokens, 'html[data-color-scheme=dark]');
+    expect(dark['--color-surface']).toBe('rgb(var(--theme-surface))');
+    expect(dark['--color-surface-secondary']).toBe('rgb(var(--gray-100))');
+  });
+
+  it('gives the search modal dark styles instead of a light island', () => {
+    const root = compileWithGlobal('05-utilities/salla-search-dark');
+    const input = declsFor(root, 'html[data-color-scheme=dark] .s-search-input');
+    expect(input['background-color']).toBe('rgb(var(--theme-surface))');
+    const system = declsFor(
+      root,
+      'html[data-color-scheme=system] .s-search-results',
+      '(prefers-color-scheme: dark)'
+    );
+    expect(system['background-color']).toBe('rgb(var(--theme-surface))');
+
+    const islands = readFileSync(
+      `${themeRoot}app/styles/05-utilities/salla-components-dark.scss`,
+      'utf8'
+    );
+    expect(islands).toContain("'.s-modal-body:not(.s-search-modal .s-modal-body)'");
+  });
+
   it('gives an island the light tokens and dark text, only in dark mode', () => {
     const { css } = sass.compileString(
       "@import '01-settings/global';\n@import '05-utilities/salla-components-dark';",
@@ -234,9 +271,9 @@ describe('Salla web components in dark mode', () => {
         rule.walkDecls((d) => { island![d.prop] = d.value; });
       }
     });
-    expect(island?.['--color-surface']).toBe('255 255 255');
+    expect(island?.['--theme-surface']).toBe('255 255 255');
     expect(island?.['--gray-900']).toBe('17 24 39');
     expect(island?.['color-scheme']).toBe('light');
-    expect(island?.color).toBe('rgb(var(--color-main))');
+    expect(island?.color).toBe('rgb(var(--theme-main))');
   });
 });

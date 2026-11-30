@@ -283,7 +283,7 @@ salla-localization-modal {
      `#{!important}` overrides for the same "beat a rule from outside this
      theme" situation. */
   .s-search-modal .s-modal-body {
-    background-color: rgb(var(--color-surface));
+    background-color: rgb(var(--theme-surface));
     margin: 0;
     max-width: 100%;
     transform: none;

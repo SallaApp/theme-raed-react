@@ -70,7 +70,7 @@ describe('account sheet copyright strip', () => {
     const backgrounds = rulesFor(root, '.store-footer--sheet .store-footer__bottom').map((rule) =>
       decl(rule, 'background-color')
     );
-    expect(backgrounds.some((bg) => bg?.includes('var(--color-surface)'))).toBe(true);
+    expect(backgrounds.some((bg) => bg?.includes('var(--theme-surface)'))).toBe(true);
   });
 });
 

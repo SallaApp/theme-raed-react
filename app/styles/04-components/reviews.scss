@@ -21,7 +21,7 @@
   --rev-line: #f0f0f0;
   --rev-muted: #9ca3af;
   --rev-ink: #1f2937;
-  @apply dark:[--rev-line:rgb(var(--gray-100))] dark:[--rev-ink:rgb(var(--color-main))];
+  @apply dark:[--rev-line:rgb(var(--gray-100))] dark:[--rev-ink:rgb(var(--theme-main))];
 
   /* ---- section heading + comment form (full-width band) ---------------- */
   .s-comments-title {
