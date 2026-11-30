@@ -98,10 +98,11 @@ $main-text-color: var(--main-text-color);
   --color-muted: 160 165 165;
   --color-line: 46 49 49;
 
-  // The older hex tokens the SCSS reads directly.
+  // The older hex tokens the SCSS reads directly. Not `--color-text` or
+  // `--color-title`: the engine sets the merchant's values inline on <html>,
+  // which beats any rule here, so they stay dark; use `muted` / `main` instead.
   --main-text-color: #eef0f0;
   --main-text-color-dark: #dee1e1;
-  --color-text: #a0a5a5;
   --bg-gray: #ffffff0d;
   --color-grey: #262828;
   --color-light-grey: #2e3131;

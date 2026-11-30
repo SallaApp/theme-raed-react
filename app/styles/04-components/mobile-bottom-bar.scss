@@ -12,8 +12,9 @@
   /* Inactive icons read near-black in the design; nudge the theme text colour
      darker rather than hard-coding so a light-on-dark theme still works. */
   --mbb-muted: color-mix(in srgb, var(--color-text, #7c8082) 55%, #000 45%);
-  /* In dark mode darkening would sink them into the bar; the muted text colour reads. */
-  @apply dark:[--mbb-muted:var(--color-text)];
+  /* In dark mode darkening would sink them into the bar. Not `--color-text`: the
+     engine sets the merchant's (dark) text colour inline on <html>, in both modes. */
+  @apply dark:[--mbb-muted:rgb(var(--color-muted))];
 
   /* Above every overlay — the nav side panel (z-200), bottom sheets and the
      user-menu sheet (z-210). Those panels pad their own bottoms to clear it. */
