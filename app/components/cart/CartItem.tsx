@@ -1,17 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import type { Money, CartItem as CartItemType } from '@salla.sa/twilight-theme-engine/types';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { useMoney } from '@salla.sa/twilight-theme-engine/hooks/useMoney';
 import { useUser } from '@salla.sa/twilight-theme-engine/hooks/useUser';
-import { useWishlist } from '@salla.sa/twilight-theme-engine/hooks/useWishlist';
-import { useIsClient } from '@salla.sa/twilight-theme-engine/hooks';
+import { useCartItemRemoval } from '@salla.sa/twilight-theme-engine/cart';
 import { Link, Image } from '@salla.sa/twilight-theme-engine/common';
 import { SallaCartItemOffers } from '@salla.sa/twilight-components-react/cart-item-offers';
-import { SallaModal } from '@salla.sa/twilight-components-react/modal';
 import { Delete01Icon, HeartIcon, MinusIcon, PlusIcon } from '../icons';
 import { ProductOptionsPanel, type PanelOption } from '../common/ProductOptionsPanel';
-import { useDialogFocus } from '../../hooks/useDialogFocus';
 
 interface CartItemProps {
   item: CartItemType;
@@ -282,10 +278,7 @@ export function CartItem({ item, isFirst = false, onMutated }: CartItemProps) {
   const { t } = useTranslation();
   const { format } = useMoney();
   const [deleting, setDeleting] = useState(false);
-  const [confirmOpen, setConfirmOpen] = useState(false);
   const { isLoggedIn } = useUser();
-  const wishlist = useWishlist();
-  const isClient = useIsClient();
   // Set once the item is deleted with no `onMutated` to refetch the cart.
   const [removed, setRemoved] = useState(false);
   // Belt-and-suspenders against `CartQuantity`'s debounced commit: it cancels
@@ -294,11 +287,7 @@ export function CartItem({ item, isFirst = false, onMutated }: CartItemProps) {
   // stale `updateItem` for an id that's already gone. Set synchronously in
   // `handleDelete`, before the delete request even starts.
   const deletingRef = useRef(false);
-  const movingRef = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
-  const modalRef = useRef<HTMLSallaModalElement>(null);
-  // salla-modal closes on Esc only when the keyup lands inside it.
-  useDialogFocus(modalRef, confirmOpen);
 
   const changeQuantity = useCallback(
     async (quantity: number) => {
@@ -330,50 +319,39 @@ export function CartItem({ item, isFirst = false, onMutated }: CartItemProps) {
     setDeleting(true);
     try {
       await window.salla?.cart.deleteItem(item.id);
-      // Prefer a refetch (also refreshes the summary); fall back to dropping the row.
-      if (onMutated) onMutated();
-      else setRemoved(true);
-    } catch {
+    } catch (error) {
       deletingRef.current = false;
       setDeleting(false);
+      throw error;
     }
+    // Prefer a refetch (also refreshes the summary); fall back to dropping the row.
+    if (onMutated) onMutated();
+    else setRemoved(true);
   };
 
-  const emit = (name: string) =>
-    window.salla?.event?.dispatch?.(name, {
-      product_id: item.product_id,
-      cart_item_id: item.id,
-      source: 'cart_page',
-    });
-
-  const askToMove = () => {
-    setConfirmOpen(true);
-    emit('cart::move_to_wishlist.popup.impression');
-  };
-
-  // Wishlist first, cart removal only once it succeeded.
-  const moveToWishlist = async () => {
-    if (movingRef.current) return;
-    movingRef.current = true;
-    emit('cart::move_to_wishlist.clicked');
-    setConfirmOpen(false);
-    try {
-      if (!wishlist.has(item.product_id) && !(await wishlist.add(item.product_id))) throw new Error('add failed');
-    } catch {
-      movingRef.current = false;
-      window.salla?.notify?.error?.(t('pages.cart.move_to_wishlist_failed', 'Could not move to wishlist'));
-      return;
-    }
-    window.salla?.notify?.success(t('pages.cart.moved_to_wishlist', 'Moved to wishlist'));
-    await handleDelete();
-    movingRef.current = false;
-  };
-
-  const removeOnly = () => {
-    emit('cart::remove.clicked');
-    setConfirmOpen(false);
-    void handleDelete();
-  };
+  const { requestRemove, prompt } = useCartItemRemoval(item, {
+    onDelete: handleDelete,
+    renderActions: ({ moveToWishlist, remove }) => (
+      <div slot="footer" className="flex flex-col gap-3">
+        <button
+          type="button"
+          className="btn btn--primary !flex-none !rounded-full gap-2 !py-3.5 !text-base !font-semibold"
+          onClick={moveToWishlist}
+        >
+          <HeartIcon aria-hidden="true" className="h-5 w-5" />
+          {t('pages.cart.move_to_wishlist', 'Move to wishlist instead of removing')}
+        </button>
+        <button
+          type="button"
+          className="btn !flex-none !rounded-full gap-2 !py-3.5 !text-base !font-semibold border border-red-200 bg-white text-red-800 hover:bg-red-50 !opacity-100"
+          onClick={remove}
+        >
+          <Delete01Icon aria-hidden="true" className="h-5 w-5 text-gray-400" />
+          {t('pages.cart.remove_item', 'Remove from cart')}
+        </button>
+      </div>
+    ),
+  });
 
   if (removed) return null;
 
@@ -410,7 +388,7 @@ export function CartItem({ item, isFirst = false, onMutated }: CartItemProps) {
               item={item}
               disabled={deleting}
               onChange={changeQuantity}
-              onRemoveRequest={isLoggedIn ? askToMove : undefined}
+              onRemoveRequest={isLoggedIn ? requestRemove : undefined}
             />
 
             <p className="flex-none font-bold">
@@ -425,7 +403,7 @@ export function CartItem({ item, isFirst = false, onMutated }: CartItemProps) {
               aria-label={t('common.elements.remove', 'Remove from the cart')}
               aria-busy={deleting}
               disabled={deleting}
-              onClick={isLoggedIn ? askToMove : handleDelete}
+              onClick={requestRemove}
             >
               {deleting ? (
                 <span className="cart-item__delete-spinner" aria-hidden="true" />
@@ -453,47 +431,7 @@ export function CartItem({ item, isFirst = false, onMutated }: CartItemProps) {
         )}
       </section>
 
-      {/* salla-modal moves itself under <body>; portalled there so React still
-          removes it when the row unmounts instead of leaving it behind. */}
-      {isClient &&
-        createPortal(
-          <SallaModal
-            ref={modalRef}
-            visible={confirmOpen}
-            onModalVisibilityChanged={(e) => setConfirmOpen(Boolean(e.detail))}
-            {...{ 'modal-title': t('pages.cart.remove_item_title', 'Remove from cart?') }}
-            subTitle={t(
-              'pages.cart.remove_item_body',
-              'Save it to your wishlist instead of deleting it, and come back to it whenever you like.'
-            )}
-          >
-            <Image
-              slot="icon"
-              src={item.product_image}
-              alt={item.product_name}
-              className="h-[72px] w-[72px] shrink-0 rounded-xl border border-gray-200 object-cover me-3 sm:mx-auto sm:mb-4"
-            />
-            <div slot="footer" className="flex flex-col gap-3">
-              <button
-                type="button"
-                className="btn btn--primary !flex-none !rounded-full gap-2 !py-3.5 !text-base !font-semibold"
-                onClick={moveToWishlist}
-              >
-                <HeartIcon aria-hidden="true" className="h-5 w-5" />
-                {t('pages.cart.move_to_wishlist', 'Move to wishlist instead of removing')}
-              </button>
-              <button
-                type="button"
-                className="btn !flex-none !rounded-full gap-2 !py-3.5 !text-base !font-semibold border border-red-200 bg-white text-red-800 hover:bg-red-50 !opacity-100"
-                onClick={removeOnly}
-              >
-                <Delete01Icon aria-hidden="true" className="h-5 w-5 text-gray-400" />
-                {t('pages.cart.remove_item', 'Remove from cart')}
-              </button>
-            </div>
-          </SallaModal>,
-          document.body
-        )}
+      {prompt}
     </form>
   );
 }
