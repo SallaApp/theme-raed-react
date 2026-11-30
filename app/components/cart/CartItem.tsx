@@ -11,6 +11,7 @@ import { SallaCartItemOffers } from '@salla.sa/twilight-components-react/cart-it
 import { SallaModal } from '@salla.sa/twilight-components-react/modal';
 import { Delete01Icon, HeartIcon, MinusIcon, PlusIcon } from '../icons';
 import { ProductOptionsPanel, type PanelOption } from '../common/ProductOptionsPanel';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 
 interface CartItemProps {
   item: CartItemType;
@@ -295,6 +296,9 @@ export function CartItem({ item, isFirst = false, onMutated }: CartItemProps) {
   const deletingRef = useRef(false);
   const movingRef = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
+  const modalRef = useRef<HTMLSallaModalElement>(null);
+  // salla-modal closes on Esc only when the keyup lands inside it.
+  useDialogFocus(modalRef, confirmOpen);
 
   const changeQuantity = useCallback(
     async (quantity: number) => {
@@ -453,6 +457,7 @@ export function CartItem({ item, isFirst = false, onMutated }: CartItemProps) {
       {isClient &&
         createPortal(
           <SallaModal
+            ref={modalRef}
             visible={confirmOpen}
             onModalVisibilityChanged={(e) => setConfirmOpen(Boolean(e.detail))}
             {...{ 'modal-title': t('pages.cart.remove_item_title', 'Remove from cart?') }}
@@ -461,16 +466,12 @@ export function CartItem({ item, isFirst = false, onMutated }: CartItemProps) {
               'Save it to your wishlist instead of deleting it, and come back to it whenever you like.'
             )}
           >
-            {item.product_image && (
-              <div slot="icon">
-                <Image
-                  src={item.product_image}
-                  alt={item.product_name}
-                  className="h-[72px] w-[72px] shrink-0 rounded-xl border border-gray-200 object-cover"
-                  aspectRatio="1/1"
-                />
-              </div>
-            )}
+            <Image
+              slot="icon"
+              src={item.product_image}
+              alt={item.product_name}
+              className="h-[72px] w-[72px] shrink-0 rounded-xl border border-gray-200 object-cover me-3 sm:mx-auto sm:mb-4"
+            />
             <div slot="footer" className="flex flex-col gap-3">
               <button
                 type="button"
