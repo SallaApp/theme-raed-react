@@ -24,19 +24,34 @@ $main-text-color: var(--main-text-color);
   --gray-950: 3 7 18;
 }
 
+// Every colour token's light value: `:root` uses it, and so does any light island
+// inside a dark page (05-utilities/salla-components-dark.scss).
+@mixin light-color-tokens {
+  @include light-gray-tokens;
+
+  --color-page: 255 255 255;
+  --color-surface: 255 255 255;
+  --color-surface-alt: 249 250 251;
+  --color-main: 35 31 30; // --main-text-color
+  --color-muted: 124 128 130; // --color-text
+  --color-line: 229 231 235; // gray-200
+
+  // The older hex tokens the SCSS reads directly.
+  --infinte-color: #c9c9c9;
+  --main-text-color: #231f1e;
+  --main-text-color-dark: #2b2d34;
+  --bg-gray: #c6c7ce1a;
+  --color-grey: #f5f7f9;
+  --color-light-grey: #eeeeee;
+}
+
 // Default CSS custom properties (can be overridden by consuming theme)
 :root {
   // The theme's one corner radius, read from `borderRadius.DEFAULT` in
   // tailwind.config.cjs (Tailwind's `rounded`). Twilight web components read only
   // this token, and buttons the theme can't class (Apple Pay, buy now) use it too.
   --s-radius: theme('borderRadius.DEFAULT');
-  --infinte-color: #c9c9c9;
-  --main-text-color: #231f1e;
-  --main-text-color-dark: #2b2d34;
   --color-text: #7c8082;
-  --bg-gray: #c6c7ce1a;
-  --color-grey: #f5f7f9;
-  --color-light-grey: #eeeeee;
   
   /* font-size */
   --font-sm: 0.8685714286rem;
@@ -63,14 +78,7 @@ $main-text-color: var(--main-text-color);
      and the `page`, `surface`, `surface-alt`, `main`, `muted` and `line` colours
      onto them. The light values are Tailwind's own grays, so light mode looks
      exactly as before; `dark-color-tokens` below swaps them. */
-  @include light-gray-tokens;
-
-  --color-page: 255 255 255;
-  --color-surface: 255 255 255;
-  --color-surface-alt: 249 250 251;
-  --color-main: 35 31 30; // --main-text-color
-  --color-muted: 124 128 130; // --color-text
-  --color-line: 229 231 235; // gray-200
+  @include light-color-tokens;
 }
 
 /* Dark values. Grays flip (gray-100 is now a dark tone, gray-900 a light one), so
