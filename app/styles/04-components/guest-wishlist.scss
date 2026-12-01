@@ -8,17 +8,45 @@
   script paints it inline with `#fff !important`, which no stylesheet can beat.
 */
 #guest-wishlist-popup {
+  /* The script also sets the dialog's, header's, title's and close button's
+     colours inline with `!important`, which no rule can override, so dark mode
+     paints over them instead:
+     - the dialog (always `position: fixed`, so its own stacking context): a
+       `::before` at z-index -1 paints above its white background and border but
+       under its content;
+     - the title and close text: `-webkit-text-fill-color`, which wins over `color`;
+     - the header line: `border-image`, which replaces how the border is drawn. */
   .gw-dialog {
-    @apply dark:bg-surface dark:text-main;
+    @apply dark:text-main;
+
+    &::before {
+      @apply dark:bg-surface;
+      content: none;
+      position: absolute;
+      inset: -1px;
+      z-index: -1;
+      border-radius: inherit;
+      pointer-events: none;
+    }
+
+    &:is([data-color-scheme='dark'] *)::before {
+      content: '';
+    }
+
+    @media (prefers-color-scheme: dark) {
+      &:is([data-color-scheme='system'] *)::before {
+        content: '';
+      }
+    }
   }
 
   .gw-header {
-    @apply dark:border-gray-200;
+    @apply dark:[border-image:linear-gradient(rgb(var(--theme-line)),rgb(var(--theme-line)))_1];
   }
 
   .gw-title,
   .gw-close {
-    @apply dark:text-main;
+    @apply dark:[-webkit-text-fill-color:rgb(var(--theme-main))];
   }
 
   .gw-grid::-webkit-scrollbar-thumb {
