@@ -251,6 +251,15 @@ salla-scopes {
   z-index: 50;
 }
 
+/* The login iframe (accounts.salla.com) is a light-scheme page that draws itself
+   dark when the store is dark. A browser paints an opaque white canvas behind an
+   iframe whose colour scheme differs from its page's, so on a dark page (whose
+   `color-scheme: dark` the iframe inherits) the modal showed a white box. Matching
+   the page's light scheme keeps the iframe transparent. */
+.s-login-modal iframe {
+  color-scheme: light;
+}
+
 salla-localization-modal {
   position: fixed;
   inset: 0;
