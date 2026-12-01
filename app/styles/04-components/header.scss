@@ -1028,6 +1028,9 @@ body.topnav-is-dark .site-header__topnav {
     .s-menu-products-wrapper {
       @apply min-w-0 flex-1 overflow-y-auto overscroll-contain;
       white-space: normal;
+      /* The shared Tailwind theme pads it 2rem; the panel's padding is the
+         only space around the cards. */
+      padding: 0;
     }
 
     /* Links in columns take the panel's width; the products go below them. */
@@ -1045,8 +1048,9 @@ body.topnav-is-dark .site-header__topnav {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
+    /* 20px around the links and the products. */
     .s-menu-root-level.s-menu-mega-menu > .s-menu-sub-menu {
-      @apply gap-6 p-6;
+      @apply gap-6 p-5;
     }
 
     /* One-line menu (`enable_more_menu`, HeaderMainMenu.tsx): items that don't
