@@ -395,6 +395,24 @@ salla-gifting {
   @apply dark:bg-transparent;
 }
 
+/* `<salla-quick-order>` paints its box inline: #f3f3f3 (`gray`), #fff (`white`) or
+   the store's own primary (`default`), and its title inherits the page's text, which
+   is light in dark mode. Gray and white boxes take the surface colour (`!important`
+   to beat the inline style); on the primary box the text takes that primary's
+   reverse, the merchant's own colour as set before the dark-mode swap. */
+.s-quick-order-container {
+  @include dark {
+    &.s-quick-order-gray,
+    &.s-quick-order-white {
+      background-color: rgb(var(--theme-surface)) !important;
+    }
+
+    &.s-quick-order-default :is(h3, p) {
+      color: var(--theme-brand-reverse);
+    }
+  }
+}
+
 /*
   Product page data column — the engine wraps each block (options, weight,
   attachments, price, quantity) in a padded, rounded `bg-white` card with its
