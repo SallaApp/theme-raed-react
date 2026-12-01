@@ -212,6 +212,22 @@
   @apply flex items-center;
 }
 
+/* Before the cart and user menu load, their wrapper holds a 40px circle placeholder
+   but carries an inline `width: 100%`, which stretches it in this row. Size it to
+   the circle so the gaps match the loaded icons. */
+.site-header__actions > div:has(> .s-skeleton-wrapper) {
+  @apply flex-none;
+  width: auto !important;
+}
+
+/* Phones, home page: the cart and user menu are out of the bar (above), so their
+   placeholders are too. */
+@media (max-width: 767px) {
+  .site-header--home .site-header__actions > div:has(> .s-skeleton-wrapper) {
+    display: none;
+  }
+}
+
 /* Like the other header icons, without Twilight's outline; apps reuse this class for their own buttons. */
 .site-header__actions .s-user-menu-login-btn {
   @apply border-none text-gray-700 transition-colors hover:bg-gray-100 hover:text-primary;
