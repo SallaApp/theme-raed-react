@@ -902,7 +902,9 @@ body.topnav-is-dark .site-header__topnav {
       @apply m-0 list-none p-0;
     }
 
-    .s-menu-sub-menu a {
+    /* Menu links only: a mega panel's product cards keep their own link styles
+       (a `nowrap` title ran past its card and off the panel). */
+    .s-menu-sub-menu a:not(.s-menu-products-wrapper *) {
       @apply flex items-center justify-between gap-2 whitespace-nowrap rounded px-3 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-50 hover:text-primary;
     }
 
