@@ -56,3 +56,23 @@ export function useColorScheme(): ColorSchemeState {
     scheme: effectiveScheme(merchant, shopper, toggleEnabled),
   };
 }
+
+const DARK_QUERY = '(prefers-color-scheme: dark)';
+
+function subscribeToDevice(listener: () => void) {
+  if (typeof matchMedia !== 'function') return () => {};
+  const query = matchMedia(DARK_QUERY);
+  query.addEventListener?.('change', listener);
+  return () => query.removeEventListener?.('change', listener);
+}
+
+const deviceIsDark = () => typeof matchMedia === 'function' && matchMedia(DARK_QUERY).matches;
+
+/**
+ * Whether the page is dark right now: `dark`, or `system` on a device set to dark.
+ * False on the server and through hydration.
+ */
+export function useIsDark(scheme: ColorScheme): boolean {
+  const device = useSyncExternalStore(subscribeToDevice, deviceIsDark, () => false);
+  return scheme === 'dark' || (scheme === 'system' && device);
+}

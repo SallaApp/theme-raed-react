@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, cleanup, fireEvent, act } from '@testing-library/react';
 import { ColorSchemeToggle } from '../../../app/components/layout/ColorSchemeToggle';
 import { renderHook } from '@testing-library/react';
-import { useColorScheme } from '../../../app/hooks/useColorScheme';
+import { useColorScheme, useIsDark } from '../../../app/hooks/useColorScheme';
 import {
   effectiveScheme,
   readShopperScheme,
@@ -118,5 +118,31 @@ describe('ColorSchemeToggle', () => {
     expect(matchMedia).toHaveBeenCalledWith('(prefers-color-scheme: dark)');
     expect(readShopperScheme(document.cookie)).toBe('light');
     vi.unstubAllGlobals();
+  });
+});
+
+describe('useIsDark', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  function device(dark: boolean) {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn().mockReturnValue({
+        matches: dark,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })
+    );
+  }
+
+  it('is dark for `dark`, and for `system` only on a dark device', () => {
+    device(true);
+    expect(renderHook(() => useIsDark('dark')).result.current).toBe(true);
+    expect(renderHook(() => useIsDark('system')).result.current).toBe(true);
+    expect(renderHook(() => useIsDark('light')).result.current).toBe(false);
+
+    device(false);
+    expect(renderHook(() => useIsDark('system')).result.current).toBe(false);
+    expect(renderHook(() => useIsDark('dark')).result.current).toBe(true);
   });
 });

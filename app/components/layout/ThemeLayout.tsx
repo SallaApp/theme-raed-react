@@ -14,7 +14,7 @@ import { MobileBottomBar } from './MobileBottomBar';
 import { MobilePageTitleBar } from './MobilePageTitleBar';
 import { fillComponentTranslations, type ComponentLang } from '../../lib/componentTranslations';
 import { canSwitchScope } from '../../lib/storeSwitchers';
-import { useColorScheme } from '../../hooks/useColorScheme';
+import { useColorScheme, useIsDark } from '../../hooks/useColorScheme';
 import { useHydrated } from '../../hooks/useHydrated';
 
 /**
@@ -168,10 +168,16 @@ export function ThemeLayout({ children }: ThemeLayoutProps) {
   // This keeps it in step with live changes: the theme editor's preview and the
   // toggle. Not until hydrated when the toggle is on: through hydration the cookie
   // reads as unset, and writing the merchant's value would undo the <head> script.
+  // A dark page also gets the `dark` class: Salla's login modal reads it to show
+  // its sign-in iframe dark, and a few Salla components carry `.dark` styles.
   const { scheme, toggleEnabled } = useColorScheme();
+  const isDark = useIsDark(scheme);
   const hydrated = useHydrated();
   useDocumentClass({
-    html: !toggleEnabled || hydrated ? { 'data-color-scheme': scheme } : {},
+    html:
+      !toggleEnabled || hydrated
+        ? { 'data-color-scheme': scheme, ...(isDark ? { class: 'dark' } : {}) }
+        : {},
   });
 
   const imgRatio = productImageRatio(theme?.settings?.product_card_img_ratio);
