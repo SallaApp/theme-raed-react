@@ -142,7 +142,7 @@ salla-button {
   }
 
   &--outline {
-    @apply text-gray-400 bg-surface hover:bg-primary hover:text-white hover:border-primary shadow-sm border border-gray-200;
+    @apply text-gray-400 bg-surface hover:bg-primary hover:text-primary-reverse hover:border-primary shadow-sm border border-gray-200;
 
     &.light {
       @apply bg-transparent text-white border-white;

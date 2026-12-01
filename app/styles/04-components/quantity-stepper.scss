@@ -1,5 +1,5 @@
 /*
-  Shared quantity stepper — pill container with a solid-primary "+" circle, a
+  Shared quantity stepper — pill container with a solid-primary "+" circle (icon in the primary's reverse colour, so it shows when dark mode swaps a dark primary to white), a
   plain centered number and a light-gray "−" circle. DOM order is increase →
   input → decrease. Used by:
    - the product page's `<salla-quantity-input>` (host carries `.s-quantity-input`)
@@ -27,10 +27,10 @@
   }
 
   .s-quantity-input-increase-button {
-    @apply bg-primary fill-white text-white;
+    @apply bg-primary fill-primary-reverse text-primary-reverse;
 
     &:hover:not(:disabled) {
-      @apply bg-primary-d fill-white text-white;
+      @apply bg-primary-d fill-primary-reverse text-primary-reverse;
     }
   }
 

@@ -376,7 +376,7 @@
 }
 
 .site-header__social a:hover .s-social-icon {
-  @apply bg-primary text-white;
+  @apply bg-primary text-primary-reverse;
 }
 
 /* Nav drawer — slide-in side panel (markup: app/components/layout/HeaderNav.tsx) */

@@ -89,7 +89,7 @@ body:has(.profile-header) {
     background-color: rgb(var(--theme-surface));
 
     &-active {
-      @apply border-primary text-white hover:border-primary hover:text-white;
+      @apply border-primary text-primary-reverse hover:border-primary hover:text-primary-reverse;
       background-color: var(--color-primary);
     }
   }
