@@ -120,6 +120,14 @@ describe('Tailwind', () => {
     expect(css).toMatch(/\.bg-\\\[\\#fff\\\] \{[^}]*rgb\(255 255 255/);
   });
 
+  it('makes sale-price text (`text-red-800`) a token that lightens in dark, but keeps `bg-red-800` badges fixed', async () => {
+    const css = await utilities('text-red-800 bg-red-800');
+    expect(css).toMatch(/\.text-red-800 \{[^}]*rgb\(var\(--theme-sale\)/);
+    expect(css).toMatch(/\.bg-red-800 \{[^}]*rgb\(153 27 27/);
+    expect(declsFor(globalTokens(), ':root')['--theme-sale']).toBe('153 27 27');
+    expect(declsFor(globalTokens(), 'html[data-color-scheme=dark]')['--theme-sale']).toBe('248 113 113');
+  });
+
   it('applies `dark:` for dark, and for system only on a dark device', async () => {
     const css = await utilities('dark:bg-surface');
     expect(css).toContain(':is([data-color-scheme="dark"] *)');
@@ -143,6 +151,11 @@ describe('dark primary colour', () => {
     expect(css).toMatch(
       /@media \(prefers-color-scheme: dark\) \{\s*html\[data-color-scheme=system\] body\.color-mode-dark \{\s*--color-primary: var\(--theme-brand-reverse\)/
     );
+  });
+
+  it("draws the engine's white-on-primary in the reverse colour once swapped", () => {
+    const decls = declsFor(globalTokens(), 'html[data-color-scheme=dark] body.color-mode-dark .bg-primary.text-white');
+    expect(decls.color).toBe('var(--color-primary-reverse)');
   });
 });
 

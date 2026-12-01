@@ -35,6 +35,7 @@ $main-text-color: var(--main-text-color);
   --theme-main: 35 31 30; // --main-text-color
   --theme-muted: 124 128 130; // --color-text
   --theme-line: 229 231 235; // gray-200
+  --theme-sale: 153 27 27; // red-800: sale prices
 
   // The older hex tokens the SCSS reads directly.
   --infinte-color: #c9c9c9;
@@ -105,6 +106,7 @@ $main-text-color: var(--main-text-color);
   --theme-main: 238 240 240;
   --theme-muted: 160 165 165;
   --theme-line: 46 49 49;
+  --theme-sale: 248 113 113; // red-400
 
   // The older hex tokens the SCSS reads directly. Not `--color-text` or
   // `--color-title`: the engine sets the merchant's values inline on <html>,
@@ -227,6 +229,18 @@ html[data-color-scheme='dark'] body.color-mode-dark {
 @media (prefers-color-scheme: dark) {
   html[data-color-scheme='system'] body.color-mode-dark {
     @include swapped-primary;
+  }
+}
+
+/* The engine's `bg-primary text-white` (the cart's free-shipping icon, a badge)
+   would be white on the now light primary: draw it in the primary's reverse. */
+html[data-color-scheme='dark'] body.color-mode-dark .bg-primary.text-white {
+  color: var(--color-primary-reverse);
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-color-scheme='system'] body.color-mode-dark .bg-primary.text-white {
+    color: var(--color-primary-reverse);
   }
 }
 

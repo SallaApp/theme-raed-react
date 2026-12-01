@@ -80,6 +80,12 @@ module.exports = {
       backgroundColor: {
         white: token('theme-surface'),
       },
+      // Sale prices and discounts are `text-red-800`, too dark to read on a dark
+      // page: the text colour alone is a token (red-800 in light mode, a lighter red
+      // in dark). `bg-red-800` sale badges keep their fixed red under white text.
+      textColor: {
+        red: { 800: token('theme-sale') },
+      },
       spacing: {
         62: '248px',
         100: '28rem',
