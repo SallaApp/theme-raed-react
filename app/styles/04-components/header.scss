@@ -1056,8 +1056,14 @@ body.topnav-is-dark .site-header__topnav {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
+    /* Tight around its links and cards: the cards bring their own spacing. */
     .s-menu-root-level.s-menu-mega-menu > .s-menu-sub-menu {
-      @apply gap-6 p-6;
+      @apply gap-4 p-4;
+    }
+
+    /* Only the panel's padding frames the grid, not a list's own outer spacing. */
+    .s-menu-products-wrapper .s-products-list-wrapper {
+      @apply m-0 p-0;
     }
 
     /* One-line menu (`enable_more_menu`, HeaderMainMenu.tsx): items that don't
