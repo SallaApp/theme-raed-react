@@ -9,14 +9,18 @@
     @apply block;
   }
 
+  /* `<salla-metadata>` injects its own global CSS with fixed colours (a white box,
+     a light-grey header line) whenever it loads, which can be after this file. The
+     colours are set here at a higher specificity so they follow the tokens and turn
+     dark with the page, whatever the load order. */
   .s-metadata-box {
-    @apply mb-0;
+    @apply mb-0 dark:bg-transparent;
   }
 
   /* header — the click target. `justify-between` puts the name on the
      inline-start side and the +/− affordance on the inline-end side. */
   .s-metadata-box-header {
-    @apply flex cursor-pointer select-none items-center justify-between gap-3 py-4 text-base font-bold mb-0;
+    @apply flex cursor-pointer select-none items-center justify-between gap-3 py-4 text-base font-bold mb-0 border-gray-200;
     color: #1f2937;
     @apply dark:text-main;
 
