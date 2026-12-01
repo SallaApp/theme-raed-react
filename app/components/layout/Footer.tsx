@@ -330,6 +330,15 @@ function FooterColumnsBody({ inSheet, isDark }: { inSheet: boolean; isDark: bool
   );
 }
 
+/**
+ * Whether the merchant's `footer_show_on_mobile` switch asks for the whole page
+ * footer on mobile, as in the old layout, instead of its widgets in the bottom
+ * bar's account sheet. Off (the default) keeps the sheet.
+ */
+export function footerShownOnMobile(settings: object | undefined): boolean {
+  return !!(settings as { footer_show_on_mobile?: unknown } | undefined)?.footer_show_on_mobile;
+}
+
 export interface FooterProps {
   /**
    * Renders as a plain `<div>` (no second `<footer>` landmark) with the
@@ -368,6 +377,7 @@ export function Footer({ inSheet = false }: FooterProps = {}) {
   const year = new Date().getFullYear();
   const isCentered = theme.settings?.footer_layout === 'centered';
   const isDark = !!theme.settings?.footer_is_dark;
+  const onMobile = footerShownOnMobile(theme.settings);
 
   const Root = inSheet ? 'div' : 'footer';
 
@@ -375,7 +385,7 @@ export function Footer({ inSheet = false }: FooterProps = {}) {
     <Root
       className={`store-footer store-footer--${isCentered ? 'centered' : 'columns'}${
         inSheet ? ' store-footer--sheet' : ''
-      } relative mt-8 sm:mt-16 ${isDark ? 'bg-[#0E0F0F] text-white' : 'bg-[#F4F7F2] text-gray-600'}`}
+      }${!inSheet && onMobile ? ' store-footer--on-mobile' : ''} relative mt-8 sm:mt-16 ${isDark ? 'bg-[#0E0F0F] text-white' : 'bg-[#F4F7F2] text-gray-600'}`}
       suppressHydrationWarning
     >
       {!inSheet && <HookSlot name="footer:start" />}
