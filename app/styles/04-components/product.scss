@@ -390,6 +390,11 @@ salla-gifting {
   @apply p-0;
 }
 
+/* The gifting tile is white like a light page, so it only showed as a band in dark mode. */
+.product-single .s-gifting-widget .s-list-tile-item {
+  @apply dark:bg-transparent;
+}
+
 /*
   Product page data column — the engine wraps each block (options, weight,
   attachments, price, quantity) in a padded, rounded `bg-white` card with its
