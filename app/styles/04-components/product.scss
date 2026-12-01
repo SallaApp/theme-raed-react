@@ -401,15 +401,13 @@ salla-gifting {
    to beat the inline style); on the primary box the text takes that primary's
    reverse, the merchant's own colour as set before the dark-mode swap. */
 .s-quick-order-container {
-  @include dark {
-    &.s-quick-order-gray,
-    &.s-quick-order-white {
-      background-color: rgb(var(--theme-surface)) !important;
-    }
+  &.s-quick-order-gray,
+  &.s-quick-order-white {
+    @apply dark:bg-surface #{!important};
+  }
 
-    &.s-quick-order-default :is(h3, p) {
-      color: var(--theme-brand-reverse);
-    }
+  &.s-quick-order-default :is(h3, p) {
+    @apply dark:text-[var(--theme-brand-reverse)];
   }
 }
 
