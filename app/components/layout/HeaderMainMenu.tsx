@@ -24,6 +24,7 @@ import {
   pruneUntitled,
   splitMenu,
 } from '../../lib/menuOverflow';
+import { useDismissOnNavigate } from '../../hooks/useDismissOnNavigate';
 
 /** Layout effects measure before paint; on the server there is nothing to measure. */
 const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
@@ -73,10 +74,12 @@ export function HeaderMainMenu() {
     (theme?.settings as { enable_more_menu?: boolean } | undefined)?.enable_more_menu !== false;
   const { data: rawItems = NO_ITEMS } = useQuery(menu.queries.header());
   const items = useMemo(() => pruneUntitled(rawItems), [rawItems]);
+  const menuRef = useRef<HTMLUListElement>(null);
+  const { dismissed, menuProps } = useDismissOnNavigate(menuRef);
 
   if (!oneLine) {
     return (
-      <ul className="main-menu">
+      <ul ref={menuRef} {...menuProps} className={`main-menu${dismissed ? ' is-dismissed' : ''}`}>
         <MenuItems items={items} root />
       </ul>
     );
@@ -101,6 +104,7 @@ function OneLineMenu({ items, moreTitle }: { items: MenuItem[]; moreTitle: strin
   const probeRef = useRef<HTMLLIElement>(null);
   const [measured, setMeasured] = useState<Measured | null>(null);
   const [available, setAvailable] = useState(0);
+  const { dismissed, menuProps } = useDismissOnNavigate(rootRef);
 
   const current = measured?.key === key ? measured : null;
   const fit = current
@@ -154,8 +158,12 @@ function OneLineMenu({ items, moreTitle }: { items: MenuItem[]; moreTitle: strin
   }, []);
 
   return (
-    <div ref={rootRef} className={`site-header__oneline-menu${current ? '' : ' is-measuring'}`}>
-      <ul ref={listRef} className="main-menu">
+    <div
+      ref={rootRef}
+      {...menuProps}
+      className={`site-header__oneline-menu${current ? '' : ' is-measuring'}`}
+    >
+      <ul ref={listRef} className={`main-menu${dismissed ? ' is-dismissed' : ''}`}>
         <MenuItems items={shown} root />
       </ul>
       {/* Sizes the "More" item before it exists, styled like a root item. */}

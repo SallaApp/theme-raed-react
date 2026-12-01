@@ -975,6 +975,16 @@ body.topnav-is-dark .site-header__topnav {
       transform: translateY(0);
     }
 
+    /* A link in the menu was followed (useDismissOnNavigate): every panel
+       stays closed, though the pointer is still over it, until the pointer
+       arrives at a top-level item again. No transition, so it doesn't linger. */
+    .main-menu.is-dismissed .s-menu-sub-menu {
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transition: none;
+    }
+
     /* mega panel (category with featured products) — wider, laid out as a row */
     /* Mega panel (category with featured products). From a top-level item it
        spans the whole header row, under it: the item is left unpositioned so

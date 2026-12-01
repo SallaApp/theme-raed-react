@@ -25,6 +25,8 @@ const state = {
   panelLeft: 100,
   /** A nested panel's own width. */
   nestedWidth: 224,
+  /** The current route, as `useLocation` reports it. */
+  pathname: '/ar',
 };
 
 vi.mock('@tanstack/react-query', () => ({
@@ -48,6 +50,7 @@ vi.mock('@salla.sa/twilight-theme-engine/api/product', () => ({
 }));
 vi.mock('@salla.sa/twilight-theme-engine/providers', () => ({
   useTwilight: () => ({ theme: { settings: state.settings } }),
+  useLocation: () => ({ pathname: state.pathname, searchStr: '' }),
 }));
 vi.mock('@salla.sa/twilight-theme-engine/i18n', () => ({
   useTranslation: () => ({ t: (_k: string, fb?: string) => fb ?? _k }),
@@ -76,6 +79,7 @@ beforeEach(() => {
   state.rowRight = 300;
   state.panelLeft = 100;
   state.nestedWidth = 224;
+  state.pathname = '/ar';
   // Every root item (the "More" probe included) is 100px wide.
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
     this: HTMLElement
@@ -302,6 +306,64 @@ describe('HeaderMainMenu', () => {
     const event = new MouseEvent('click', { bubbles: true, cancelable: true });
     fireEvent(link, event);
     expect(event.defaultPrevented).toBe(true);
+  });
+
+  describe('after following a link', () => {
+    beforeEach(() => {
+      state.items = [
+        {
+          id: 1,
+          title: 'Item 1',
+          url: '/item-1',
+          children: [{ id: 11, title: 'Sub 1', url: '/sub-1' }],
+        },
+        {
+          id: 2,
+          title: 'Item 2',
+          url: '/item-2',
+          children: [{ id: 21, title: 'Sub 2', url: '/sub-2' }],
+        },
+      ];
+    });
+
+    const menuList = (container: HTMLElement) =>
+      container.querySelector('.main-menu:not(.site-header__more-probe)')!;
+
+    it('closes every panel and lets go of the clicked link', () => {
+      const { container } = render(<HeaderMainMenu />);
+      const link = container.querySelector<HTMLAnchorElement>('a[href="/sub-1"]')!;
+      link.focus();
+      fireEvent.click(link);
+      expect(menuList(container).classList.contains('is-dismissed')).toBe(true);
+      expect(document.activeElement).not.toBe(link);
+    });
+
+    it('closes them when the route changes', () => {
+      const { container, rerender } = render(<HeaderMainMenu />);
+      expect(menuList(container).classList.contains('is-dismissed')).toBe(false);
+      state.pathname = '/ar/sub-1';
+      rerender(<HeaderMainMenu />);
+      expect(menuList(container).classList.contains('is-dismissed')).toBe(true);
+    });
+
+    it('opens them again when the pointer arrives at a top-level item', () => {
+      const { container } = render(<HeaderMainMenu />);
+      fireEvent.click(container.querySelector('a[href="/sub-1"]')!);
+      const item = container.querySelector('a[href="/item-2"]')!;
+      // Moving within one item is not arriving at it.
+      fireEvent.pointerOver(item, { relatedTarget: item.parentElement });
+      expect(menuList(container).classList.contains('is-dismissed')).toBe(true);
+      fireEvent.pointerOver(item, { relatedTarget: document.body });
+      expect(menuList(container).classList.contains('is-dismissed')).toBe(false);
+    });
+
+    it('keeps them open for the "More" item, which goes nowhere', () => {
+      state.items = [1, 2, 3, 4, 5].map((n) => ({ id: n, title: `Item ${n}`, url: `/item-${n}` }));
+      state.available = 350;
+      const { container } = render(<HeaderMainMenu />);
+      fireEvent.click(container.querySelector('[data-more-menu] > a')!);
+      expect(menuList(container).classList.contains('is-dismissed')).toBe(false);
+    });
   });
 
   it('leaves out items with no title', () => {
