@@ -74,17 +74,21 @@ export function HeaderMainMenu() {
     (theme?.settings as { enable_more_menu?: boolean } | undefined)?.enable_more_menu !== false;
   const { data: rawItems = NO_ITEMS } = useQuery(menu.queries.header());
   const items = useMemo(() => pruneUntitled(rawItems), [rawItems]);
+
+  if (!oneLine) return <WrappedMenu items={items} />;
+  return <OneLineMenu items={items} moreTitle={t('common.titles.more', 'More')} />;
+}
+
+/** The menu with `enable_more_menu` off: every item, wrapping onto more lines. */
+function WrappedMenu({ items }: { items: MenuItem[] }) {
   const menuRef = useRef<HTMLUListElement>(null);
   const { dismissed, menuProps } = useDismissOnNavigate(menuRef);
 
-  if (!oneLine) {
-    return (
-      <ul ref={menuRef} {...menuProps} className={`main-menu${dismissed ? ' is-dismissed' : ''}`}>
-        <MenuItems items={items} root />
-      </ul>
-    );
-  }
-  return <OneLineMenu items={items} moreTitle={t('common.titles.more', 'More')} />;
+  return (
+    <ul ref={menuRef} {...menuProps} className={`main-menu${dismissed ? ' is-dismissed' : ''}`}>
+      <MenuItems items={items} root />
+    </ul>
+  );
 }
 
 /**

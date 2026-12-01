@@ -7,6 +7,7 @@ interface Node {
   id: string | number;
   title: string;
   url: string;
+  target?: string;
   products?: unknown;
   children?: Node[];
 }
@@ -354,6 +355,22 @@ describe('HeaderMainMenu', () => {
       fireEvent.pointerOver(item, { relatedTarget: item.parentElement });
       expect(menuList(container).classList.contains('is-dismissed')).toBe(true);
       fireEvent.pointerOver(item, { relatedTarget: document.body });
+      expect(menuList(container).classList.contains('is-dismissed')).toBe(false);
+    });
+
+    it('closes them in the wrapping menu too (enable_more_menu off)', () => {
+      state.settings = { enable_more_menu: false };
+      const { container } = render(<HeaderMainMenu />);
+      fireEvent.click(container.querySelector('a[href="/sub-1"]')!);
+      expect(menuList(container).classList.contains('is-dismissed')).toBe(true);
+    });
+
+    it('keeps them open for a click that opens the link in a new tab', () => {
+      state.items[0].children![0].target = '_blank';
+      const { container } = render(<HeaderMainMenu />);
+      fireEvent.click(container.querySelector('a[href="/sub-2"]')!, { ctrlKey: true });
+      fireEvent.click(container.querySelector('a[href="/sub-2"]')!, { metaKey: true });
+      fireEvent.click(container.querySelector('a[href="/sub-1"]')!);
       expect(menuList(container).classList.contains('is-dismissed')).toBe(false);
     });
 
