@@ -212,6 +212,16 @@
         @apply fill-current;
       }
     }
+
+    /* "Notify me when available" (an out-of-stock product): outlined, so it
+       doesn't read as the solid add-to-cart beside an in-stock card. */
+    salla-product-availability .s-button-btn {
+      @apply bg-transparent text-primary border-primary;
+
+      &:hover {
+        @apply bg-primary text-primary-reverse border-primary;
+      }
+    }
   }
 
   /* subtitle → title → price */

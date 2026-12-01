@@ -902,7 +902,9 @@ body.topnav-is-dark .site-header__topnav {
       @apply m-0 list-none p-0;
     }
 
-    .s-menu-sub-menu a {
+    /* Menu links only: a mega panel's product cards keep their own link styles
+       (a `nowrap` title ran past its card and off the panel). */
+    .s-menu-sub-menu a:not(.s-menu-products-wrapper *) {
       @apply flex items-center justify-between gap-2 whitespace-nowrap rounded px-3 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-50 hover:text-primary;
     }
 
@@ -973,6 +975,16 @@ body.topnav-is-dark .site-header__topnav {
       transform: translateY(0);
     }
 
+    /* A link in the menu was followed (useDismissOnNavigate): every panel
+       stays closed, though the pointer is still over it, until the pointer
+       arrives at a top-level item again. No transition, so it doesn't linger. */
+    .main-menu.is-dismissed .s-menu-sub-menu {
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transition: none;
+    }
+
     /* mega panel (category with featured products) — wider, laid out as a row */
     /* Mega panel (category with featured products). From a top-level item it
        spans the whole header row, under it: the item is left unpositioned so
@@ -1010,8 +1022,15 @@ body.topnav-is-dark .site-header__topnav {
     /* Scrolls within the room left in the window (its max-height is set by
        HeaderMainMenu.tsx). It holds no nested menus, so it can scroll without
        clipping any. */
+    /* `white-space: normal`: the one-line menu's root item is `nowrap`
+       (below), and its panel inherits that, so a long product name ran past
+       its card. */
     .s-menu-products-wrapper {
       @apply min-w-0 flex-1 overflow-y-auto overscroll-contain;
+      white-space: normal;
+      /* The shared Tailwind theme pads it 2rem; the panel's padding is the
+         only space around the cards. */
+      padding: 0;
     }
 
     /* Links in columns take the panel's width; the products go below them. */
@@ -1029,8 +1048,9 @@ body.topnav-is-dark .site-header__topnav {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
+    /* 20px around the links and the products. */
     .s-menu-root-level.s-menu-mega-menu > .s-menu-sub-menu {
-      @apply gap-6 p-6;
+      @apply gap-6 p-5;
     }
 
     /* One-line menu (`enable_more_menu`, HeaderMainMenu.tsx): items that don't
