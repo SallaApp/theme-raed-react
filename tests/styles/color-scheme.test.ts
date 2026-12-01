@@ -129,6 +129,23 @@ describe('Tailwind', () => {
   });
 });
 
+describe('dark primary colour', () => {
+  it('swaps with its reverse on <body> in dark mode, only for a store marked color-mode-dark', () => {
+    const { css } = sass.compile(`${themeRoot}app/styles/01-settings/global.scss`);
+    expect(css).toMatch(
+      /html \{\s*--theme-brand: var\(--color-primary\);\s*--theme-brand-reverse: var\(--color-primary-reverse\);/
+    );
+    const swap =
+      /--color-primary: var\(--theme-brand-reverse\);\s*--color-primary-reverse: var\(--theme-brand\);/;
+    const dark = css.slice(css.indexOf("html[data-color-scheme=dark] body.color-mode-dark {"));
+    expect(css).toContain('html[data-color-scheme=dark] body.color-mode-dark {');
+    expect(dark).toMatch(swap);
+    expect(css).toMatch(
+      /@media \(prefers-color-scheme: dark\) \{\s*html\[data-color-scheme=system\] body\.color-mode-dark \{\s*--color-primary: var\(--theme-brand-reverse\)/
+    );
+  });
+});
+
 describe('form fields', () => {
   it('take the surface colour in dark mode, below utilities', async () => {
     const { css } = sass.compile(`${themeRoot}app/styles/01-settings/global.scss`);

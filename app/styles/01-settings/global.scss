@@ -200,6 +200,36 @@ html[data-color-scheme='dark'] body {
   }
 }
 
+/* A dark primary colour (black, navy…) vanishes on a dark page: buttons, prices
+   and links in it go unseen. The engine marks such a store with
+   `body.color-mode-dark` (`theme.color.is_dark`), and in dark mode the primary
+   swaps with its reverse (the text colour drawn on it, usually white): white
+   buttons with dark text. The engine sets the colours inline on <html>, so they
+   are copied to `--theme-brand*` there and swapped on <body>, which every
+   utility, component and web component inherits from. (Swapping on <html> would
+   lose to the inline style; swapping two variables on one element is a cycle.) */
+html {
+  --theme-brand: var(--color-primary);
+  --theme-brand-reverse: var(--color-primary-reverse);
+}
+
+@mixin swapped-primary {
+  --color-primary: var(--theme-brand-reverse);
+  --color-primary-reverse: var(--theme-brand);
+  --color-primary-dark: color-mix(in srgb, var(--theme-brand-reverse) 85%, #000);
+  --color-primary-light: color-mix(in srgb, var(--theme-brand-reverse) 85%, #fff);
+}
+
+html[data-color-scheme='dark'] body.color-mode-dark {
+  @include swapped-primary;
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-color-scheme='system'] body.color-mode-dark {
+    @include swapped-primary;
+  }
+}
+
 /* Surfaces the merchant made dark on their own (`topnav_is_dark`, `footer_is_dark`)
    are designed with light grays on a fixed dark background, and stay that way in
    dark mode: their grays are pinned to the light values. The footer inside the
