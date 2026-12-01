@@ -43,6 +43,7 @@ vi.mock('@salla.sa/twilight-components-react/cart-item-offers', () => ({
 vi.mock('@salla.sa/twilight-theme-engine/hooks', () => ({
   HookSlot: () => null,
   usePageConfig: () => {},
+  useIsClient: () => true,
 }));
 vi.mock('@salla.sa/twilight-theme-engine/hooks/useMoney', () => ({
   useMoney: () => ({ format: (amount: unknown) => String(amount) }),

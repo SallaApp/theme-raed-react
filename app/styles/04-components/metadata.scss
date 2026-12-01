@@ -57,12 +57,17 @@
     }
   }
 
+  /* A long label wraps within its share of the row rather than pushing the
+     value off the screen; the value takes the rest and breaks long words
+     (URLs) to fit it. */
   .s-metadata-row-name {
-    @apply m-0 shrink-0 text-gray-400;
+    @apply m-0 min-w-0 max-w-[45%] shrink-0 text-gray-400;
+    overflow-wrap: anywhere;
   }
 
   .s-metadata-row-value {
-    @apply m-0 text-end text-gray-700;
+    @apply m-0 min-w-0 flex-1 text-end text-gray-700;
+    overflow-wrap: anywhere;
 
     a {
       @apply text-primary underline;
