@@ -1022,8 +1022,12 @@ body.topnav-is-dark .site-header__topnav {
     /* Scrolls within the room left in the window (its max-height is set by
        HeaderMainMenu.tsx). It holds no nested menus, so it can scroll without
        clipping any. */
+    /* `white-space: normal`: the one-line menu's root item is `nowrap`
+       (below), and its panel inherits that, so a long product name ran past
+       its card. */
     .s-menu-products-wrapper {
       @apply min-w-0 flex-1 overflow-y-auto overscroll-contain;
+      white-space: normal;
     }
 
     /* Links in columns take the panel's width; the products go below them. */
