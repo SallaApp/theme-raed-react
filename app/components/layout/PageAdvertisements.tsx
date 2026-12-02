@@ -39,6 +39,43 @@ function dismiss(id: number): void {
   }
 }
 
+/**
+ * The ads API stores each ad's pages under the Twig route names (`store.home`), while the
+ * engine's page slug is its own route id (`index`), so an ad set for the home page never
+ * matched and was dropped. Maps the engine id to the API's name.
+ */
+const API_PAGE_NAME: Record<string, string> = {
+  index: 'store.home',
+  cart: 'cart.show',
+  'product.single': 'product.show',
+  'product.index': 'cat.show',
+  'product.index.search': 'store.search',
+  'product.index.latest': 'store.latest-products',
+  'product.index.offers': 'product.offers',
+  'brands.index': 'store.brands',
+  'brands.single': 'store.brands.show',
+  'thank-you': 'store.thankyou',
+  'blog.single': 'articles.show',
+  'blog.index.category': 'articles.category.show',
+  'blog.index.tag': 'articles.tag.show',
+  'page-single': 'pages.slug.show',
+  'customer.profile': 'user.index',
+  'customer.orders.index': 'store.myorders',
+  'customer.orders.index.pending': 'store.my_pending_orders',
+  'customer.orders.single': 'store.my_order',
+  'customer.wishlist': 'store.my_wishes',
+  'customer.notifications': 'user.notifications.index',
+};
+
+function adsForPage(ads: Advertisement[], slug: string | undefined): Advertisement[] {
+  const apiName = slug ? API_PAGE_NAME[slug] : undefined;
+  const match = new Set([
+    ...advertisementsFor(ads, slug),
+    ...(apiName ? advertisementsFor(ads, apiName) : []),
+  ]);
+  return ads.filter((ad) => match.has(ad));
+}
+
 interface ClientView {
   /** The theme editor's iframe, or the SDK's debug flag: closed ads show again. */
   preview: boolean;
@@ -91,7 +128,7 @@ export function PageAdvertisements() {
   }, [ads]);
 
   if (view?.inApp) return null;
-  const shown = advertisementsFor(ads, pageSlug).filter(
+  const shown = adsForPage(ads, pageSlug).filter(
     (ad) => view?.preview || !view?.dismissed.has(ad.id)
   );
   if (!shown.length) return null;
