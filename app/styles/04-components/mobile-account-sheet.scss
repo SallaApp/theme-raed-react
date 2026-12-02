@@ -20,7 +20,7 @@
 
 /* A guest's first card: a prompt over a full-width login button. */
 .account-sheet__login-card {
-  @apply mb-4 flex flex-col items-center gap-4 rounded border border-gray-100 bg-white px-4 py-5 text-center;
+  @apply mb-4 flex flex-col items-center gap-4 rounded border border-gray-100 bg-surface px-4 py-5 text-center;
 }
 
 .account-sheet__login-title {
@@ -51,7 +51,7 @@
    line between the first and second rows: the first has no bottom and
    nothing below it has a top to draw one either. */
 .account-sheet__list-item {
-  @apply flex w-full items-center gap-3 border-x border-b border-gray-100 bg-white px-4 py-3.5 text-start text-sm font-medium text-gray-800 hover:bg-gray-50;
+  @apply flex w-full items-center gap-3 border-x border-b border-gray-100 bg-surface px-4 py-3.5 text-start text-sm font-medium text-gray-800 hover:bg-gray-50;
   /* Entrance (opacity/transform, staggered below) alongside the hover
      background-color -- one combined list, same reasoning as the
      important-links sheet's own rows (see that file's comment). */
@@ -113,7 +113,7 @@
    than one it means no divider line between the first and second rows,
    since neither side draws it). */
 .account-sheet__contact-item {
-  @apply flex w-full items-center justify-between gap-3 border-x border-gray-100 bg-white px-4 py-3.5 text-start hover:bg-gray-50;
+  @apply flex w-full items-center justify-between gap-3 border-x border-gray-100 bg-surface px-4 py-3.5 text-start hover:bg-gray-50;
   opacity: 0;
   transform: translateY(10px);
   transition:
@@ -178,7 +178,7 @@
 
   .store-footer__brand,
   .store-footer__centered {
-    @apply flex flex-col items-center gap-5 rounded border border-gray-100 bg-white px-5 py-6 text-center;
+    @apply flex flex-col items-center gap-5 rounded border border-gray-100 bg-surface px-5 py-6 text-center;
   }
 
   .store-footer__logo {
@@ -204,7 +204,7 @@
   }
 
   .store-footer__apps {
-    @apply flex flex-col items-center gap-3 rounded border border-gray-100 bg-white px-5 py-6 text-center;
+    @apply flex flex-col items-center gap-3 rounded border border-gray-100 bg-surface px-5 py-6 text-center;
   }
 
   .store-footer__bottom {
@@ -327,7 +327,7 @@ body.footer-is-dark .store-footer--sheet {
 }
 
 .store-footer--sheet .store-footer__bottom {
-  @apply bg-white;
+  @apply bg-surface;
 }
 
 .account-sheet .bottom-sheet__close {
@@ -365,7 +365,7 @@ body.footer-is-dark .store-footer--sheet {
 /* Its stand-in while the component hasn't drawn a row (`UserMenuPlaceholder`):
    the same card, and rows as tall as the real ones (24px icon + py-3.5). */
 .account-sheet__user-menu-placeholder {
-  @apply mb-4 block overflow-hidden rounded border border-gray-100 bg-white;
+  @apply mb-4 block overflow-hidden rounded border border-gray-100 bg-surface;
 }
 
 .account-sheet__user-menu-placeholder-row {
@@ -379,7 +379,7 @@ body.footer-is-dark .store-footer--sheet {
 }
 
 .account-sheet__user-menu .s-user-menu-dropdown-item {
-  @apply border-b border-gray-100 bg-white last:border-b-0;
+  @apply border-b border-gray-100 bg-surface last:border-b-0;
   opacity: 0;
   transform: translateY(10px);
   transition:
@@ -464,7 +464,7 @@ body.footer-is-dark .store-footer--sheet {
 }
 
 .important-links-sheet__menu .s-menu-footer-item {
-  @apply flex w-full items-center justify-between gap-3 border-b border-gray-100 bg-white px-4 py-3.5 text-start text-sm font-medium text-gray-800 last:border-b-0 hover:bg-gray-50 mb-0;
+  @apply flex w-full items-center justify-between gap-3 border-b border-gray-100 bg-surface px-4 py-3.5 text-start text-sm font-medium text-gray-800 last:border-b-0 hover:bg-gray-50 mb-0;
   /* Entrance (opacity/transform, staggered below) alongside the hover
      background-color -- one combined transition list so the stagger's
      `transition-delay` doesn't also push the hover feedback out, the way it

@@ -71,6 +71,24 @@
 }
 
 /*
+  `<salla-filters-widget>` stores its content height inline once, on load, and
+  never again: open and close only swap classes. Measured before its options
+  render, it keeps `height: 0` and an open (−) widget shows nothing. An open
+  widget sizes to its content; closed stays `height: 0 !important` (Salla).
+  `interpolate-size` lets Salla's 300ms transition run between 0 and `auto`;
+  browsers without it just fade. Clipped so the rows don't spill mid-slide.
+*/
+.s-filters-widget-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  overflow-clip-margin: 0.25rem; /* room for the inputs' focus ring */
+
+  &:not(.s-filters-widget-closed) {
+    height: auto !important;
+  }
+}
+
+/*
   Filter widgets — the engine gives each `.s-filters-widget-container` 1.25rem of
   top + bottom padding *and* a 1.25rem bottom margin, so the collapsed accordion
   sections sit far apart. Tighten to a compact divided list.
@@ -80,6 +98,8 @@
   .s-filters-widget-container {
     @apply border-b border-gray-100 py-3.5;
     margin-bottom: 0;
+    /* White like a light page: dark mode keeps the flat divided list, not cards. */
+    @apply dark:rounded-none dark:bg-transparent;
 
     &:last-child {
       @apply border-b-0;

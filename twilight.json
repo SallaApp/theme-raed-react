@@ -40,6 +40,62 @@
     ],
     "settings": [
         {
+            "id": "dark_mode",
+            "type": "items",
+            "format": "dropdown-list",
+            "icon": "sicon-moon",
+            "label": "الوضع الداكن",
+            "description": "«حسب جهاز الزائر» يعرض المتجر داكنًا لمن فعّل الوضع الداكن على جهازه.",
+            "source": "Manual",
+            "required": true,
+            "selected": [
+                {
+                    "label": "فاتح",
+                    "value": "light",
+                    "key": "dark-mode-light"
+                }
+            ],
+            "options": [
+                {
+                    "label": "فاتح",
+                    "value": "light",
+                    "key": "dark-mode-light"
+                },
+                {
+                    "label": "داكن",
+                    "value": "dark",
+                    "key": "dark-mode-dark"
+                },
+                {
+                    "label": "حسب جهاز الزائر",
+                    "value": "system",
+                    "key": "dark-mode-system"
+                }
+            ]
+        },
+        {
+            "id": "logo_dark",
+            "type": "string",
+            "format": "image",
+            "icon": "sicon-image",
+            "label": "شعار الوضع الداكن (اختياري)",
+            "description": "يظهر بدل شعار المتجر عندما تكون الصفحة داكنة. يُنصح بشعار فاتح بخلفية شفافة.",
+            "value": null,
+            "required": false,
+            "placeholder": null
+        },
+        {
+            "id": "dark_mode_toggle",
+            "type": "boolean",
+            "format": "switch",
+            "icon": "sicon-toggle-off",
+            "label": "زر تبديل الوضع الداكن للزوار",
+            "description": "يظهر في رأس الصفحة، ويحفظ اختيار الزائر بين الوضع الفاتح والداكن.",
+            "value": true,
+            "selected": true,
+            "required": false
+        },
+        {
             "id": "product_card_layout",
             "type": "items",
             "format": "dropdown-list",

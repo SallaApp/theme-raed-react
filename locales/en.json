@@ -43,6 +43,7 @@
   "common.titles.profile": "Profile",
   "blocks.header.main_menu": "Menu",
   "blocks.header.search": "Search",
+  "blocks.header.color_scheme": "Switch between light and dark mode",
   "blocks.header.cart": "Cart",
   "blocks.header.close": "Close",
   "blocks.header.back": "Back",

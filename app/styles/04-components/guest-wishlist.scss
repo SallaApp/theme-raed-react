@@ -1,0 +1,98 @@
+/*
+  Salla's guest wishlist (`html.guest-wishlist-enabled`): a popup
+  (`#guest-wishlist-popup`) and an added-to-wishlist toast (`#guest-wishlist-toast`)
+  that the store's script injects with its own <style>, every colour a fixed light
+  one under an id selector. In dark mode they take the theme's tokens: the `dark:`
+  variant adds a class-level part to those id selectors, so these rules win whatever
+  the load order. The product card inside the popup is the one part left light: the
+  script paints it inline with `#fff !important`, which no stylesheet can beat.
+*/
+#guest-wishlist-popup {
+  /* The script also sets the dialog's, header's, title's and close button's
+     colours inline with `!important`, which no rule can override, so dark mode
+     paints over them instead:
+     - the dialog (always `position: fixed`, so its own stacking context): a
+       `::before` at z-index -1 paints above its white background and border but
+       under its content;
+     - the title and close text: `-webkit-text-fill-color`, which wins over `color`;
+     - the header line: `border-image`, which replaces how the border is drawn. */
+  .gw-dialog {
+    @apply dark:text-main;
+
+    &::before {
+      @apply dark:bg-surface;
+      content: none;
+      position: absolute;
+      inset: -1px;
+      z-index: -1;
+      border-radius: inherit;
+      pointer-events: none;
+    }
+
+    &:is([data-color-scheme='dark'] *)::before {
+      content: '';
+    }
+
+    @media (prefers-color-scheme: dark) {
+      &:is([data-color-scheme='system'] *)::before {
+        content: '';
+      }
+    }
+  }
+
+  .gw-header {
+    @apply dark:[border-image:linear-gradient(rgb(var(--theme-line)),rgb(var(--theme-line)))_1];
+  }
+
+  .gw-title,
+  .gw-close {
+    @apply dark:[-webkit-text-fill-color:rgb(var(--theme-main))];
+  }
+
+  .gw-grid::-webkit-scrollbar-thumb {
+    @apply dark:bg-gray-300;
+  }
+
+  .gw-empty-icon {
+    @apply dark:bg-gray-100 dark:text-gray-400;
+  }
+
+  .gw-empty-text {
+    @apply dark:text-gray-600;
+  }
+
+  .gw-empty-login {
+    @apply dark:border-primary dark:bg-transparent dark:text-primary;
+  }
+}
+
+#guest-wishlist-toast {
+  .s-add-product-toast__progress {
+    @apply dark:bg-gray-100;
+  }
+
+  .s-add-product-toast__divider {
+    @apply dark:bg-gray-200;
+  }
+
+  .s-add-product-toast__title,
+  .s-add-product-toast__name {
+    @apply dark:text-main;
+  }
+
+  .s-add-product-toast__price-sale {
+    @apply dark:text-gray-800;
+  }
+
+  .s-add-product-toast__price-original {
+    @apply dark:text-gray-500;
+  }
+
+  .s-add-product-toast__guest-hint {
+    @apply dark:text-gray-600;
+  }
+
+  .s-add-product-toast__guest-login {
+    @apply dark:border-primary dark:text-primary;
+  }
+}

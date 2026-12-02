@@ -62,7 +62,15 @@ describe('topnav_is_dark (body.topnav-is-dark)', () => {
 
     const topnav = declarations(root, 'body.topnav-is-dark .site-header__topnav');
     expect(topnav['background-color']).toContain('rgb(29 31 31'); // dark #1D1F1F
-    expect(topnav.color).toContain('rgb(209 213 219'); // gray-300
+    expect(topnav.color).toContain('var(--gray-300)');
+  });
+
+  it('keeps the bar\'s grays light when the page is in dark mode', async () => {
+    const { css } = sass.compile(`${themeRoot}app/styles/01-settings/global.scss`);
+    const root = postcss.parse(css);
+
+    const pinned = declarations(root, 'body.topnav-is-dark .site-header__topnav');
+    expect(pinned['--gray-300']).toBe('209 213 219');
   });
 
   it('leaves the header bar alone when there is no top bar (lite layout)', async () => {
