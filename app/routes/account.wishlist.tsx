@@ -1,4 +1,4 @@
-import { createElement, useEffect, useState } from 'react';
+// @auto-generated
 import { createFileRoute } from '@tanstack/react-router';
 import { Wishlist } from '@salla.sa/twilight-theme-engine/routes/account';
 import type { WishlistPageProps } from '@salla.sa/twilight-theme-engine/routes/account';
@@ -29,14 +29,5 @@ export const Route = createFileRoute('/{-$locale}/account/wishlist')({
  */
 function WishlistComponent() {
   const data: WishlistPageProps = Route.useLoaderData();
-  // Client-only: the twilight element injects the "similar products" toggle and panel beside the
-  // engine's wishlist cards, so it must start after hydration (STD-17992).
-  const [hydrated, setHydrated] = useState(false);
-  useEffect(() => setHydrated(true), []);
-  return (
-    <>
-      <Wishlist.Component {...data} />
-      {hydrated && createElement('salla-wishlist-similar-products', { 'react-auto': '' })}
-    </>
-  );
+  return <Wishlist.Component {...data} />;
 }
