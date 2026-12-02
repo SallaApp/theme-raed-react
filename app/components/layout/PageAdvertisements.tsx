@@ -67,7 +67,7 @@ const API_PAGE_NAME: Record<string, string> = {
   'customer.notifications': 'user.notifications.index',
 };
 
-function adsForPage(ads: Advertisement[], slug: string | undefined): Advertisement[] {
+export function adsForPage(ads: Advertisement[], slug: string | undefined): Advertisement[] {
   const apiName = slug ? API_PAGE_NAME[slug] : undefined;
   const match = new Set([
     ...advertisementsFor(ads, slug),
