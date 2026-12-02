@@ -221,9 +221,17 @@ describe('HeaderNav', () => {
     expect(container.querySelector('.site-nav-drawer__link-img')).toBeNull();
   });
 
-  // A non-root column (drilled into a parent) never shows images at all --
-  // confirms the placeholder fix doesn't leak the label wrapper in there too.
-  it('does not wrap child-column titles in the image label at all', () => {
+  /** The drawer row (link or parent button) whose text includes `title`. */
+  const rowOf = (container: HTMLElement, title: string) =>
+    Array.from(container.querySelectorAll('.site-nav-drawer__link')).find((el) =>
+      el.textContent?.includes(title)
+    );
+
+  // The menu builder takes an image on a sub-item too, and `menus/header` sends
+  // it at every level (Twig's `salla-menu` shows it at every level as well), so
+  // a sub-menu column shows them, at any depth. Each column decides on its own:
+  // the root here has no image, so its row stays flush.
+  it("shows a sub-menu item's image in its column, at any depth, with a placeholder for an image-less sibling", () => {
     query.data = [
       {
         id: 2,
@@ -231,18 +239,81 @@ describe('HeaderNav', () => {
         url: '/home',
         children: [
           { id: 21, title: 'Living room', url: '/living', image: 'https://cdn.example.com/b.png' },
+          // The API sends an empty string when a sub-item has no image.
+          { id: 22, title: 'Bedroom', url: '/bedroom', image: '' },
+          {
+            id: 23,
+            title: 'Kitchen',
+            url: '/kitchen',
+            image: 'https://cdn.example.com/k.png',
+            children: [
+              {
+                id: 231,
+                title: 'Cookware',
+                url: '/cookware',
+                image: 'https://cdn.example.com/c.png',
+              },
+            ],
+          },
         ],
       },
     ];
     const { container, getByText } = render(<HeaderNav open onClose={() => {}} />);
 
+    expect(rowOf(container, 'Home')?.querySelector('.site-nav-drawer__label')).toBeNull();
+
     fireEvent.click(getByText('Home'));
 
-    const childRow = Array.from(container.querySelectorAll('.site-nav-drawer__link')).find((el) =>
-      el.textContent?.includes('Living room')
+    const living = rowOf(container, 'Living room');
+    expect(living?.querySelector('.site-nav-drawer__link-img')?.getAttribute('src')).toBe(
+      'https://cdn.example.com/b.png'
     );
-    expect(childRow?.querySelector('.site-nav-drawer__label')).toBeNull();
-    expect(childRow?.querySelector('.site-nav-drawer__link-img-placeholder')).toBeNull();
+    const bedroom = rowOf(container, 'Bedroom');
+    expect(bedroom?.querySelector('.site-nav-drawer__link-img')).toBeNull();
+    expect(bedroom?.querySelector('.site-nav-drawer__link-img-placeholder')).toBeTruthy();
+    // A sub-item that opens its own column is a button, not a link: it shows its image too.
+    const kitchen = rowOf(container, 'Kitchen');
+    expect(kitchen?.tagName).toBe('BUTTON');
+    expect(kitchen?.querySelector('.site-nav-drawer__link-img')?.getAttribute('src')).toBe(
+      'https://cdn.example.com/k.png'
+    );
+
+    fireEvent.click(getByText('Kitchen'));
+
+    expect(
+      rowOf(container, 'Cookware')?.querySelector('.site-nav-drawer__link-img')?.getAttribute('src')
+    ).toBe('https://cdn.example.com/c.png');
+  });
+
+  // The root column's images don't reserve a slot in a sub-menu column whose
+  // own items have none: it renders its titles flush.
+  it('reserves no placeholder in a sub-menu column whose items have no image, even when the root has images', () => {
+    query.data = [
+      {
+        id: 2,
+        title: 'Accessories',
+        url: '/accessories',
+        image: 'https://cdn.example.com/a.png',
+        children: [
+          { id: 21, title: 'Bags', url: '/bags', image: null },
+          { id: 22, title: 'Belts', url: '/belts' },
+        ],
+      },
+    ];
+    const { container, getByText } = render(<HeaderNav open onClose={() => {}} />);
+
+    expect(
+      rowOf(container, 'Accessories')?.querySelector('.site-nav-drawer__link-img')
+    ).toBeTruthy();
+
+    fireEvent.click(getByText('Accessories'));
+
+    for (const title of ['Bags', 'Belts']) {
+      const row = rowOf(container, title);
+      expect(row).toBeTruthy();
+      expect(row?.querySelector('.site-nav-drawer__label')).toBeNull();
+      expect(row?.querySelector('.site-nav-drawer__link-img-placeholder')).toBeNull();
+    }
   });
 
   it('opens the links the merchant set to a new tab in a new tab, as the desktop menu does', () => {
