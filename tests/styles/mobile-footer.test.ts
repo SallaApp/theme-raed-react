@@ -41,6 +41,9 @@ function decl(rule: Rule, prop: string): string | undefined {
   return value;
 }
 
+/** The page footer, unless the merchant's `footer_show_on_mobile` keeps it on mobile. */
+const PAGE_FOOTER = '.store-footer:not(.store-footer--sheet):not(.store-footer--on-mobile)';
+
 describe('page footer on mobile', () => {
   it('hides only its widgets, so the footer:start / footer:end hook output stays visible', async () => {
     const root = await compile('footer.scss');
@@ -48,14 +51,24 @@ describe('page footer on mobile', () => {
     for (const part of ['__inner', '__bottom']) {
       const [rule] = rulesFor(
         root,
-        `.store-footer:not(.store-footer--sheet) > .store-footer${part}`
+        `${PAGE_FOOTER} > .store-footer${part}`
       );
       expect(rule?.parent?.type).toBe('atrule');
       expect(decl(rule, 'display')).toBe('none');
     }
 
-    for (const rule of rulesFor(root, '.store-footer:not(.store-footer--sheet)')) {
+    for (const rule of rulesFor(root, PAGE_FOOTER)) {
       expect(decl(rule, 'display')).not.toBe('none');
+    }
+  });
+
+  it('hides nothing with footer_show_on_mobile', async () => {
+    const root = await compile('footer.scss');
+    const hidden = rulesMatching(root, /store-footer__(inner|bottom)/).filter(
+      (rule) => decl(rule, 'display') === 'none'
+    );
+    for (const rule of hidden) {
+      expect(rule.selectors.every((sel) => sel.includes(':not(.store-footer--on-mobile)'))).toBe(true);
     }
   });
 });

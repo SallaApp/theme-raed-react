@@ -123,4 +123,21 @@ describe('Footer', () => {
     renderFooter();
     expect(screen.getByTestId('contacts-row')).toBeTruthy();
   });
+
+  it('hides on mobile by default, its widgets being in the account sheet', () => {
+    const { container } = renderFooter();
+    expect(container.querySelector('footer')?.className).not.toContain('store-footer--on-mobile');
+  });
+
+  it('marks itself to show on mobile with footer_show_on_mobile', () => {
+    state.theme = { settings: { footer_show_on_mobile: true } };
+    const { container } = renderFooter();
+    expect(container.querySelector('footer')?.className).toContain('store-footer--on-mobile');
+  });
+
+  it('never marks the account sheet copy to show on mobile', () => {
+    state.theme = { settings: { footer_show_on_mobile: true } };
+    const { container } = renderFooter(true);
+    expect(container.querySelector('.store-footer')?.className).not.toContain('store-footer--on-mobile');
+  });
 });
