@@ -573,7 +573,7 @@
   }
 }
 
-/* Root-level menu image (round thumbnail ahead of the label). */
+/* Menu image (round thumbnail ahead of the label), in any column. */
 .site-nav-drawer__label {
   @apply flex min-w-0 items-center gap-3;
 }
@@ -582,9 +582,10 @@
   @apply block h-10 w-10 max-w-none shrink-0 rounded-full object-cover;
 }
 
-/* Same box as `.site-nav-drawer__link-img`, for an image-less root row: a grey
-   circle with the page's icon, so the row still has a thumbnail and its title
-   lines up with its siblings that have an image. See NavLabel in HeaderNav.tsx. */
+/* Same box as `.site-nav-drawer__link-img`, for an image-less row in a column
+   where a sibling has an image: a grey circle with the page's icon, so the row
+   still has a thumbnail and its title lines up with its siblings that have an
+   image. See NavLabel in HeaderNav.tsx. */
 .site-nav-drawer__link-img-placeholder {
   @apply flex h-10 w-10 max-w-none shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-500;
 }
