@@ -402,6 +402,20 @@
             ]
         },
         {
+            "type": "boolean",
+            "icon": "sicon-toggle-off",
+            "label": "إظهار أسفل الصفحة في الجوال",
+            "description": "يعرض أسفل الصفحة كاملًا في الجوال كما في التصميم السابق، بدلًا من عرض محتواه داخل نافذة «حسابي».",
+            "id": "footer_show_on_mobile",
+            "format": "switch",
+            "required": false,
+            "value": false,
+            "selected": false,
+            "groups": [
+                "footer"
+            ]
+        },
+        {
             "type": "static",
             "id": "static-line5",
             "format": "line"

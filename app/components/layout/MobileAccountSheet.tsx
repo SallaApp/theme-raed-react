@@ -5,7 +5,7 @@ import { Pulse } from '@salla.sa/twilight-components-react/skeletons';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { useUser } from '@salla.sa/twilight-theme-engine/hooks/useUser';
-import { Footer } from './Footer';
+import { Footer, footerShownOnMobile } from './Footer';
 import { BottomSheet } from '../common';
 import { useCloseOnDesktop } from '../../hooks/useCloseOnDesktop';
 import { ROWS_IN_DELAY_MS, useStaggeredRows } from '../../hooks/useStaggeredRows';
@@ -335,6 +335,8 @@ function ContactsList() {
 export function MobileAccountSheet({ open, onClose, onOpenImportantLinks }: MobileAccountSheetProps) {
   const { t } = useTranslation();
   const { isLoggedIn } = useUser();
+  const { theme } = useTwilight();
+  const footerOnPage = footerShownOnMobile(theme?.settings);
 
   useCloseOnDesktop(open, onClose);
 
@@ -371,9 +373,12 @@ export function MobileAccountSheet({ open, onClose, onOpenImportantLinks }: Mobi
         {isLoggedIn ? <UserMenuCard open={open} /> : <LoginCard onClose={onClose} />}
         <SettingsList onClose={onClose} onOpenImportantLinks={onOpenImportantLinks} />
         <ContactsList />
-        <Suspense fallback={null}>
-          <Footer inSheet />
-        </Suspense>
+        {/* With `footer_show_on_mobile` the page footer shows them itself. */}
+        {!footerOnPage && (
+          <Suspense fallback={null}>
+            <Footer inSheet />
+          </Suspense>
+        )}
       </div>
     </BottomSheet>
   );
