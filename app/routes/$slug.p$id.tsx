@@ -4,10 +4,9 @@ import type { ProductPageProps } from '@salla.sa/twilight-theme-engine/routes/pr
 import { ProductPendingPreview } from '@salla.sa/twilight-theme-engine/skeleton';
 import { withHead } from '@salla.sa/twilight-theme-engine/tanstack';
 import { ProductPage } from '../components/product/ProductPage';
-import { redirectHomeIfNotFound } from '../lib/productNotFound';
 
 export const Route = createFileRoute('/{-$locale}/$slug/p{$id}')({
-  loader: async ({ params, preload }): Promise<ProductPageProps> => {
+  loader: async ({ params }): Promise<ProductPageProps> => {
     // Keep the product's own category trail instead of the page the visitor came from.
     try {
       if (typeof window !== 'undefined') {
@@ -16,12 +15,9 @@ export const Route = createFileRoute('/{-$locale}/$slug/p{$id}')({
     } catch {
       /* private mode */
     }
-    try {
-      return await Product.loader({ params: { id: params.id }, locale: params.locale });
-    } catch (error) {
-      // Hidden product: home page with a "Page not found" toast. Deleted product: the 404 page.
-      return redirectHomeIfNotFound(error, { id: params.id, locale: params.locale, preload });
-    }
+    // A hidden or deleted product (the API answers 404 or 410) throws `notFound()`: the 404 page,
+    // as Twig answers it. Don't catch it.
+    return Product.loader({ params: { id: params.id }, locale: params.locale });
   },
   head: withHead(Product),
   pendingComponent: () => <ProductPendingPreview />,
