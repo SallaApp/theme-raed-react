@@ -19,8 +19,8 @@ export const Route = createFileRoute('/{-$locale}/$slug/p{$id}')({
     try {
       return await Product.loader({ params: { id: params.id }, locale: params.locale });
     } catch (error) {
-      // Hidden or deleted product: home page with a "Page not found" toast, not the 404 page.
-      return redirectHomeIfNotFound(error, { locale: params.locale, preload });
+      // Hidden product: home page with a "Page not found" toast. Deleted product: the 404 page.
+      return redirectHomeIfNotFound(error, { id: params.id, locale: params.locale, preload });
     }
   },
   head: withHead(Product),
