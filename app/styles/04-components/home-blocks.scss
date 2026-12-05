@@ -1039,11 +1039,6 @@
   @apply overflow-hidden;
 }
 
-.s-block--testimonial {
-  @extend .s-block--testimonials;
-  @extend %salla-container;
-  @apply overflow-hidden;
-}
 
 .s-block--store-features {
   @extend .s-block--features;
@@ -1232,8 +1227,22 @@
   Custom testimonials — full-width gray band around a row of whole cards.
   Markup: app/components/home/CustomTestimonials.tsx
 */
-.s-block--custom-testimonials {
+/*
+  The store's own reviews (`testimonial` block) use the same band and cards.
+  Markup: app/components/home/Testimonials.tsx
+*/
+.s-block--custom-testimonials,
+.s-block--testimonial {
   @apply bg-gray-50 py-10 lg:py-16 overflow-hidden;
+}
+
+/*
+  The reviews load on the client, so the block is empty until they arrive, and
+  stays empty in a store with none: no bare gray band either way. A lazy block
+  still waiting to scroll in keeps its reserved height (`min-height` inline).
+*/
+.s-block--testimonial:empty:not([style*='min-height']) {
+  display: none;
 }
 
 /*
@@ -1246,6 +1255,10 @@ salla-reviews:not(:has(.s-reviews-swiper-slide)) {
 }
 
 .s-testimonials {
+  &__head {
+    @apply flex items-end justify-between gap-4;
+  }
+
   &__title {
     @apply text-xl font-bold text-gray-900 lg:text-2xl;
   }
