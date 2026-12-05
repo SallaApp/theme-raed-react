@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { htmlToText, reviewParams, reviewSchema } from '../../app/lib/storeReviews';
+import { htmlToText, reviewSchema } from '../../app/lib/storeReviews';
 
 describe('htmlToText', () => {
   it('keeps a space between paragraphs, line breaks and list items', () => {
@@ -56,35 +56,5 @@ describe('reviewSchema', () => {
     const json = reviewSchema([{ name: 'A', text: '</script><script>alert(1)', stars: 5 }], store);
     expect(json).not.toContain('<');
     expect(JSON.parse(json).review[0].reviewBody).toBe('</script><script>alert(1)');
-  });
-});
-
-describe('reviewParams', () => {
-  it('uses the engine Testimonials defaults when the block sets nothing', () => {
-    expect(reviewParams()).toEqual({ limit: 10, sort: 'latest', type: 'store', hide_customer_info: 0 });
-    expect(reviewParams({ limit: '', type: undefined, sort: '' })).toEqual({
-      limit: 10,
-      sort: 'latest',
-      type: 'store',
-      hide_customer_info: 0,
-    });
-  });
-
-  it('sends the block settings as the reviews query', () => {
-    expect(
-      reviewParams({ limit: '15', type: 'all', sort: 'random', hide_customer_info: true })
-    ).toEqual({ limit: 15, sort: 'random', type: 'all', hide_customer_info: 1 });
-  });
-
-  it('falls back to 10 for a limit that is not a positive number', () => {
-    expect(reviewParams({ limit: 'abc' }).limit).toBe(10);
-    expect(reviewParams({ limit: 0 }).limit).toBe(10);
-  });
-
-  it('reads hide_customer_info sent as a string or number', () => {
-    expect(reviewParams({ hide_customer_info: '1' }).hide_customer_info).toBe(1);
-    expect(reviewParams({ hide_customer_info: 1 }).hide_customer_info).toBe(1);
-    expect(reviewParams({ hide_customer_info: false }).hide_customer_info).toBe(0);
-    expect(reviewParams({ hide_customer_info: '0' }).hide_customer_info).toBe(0);
   });
 });

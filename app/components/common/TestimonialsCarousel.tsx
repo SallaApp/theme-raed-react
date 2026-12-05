@@ -1,4 +1,3 @@
-import { Link } from '@salla.sa/twilight-theme-engine/common';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { QuoteIcon, StarIcon } from '../icons';
 import { ScrollCarousel } from './ScrollCarousel';
@@ -70,8 +69,6 @@ export interface TestimonialsCarouselProps {
   items: TestimonialItem[];
   title: string;
   description?: string;
-  /** A "View All" link beside the title, when set. */
-  displayAllUrl?: string;
   /** Wrapper width classes; defaults to `container`. Pass `""` inside a page that is already one. */
   className?: string;
 }
@@ -87,7 +84,6 @@ export function TestimonialsCarousel({
   items,
   title,
   description,
-  displayAllUrl,
   className = 'container',
 }: TestimonialsCarouselProps) {
   const { t } = useTranslation();
@@ -98,18 +94,10 @@ export function TestimonialsCarousel({
     <div className={`s-testimonials ${className}`.trim()}>
       <ScrollCarousel
         heading={
-          <div className="s-testimonials__head">
-            <div>
-              <h2 className="s-testimonials__title">{title}</h2>
-              {description && <p className="s-testimonials__desc">{description}</p>}
-            </div>
-            {displayAllUrl && (
-              <Link to={displayAllUrl} className="s-block__display-all">
-                {t('blocks.home.display_all', 'View All')}
-                <i className="sicon-arrow-left" aria-hidden="true" />
-              </Link>
-            )}
-          </div>
+          <>
+            <h2 className="s-testimonials__title">{title}</h2>
+            {description && <p className="s-testimonials__desc">{description}</p>}
+          </>
         }
         prevLabel={t('blocks.home.reviews_prev', 'Previous')}
         nextLabel={t('blocks.home.reviews_next', 'Next')}

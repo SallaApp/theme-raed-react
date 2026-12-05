@@ -74,37 +74,3 @@ export function toTestimonialItem(review: StoreReview): TestimonialItem {
   };
 }
 
-
-/** Query of the SDK `reviews` endpoint, as `<salla-reviews>` sends it. */
-export interface ReviewParams {
-  limit: number;
-  sort: string;
-  type: string;
-  hide_customer_info: 0 | 1;
-}
-
-/** The settings of the `testimonial` home block (the engine `Testimonials`). */
-export interface ReviewBlockSettings {
-  limit?: string | number;
-  type?: string;
-  sort?: string;
-  hide_customer_info?: boolean | string | number;
-}
-
-const DEFAULT_REVIEW_LIMIT = 10;
-
-/**
- * The block's settings as the `reviews` query, with the engine `Testimonials`
- * defaults: 10 store reviews, latest first, customer shown. A limit that is not
- * a positive number falls back to 10, as the engine's `parseInt` would not.
- */
-export function reviewParams(settings: ReviewBlockSettings = {}): ReviewParams {
-  const limit = parseInt(String(settings.limit ?? ''), 10);
-  const hide = settings.hide_customer_info;
-  return {
-    limit: limit > 0 ? limit : DEFAULT_REVIEW_LIMIT,
-    sort: settings.sort || 'latest',
-    type: settings.type || 'store',
-    hide_customer_info: hide === true || hide === 1 || hide === '1' || hide === 'true' ? 1 : 0,
-  };
-}
