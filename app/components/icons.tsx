@@ -367,3 +367,22 @@ export const CrownIcon = (props: SVGProps<SVGSVGElement>) => (
     <path d="M5 21H19" {...stroke} />
   </svg>
 );
+
+export const MoonIcon = (props: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...props}>
+    <path
+      d="M21.5 14.08A9.5 9.5 0 0 1 9.92 2.5 9.5 9.5 0 1 0 21.5 14.08Z"
+      {...stroke}
+    />
+  </svg>
+);
+
+export const SunIcon = (props: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...props}>
+    <circle cx="12" cy="12" r="4.5" {...stroke} />
+    <path
+      d="M12 2v1.5M12 20.5V22M4.93 4.93l1.06 1.06M18.01 18.01l1.06 1.06M2 12h1.5M20.5 12H22M4.93 19.07l1.06-1.06M18.01 5.99l1.06-1.06"
+      {...stroke}
+    />
+  </svg>
+);
