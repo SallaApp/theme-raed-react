@@ -237,3 +237,16 @@
 salla-app-install-alert.s-app-install-alert-wrapper[position='bottom'] {
   bottom: var(--twilight-bottom-inset, 0px);
 }
+
+/* The buy-now sheet (`salla-mini-checkout-modal`, from the fast checkout widget;
+   it moves itself to <body>) sits at z-index 200, under this bar, which covered
+   its pay button. End the sheet above the bar by the height `useBottomInset`
+   publishes. The margin alone is not enough: the sheet's panel, inside shadow
+   DOM, is `position: fixed` to the viewport. The transform makes the sheet its
+   containing block, so the panel moves up with it. */
+@media (max-width: 767px) {
+  salla-mini-checkout-modal {
+    margin-bottom: var(--twilight-bottom-inset, 0px);
+    transform: translateZ(0);
+  }
+}
