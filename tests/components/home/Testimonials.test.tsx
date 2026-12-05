@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, waitFor } from '@testing-library/react';
-import type { ReactNode } from 'react';
+import { render as rtlRender, waitFor } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import type { ReactElement, ReactNode } from 'react';
 import { Testimonials } from '../../../app/components/home/Testimonials';
 
 vi.mock('../../../app/components/common', async () => ({
@@ -31,6 +32,17 @@ const reviews = [
 ];
 
 let request: ReturnType<typeof vi.fn>;
+
+// `useQuery` needs a QueryClient; a fresh one per render so no test sees another's cache.
+function render(ui: ReactElement) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+  const view = rtlRender(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
+  return {
+    ...view,
+    rerender: (next: ReactElement) =>
+      view.rerender(<QueryClientProvider client={client}>{next}</QueryClientProvider>),
+  };
+}
 
 beforeEach(() => {
   Element.prototype.scrollBy = vi.fn();
@@ -77,6 +89,27 @@ describe('Testimonials (testimonial home block)', () => {
     const { container } = render(<Testimonials data={{}} />);
     await waitFor(() => expect(request).toHaveBeenCalled());
     expect(container.firstChild).toBeNull();
+  });
+
+  it('drops the reviews of the old settings when the block settings change', async () => {
+    const { container, rerender } = render(<Testimonials data={{ limit: 10 }} />);
+    await waitFor(() => expect(container.querySelectorAll('.testimonial-card')).toHaveLength(2));
+
+    request.mockReturnValue(new Promise(() => {})); // the new settings never answer
+    rerender(<Testimonials data={{ limit: 3 }} />);
+    await waitFor(() => expect(container.querySelector('.testimonial-card')).toBeNull());
+  });
+
+  it('asks once for two blocks with the same settings', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { container } = rtlRender(
+      <QueryClientProvider client={client}>
+        <Testimonials data={{}} />
+        <Testimonials data={{}} />
+      </QueryClientProvider>
+    );
+    await waitFor(() => expect(container.querySelectorAll('.testimonial-card')).toHaveLength(4));
+    expect(request).toHaveBeenCalledTimes(1);
   });
 
   it('links to the testimonials page only when the block has a display-all URL', async () => {

@@ -1,36 +1,33 @@
-import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import type { TestimonialItem } from '../components/common/TestimonialsCarousel';
 import { toTestimonialItem, type ReviewParams, type StoreReview } from '../lib/storeReviews';
 
+/** Stable while there is no data, so consumers don't see a new array every render. */
+const NO_REVIEWS: TestimonialItem[] = [];
+
+async function fetchStoreReviews(params: ReviewParams): Promise<TestimonialItem[]> {
+  const salla = window.salla;
+  if (!salla) return NO_REVIEWS;
+  await salla.onReady?.();
+  const response = await salla.api.request('reviews', { params }, 'get');
+  const reviews = (response as { data?: StoreReview[] } | undefined)?.data;
+  return Array.isArray(reviews) ? reviews.map(toTestimonialItem) : NO_REVIEWS;
+}
+
 /**
  * The store's reviews from the SDK `reviews` endpoint (the request
- * `<salla-reviews>` sends), as carousel items. Empty until they arrive, and
- * stays empty when the store has none or the request fails. Client only: the
- * SDK is `window.salla`.
+ * `<salla-reviews>` sends), as carousel items. Cached per query, so the home
+ * block and the category listing share one request for the same settings.
+ * Empty until they arrive, while new settings load (never the reviews of the
+ * previous ones), when the store has none, and when the request fails. Client
+ * only: the SDK is `window.salla`, and the server render never runs the query.
  */
 export function useStoreReviews(params: ReviewParams): TestimonialItem[] {
-  const [items, setItems] = useState<TestimonialItem[]>([]);
   const { limit, sort, type, hide_customer_info } = params;
-
-  useEffect(() => {
-    const salla = window.salla;
-    if (!salla) return;
-    let alive = true;
-    Promise.resolve(salla.onReady?.())
-      .then(() =>
-        salla.api.request('reviews', { params: { limit, sort, type, hide_customer_info } }, 'get')
-      )
-      .then((response) => {
-        const reviews = (response as { data?: StoreReview[] } | undefined)?.data;
-        if (alive && Array.isArray(reviews)) setItems(reviews.map(toTestimonialItem));
-      })
-      .catch(() => {
-        // No reviews block is better than a broken one; the page still works.
-      });
-    return () => {
-      alive = false;
-    };
-  }, [limit, sort, type, hide_customer_info]);
-
-  return items;
+  const { data = NO_REVIEWS } = useQuery({
+    queryKey: ['store-reviews', limit, sort, type, hide_customer_info],
+    queryFn: () => fetchStoreReviews({ limit, sort, type, hide_customer_info }),
+    staleTime: 5 * 60 * 1000,
+  });
+  return data;
 }
