@@ -335,7 +335,14 @@ function StickyProductBar({
   }, []);
   // Sold out with nothing to sign up for: on phones the sticky bar shows only the
   // out-of-stock label (`product.scss`). "Notify me" (`out-and-notify`) keeps its button.
-  const soldOut = product.is_out_of_stock && product.status !== 'out-and-notify';
+  // The storefront API sends the raw `status: 'out'` even when "notify me" is enabled; the
+  // button only renders `<salla-product-availability>` for `out-and-notify` (the Twig
+  // presenter and the product card map it the same way), so derive it here.
+  const productStatus =
+    product.status === 'out' && product.notify_availability?.channels?.length
+      ? 'out-and-notify'
+      : product.status;
+  const soldOut = product.is_out_of_stock && productStatus !== 'out-and-notify';
   // On phones the bar is fixed and starts off-screen; it slides in once the page is live
   // (`product.scss`). Not on `<html class="hydrated">`, which the Twig starter waited for:
   // only `<salla-quick-buy>` sets it, from inside this hidden bar, so the bar showed late or never.
@@ -363,7 +370,7 @@ function StickyProductBar({
             : product.base_currency_price
         }
         className="mt-5 w-full sticky-product-bar__btn"
-        productStatus={product.status}
+        productStatus={productStatus}
         productType={product.type}
         productId={product.id}
         type="submit"
