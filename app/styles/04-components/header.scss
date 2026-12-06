@@ -141,6 +141,14 @@
   }
 }
 
+/* A store app ("guest wishlist") injects its own heart beside the guest login
+   button, marked `data-external-guest-wishlist-btn`. It lets guests keep a
+   wishlist without an account, so when it is there it wins and ours goes:
+   one heart, not two. */
+.site-header__actions:has([data-external-guest-wishlist-btn]) .site-header__wishlist {
+  display: none;
+}
+
 .header-action {
   @apply inline-grid place-items-center w-10 h-10 rounded-full text-gray-700 transition-colors hover:bg-gray-100 hover:text-primary;
 
@@ -155,6 +163,11 @@
    own search tab, so the header's search button goes. */
 @media (max-width: 767px) {
   .header-action.site-header__search {
+    display: none;
+  }
+
+  /* The bottom bar's Account sheet already lists the wishlist. */
+  .header-action.site-header__wishlist {
     display: none;
   }
 }
