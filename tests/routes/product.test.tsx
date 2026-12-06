@@ -2,6 +2,7 @@
  * @vitest-environment node
  */
 import { describe, it, expect, vi } from 'vitest';
+import { Product } from '@salla.sa/twilight-theme-engine/routes/product';
 import type { ReactElement } from 'react';
 import {
   ProductDetailSkeleton,
@@ -19,7 +20,6 @@ vi.mock('@salla.sa/twilight-theme-engine/routes/product', () => ({
 }));
 vi.mock('@salla.sa/twilight-theme-engine/tanstack', () => ({ withHead: () => () => ({}) }));
 vi.mock('../../app/components/product/ProductPage', () => ({ ProductPage: () => null }));
-vi.mock('../../app/lib/productNotFound', () => ({ redirectHomeIfNotFound: vi.fn() }));
 
 describe('product route', () => {
   // Engine 1.0.189 (#676): while the product loads, show the tapped card's image, name and
@@ -34,5 +34,19 @@ describe('product route', () => {
     const element = pending();
     expect(element.type).toBe(ProductPendingPreview);
     expect(element.type).not.toBe(ProductDetailSkeleton);
+  });
+
+  // A hidden or deleted product gets the 404 page, as on Twig: the loader must not turn the
+  // engine's not-found into a redirect.
+  it('lets a missing product reach the 404 page', async () => {
+    const { Route } = await import('../../app/routes/$slug.p$id');
+    const loader = (Route as unknown as {
+      loader: (ctx: { params: { id: string; locale?: string } }) => Promise<unknown>;
+    }).loader;
+    const notFound = { isNotFound: true };
+    vi.mocked(Product.loader).mockRejectedValueOnce(notFound);
+
+    await expect(loader({ params: { id: '123', locale: 'en' } })).rejects.toBe(notFound);
+    expect(Product.loader).toHaveBeenCalledWith({ params: { id: '123' }, locale: 'en' });
   });
 });
