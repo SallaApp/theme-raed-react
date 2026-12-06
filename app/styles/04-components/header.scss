@@ -157,6 +157,11 @@
   .header-action.site-header__search {
     display: none;
   }
+
+  /* The bottom bar's Account sheet already lists the wishlist. */
+  .header-action.site-header__wishlist {
+    display: none;
+  }
 }
 
 /* CSS burger — top bar hugs the inline-end at 3/4 width, bottom bar hugs the

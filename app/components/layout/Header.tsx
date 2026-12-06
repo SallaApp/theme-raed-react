@@ -7,8 +7,9 @@ import { SallaCartSummary } from '@salla.sa/twilight-components-react/cart-summa
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { HookSlot } from '@salla.sa/twilight-theme-engine/hooks';
-import { Image } from '@salla.sa/twilight-theme-engine/common';
-import { MapPinIcon, SearchIcon, ShoppingBagIcon } from '../icons';
+import { Image, Link } from '@salla.sa/twilight-theme-engine/common';
+import { useUser } from '@salla.sa/twilight-theme-engine/hooks/useUser';
+import { HeartIcon, MapPinIcon, SearchIcon, ShoppingBagIcon } from '../icons';
 import { useAppSafeAreaTop } from '../../hooks/useAppSafeAreaTop';
 import { useNavHasContent } from '../../hooks/useNavHasContent';
 import { HOME_ROUTE_ID, PRODUCT_ROUTE_ID } from '../../lib/routeIds';
@@ -38,6 +39,30 @@ function SearchButton({ label }: { label: string }) {
     >
       <SearchIcon aria-hidden="true" />
     </button>
+  );
+}
+
+/**
+ * Wishlist link, a heart beside the cart. The same link for everyone, so the
+ * server and client markup match; a guest's click opens the Salla login modal
+ * instead, as the wishlist page needs an account.
+ */
+function WishlistButton({ label }: { label: string }) {
+  const { isLoggedIn } = useUser();
+  return (
+    <Link
+      to="/account/wishlist"
+      className="header-action site-header__wishlist"
+      aria-label={label}
+      title={label}
+      onClick={(event) => {
+        if (isLoggedIn) return;
+        event.preventDefault();
+        window.salla?.event?.dispatch('login::open');
+      }}
+    >
+      <HeartIcon aria-hidden="true" />
+    </Link>
   );
 }
 
@@ -121,6 +146,10 @@ export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = 
   const { t } = useTranslation();
   const isDefaultLayout = theme?.settings?.header_layout !== 'lite';
   const stickyEnabled = theme?.settings?.header_is_sticky !== false;
+  // On unless the merchant turns it off (a store saved before the setting has no value).
+  const showWishlist =
+    (theme?.settings as { header_show_wishlist?: boolean } | undefined)?.header_show_wishlist !==
+    false;
   const navHasContent = useNavHasContent();
   const [navOpenState, setNavOpenState] = useState(false);
   const navOpen = navOpenProp ?? navOpenState;
@@ -281,6 +310,9 @@ export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = 
               <SallaUserMenu avatarOnly showHeader relativeDropdown className="header-action" />
               {store?.scope && canSwitchScope(store.scope) && (
                 <ScopeButton label={store.scope.name || t('blocks.header.branches', 'Branches')} />
+              )}
+              {showWishlist && (
+                <WishlistButton label={t('blocks.header.wishlist', 'Wishlist')} />
               )}
               <SallaCartSummary className="header-action">
                 <ShoppingBagIcon slot="icon" aria-hidden="true" />

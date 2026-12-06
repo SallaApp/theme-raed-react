@@ -46,6 +46,16 @@ vi.mock('@salla.sa/twilight-theme-engine/common', () => ({
   Image: (props: Record<string, unknown>) => (
     <img alt={String(props.alt ?? '')} src={String(props.src ?? '')} />
   ),
+  Link: ({ to, children, ...rest }: { to: string; children?: React.ReactNode }) => (
+    <a href={to} {...rest}>
+      {children}
+    </a>
+  ),
+}));
+
+const user = { isLoggedIn: false };
+vi.mock('@salla.sa/twilight-theme-engine/hooks/useUser', () => ({
+  useUser: () => user,
 }));
 
 vi.mock('../../../app/components/layout/HeaderMainMenu', () => ({
@@ -90,6 +100,7 @@ beforeEach(() => {
   state.isHome = true;
   state.routeIds = [];
   nav.hasContent = true;
+  user.isLoggedIn = false;
 });
 
 afterEach(() => {
@@ -98,6 +109,51 @@ afterEach(() => {
 });
 
 describe('Header', () => {
+  describe('wishlist link', () => {
+    it('shows a heart linking to the wishlist page by default', () => {
+      const { getByLabelText } = render(<Header />);
+      const link = getByLabelText('Wishlist');
+      expect(link.getAttribute('href')).toBe('/account/wishlist');
+      expect(link.classList.contains('site-header__wishlist')).toBe(true);
+      expect(link.querySelector('svg')).toBeTruthy();
+    });
+
+    it('sits between the user menu and the cart', () => {
+      const { container } = render(<Header />);
+      const actions = [...container.querySelector('.site-header__actions')!.children];
+      const wishlist = actions.findIndex((el) => el.classList.contains('site-header__wishlist'));
+      expect(actions[wishlist - 1]?.tagName.toLowerCase()).toBe('salla-user-menu');
+      expect(actions[wishlist + 1]?.tagName.toLowerCase()).toBe('salla-cart-summary');
+    });
+
+    it('is gone when the merchant turns the setting off', () => {
+      state.theme = { settings: { header_layout: 'lite', header_show_wishlist: false } };
+      const { queryByLabelText } = render(<Header />);
+      expect(queryByLabelText('Wishlist')).toBeNull();
+    });
+
+    it('opens the login modal for a guest instead of following the link', () => {
+      const dispatch = vi.fn();
+      vi.stubGlobal('salla', { event: { dispatch } });
+      const { getByLabelText } = render(<Header />);
+      const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+      getByLabelText('Wishlist').dispatchEvent(click);
+      expect(dispatch).toHaveBeenCalledWith('login::open');
+      expect(click.defaultPrevented).toBe(true);
+    });
+
+    it('follows the link for a logged-in customer', () => {
+      user.isLoggedIn = true;
+      const dispatch = vi.fn();
+      vi.stubGlobal('salla', { event: { dispatch } });
+      const { getByLabelText } = render(<Header />);
+      const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+      getByLabelText('Wishlist').dispatchEvent(click);
+      expect(dispatch).not.toHaveBeenCalled();
+      expect(click.defaultPrevented).toBe(false);
+    });
+  });
+
   it('renders the shell: logo, actions, search modal, cart, and the hook slots', () => {
     const { container, getAllByLabelText } = render(<Header />);
     expect(container.querySelector('header.site-header')).toBeTruthy();

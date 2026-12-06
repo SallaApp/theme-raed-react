@@ -44,6 +44,7 @@
   "blocks.header.main_menu": "Menu",
   "blocks.header.search": "Search",
   "blocks.header.cart": "Cart",
+  "blocks.header.wishlist": "Wishlist",
   "blocks.header.close": "Close",
   "blocks.header.back": "Back",
   "blocks.header.browse_all": "Browse all",
