@@ -142,6 +142,14 @@ describe('Header', () => {
       expect(click.defaultPrevented).toBe(true);
     });
 
+    it('follows the link for a guest when the SDK is not there to open the login', () => {
+      vi.stubGlobal('salla', undefined);
+      const { getByLabelText } = render(<Header />);
+      const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+      getByLabelText('Wishlist').dispatchEvent(click);
+      expect(click.defaultPrevented).toBe(false);
+    });
+
     it('follows the link for a logged-in customer', () => {
       user.isLoggedIn = true;
       const dispatch = vi.fn();

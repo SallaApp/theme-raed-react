@@ -57,8 +57,12 @@ function WishlistButton({ label }: { label: string }) {
       title={label}
       onClick={(event) => {
         if (isLoggedIn) return;
+        // Without the SDK there is no login modal: follow the link rather than
+        // leave the guest with a click that does nothing.
+        const events = window.salla?.event;
+        if (!events?.dispatch) return;
         event.preventDefault();
-        window.salla?.event?.dispatch('login::open');
+        events.dispatch('login::open');
       }}
     >
       <HeartIcon aria-hidden="true" />
