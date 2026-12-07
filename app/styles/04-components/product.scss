@@ -419,9 +419,9 @@ salla-gifting {
 }
 
 /* `<salla-cashback-banner>`'s amount is a fixed deep purple, on a faint tint of
-   the same purple: in dark mode it takes a light violet to stay readable. */
+   the same purple: in dark mode it takes a light violet (`--theme-cashback`) to stay readable. */
 .s-cashback-banner-value {
-  @apply dark:text-[#c4b5fd];
+  @apply dark:text-[rgb(var(--theme-cashback))];
 }
 
 /*

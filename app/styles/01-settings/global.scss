@@ -107,6 +107,7 @@ $main-text-color: var(--main-text-color);
   --theme-muted: 160 165 165;
   --theme-line: 46 49 49;
   --theme-sale: 248 113 113; // red-400
+  --theme-cashback: 196 181 253; // violet-300: the cashback banner amount
 
   // The older hex tokens the SCSS reads directly. Not `--color-text` or
   // `--color-title`: the engine sets the merchant's values inline on <html>,
