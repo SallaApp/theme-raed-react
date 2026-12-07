@@ -23,7 +23,7 @@ export function BrandHeader({ source }: { source: ProductListLoaderData['source'
       />
       <header className="flex flex-col md:flex-row items-center md:items-start text-center rtl:md:text-right ltr:md:text-left mt-2 mb-8">
         <Image
-          className="rounded w-40 h-24 object-contain shadow-md p-4 bg-white shrink-0"
+          className="rounded w-40 h-24 object-contain shadow-md p-4 bg-[#fff] shrink-0"
           src={brand.logo || undefined}
           alt={brand.name}
           aspectRatio="5/3"

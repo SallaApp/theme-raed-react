@@ -267,7 +267,7 @@ function StickyPriceDisplay({ product, priceBump }: { product: Product; priceBum
       </div>
 
       <div
-        className={`out-of-stock min-h-7 leading-7 text-base text-red-600 !opacity-50 font-bold ${product.is_out_of_stock ? 'scale-pulse' : 'hidden'}`}
+        className={`out-of-stock min-h-7 leading-7 text-base text-red-600 dark:text-red-400 !opacity-50 font-bold ${product.is_out_of_stock ? 'scale-pulse' : 'hidden'}`}
       >
         {t('pages.products.out_of_stock')}
       </div>
@@ -348,7 +348,7 @@ function StickyProductBar({
   const visible = useHydrated();
   return (
     <section
-      className={`sticky-product-bar bg-white${soldOut ? ' sticky-product-bar--sold-out' : ''}${visible ? ' is-visible' : ''}`}
+      className={`sticky-product-bar bg-white dark:bg-transparent${soldOut ? ' sticky-product-bar--sold-out' : ''}${visible ? ' is-visible' : ''}`}
     >
       {/* Live price on the start side, quantity stepper on the end side
           (replaces the standalone price section and the "Quantity" label). */}
@@ -401,7 +401,8 @@ function StickyProductBar({
  * Differs from the engine version: the form is a `flex flex-col gap-8` column and its
  * section blocks (weight / size-guide, attachments, price, quantity) render flat:
  * no `bg-white` card padding, no `rounded`, no per-block `mb`. The sticky
- * add-to-cart bar keeps `bg-white` for its mobile fixed-position backdrop.
+ * add-to-cart bar keeps `bg-white` for its mobile fixed-position backdrop (in dark
+ * mode it is transparent inline and takes the surface only while floating, product.scss).
  * Upgrade notes: `FORKS.md`.
  */
 export function AddToCartForm({

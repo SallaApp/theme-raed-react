@@ -25,7 +25,7 @@
    (`top: var(--app-safe-area-top)`). 0px tall in a browser. Above the pinned bar
    (z-40), below the drawers and sheets (z-200 and up). */
 .site-header__safe-area {
-  @apply sticky top-0 z-[45] bg-white;
+  @apply sticky top-0 z-[45] bg-surface;
   height: var(--app-safe-area-top, 0px);
 }
 
@@ -55,7 +55,7 @@
     box-shadow 0.25s ease;
 
   &.is-scrolled {
-    @apply fixed inset-x-0 bg-white border-gray-100 shadow-sm;
+    @apply fixed inset-x-0 bg-surface border-gray-100 shadow-sm;
     /* below the status bar inside the Salla app; 0 in a browser */
     top: var(--app-safe-area-top, 0px);
   }
@@ -225,6 +225,22 @@
   @apply flex items-center;
 }
 
+/* Before the cart and user menu load, their wrapper holds a 40px circle placeholder
+   but carries an inline `width: 100%`, which stretches it in this row. Size it to
+   the circle so the gaps match the loaded icons. */
+.site-header__actions > div:has(> .s-skeleton-wrapper) {
+  @apply flex-none;
+  width: auto !important;
+}
+
+/* Phones, home page: the cart and user menu are out of the bar (above), so their
+   placeholders are too. */
+@media (max-width: 767px) {
+  .site-header--home .site-header__actions > div:has(> .s-skeleton-wrapper) {
+    display: none;
+  }
+}
+
 /* Like the other header icons, without Twilight's outline; apps reuse this class for their own buttons. */
 .site-header__actions .s-user-menu-login-btn {
   @apply border-none text-gray-700 transition-colors hover:bg-gray-100 hover:text-primary;
@@ -283,7 +299,7 @@
   }
 
   .site-header__actions .s-user-menu-dropdown {
-    @apply absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto overscroll-contain rounded-t bg-white shadow-2xl;
+    @apply absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto overscroll-contain rounded-t bg-surface shadow-2xl;
     /* clear the mobile bottom bar, which sits on top (z-220) */
     padding-bottom: calc(76px + var(--safe-bottom));
     transform: translateY(100%);
@@ -373,7 +389,7 @@
 }
 
 .site-header__social a:hover .s-social-icon {
-  @apply bg-primary text-white;
+  @apply bg-primary text-primary-reverse;
 }
 
 /* Nav drawer — slide-in side panel (markup: app/components/layout/HeaderNav.tsx) */
@@ -406,7 +422,7 @@
   --shown-children: max(0, min(var(--col-count, 1) - 1, var(--visible-children)));
   --extra-children: max(0, (var(--col-count, 1) - 1) - var(--visible-children));
 
-  @apply absolute inset-y-0 flex flex-col overflow-hidden bg-white shadow-2xl;
+  @apply absolute inset-y-0 flex flex-col overflow-hidden bg-surface shadow-2xl;
   inset-inline-start: 0;
   width: min(96vw, calc(var(--root-col-w) + var(--child-col-w) * var(--shown-children)));
   transform: translateX(-100%);
@@ -687,6 +703,13 @@
   @apply h-4 w-px shrink-0 bg-gray-200;
 }
 
+/* The bag icon takes the header icons' colour in dark mode. The component colours
+   it `var(--color-text)`, the merchant's text colour the engine pins on <html>,
+   which stays dark on the dark header. Light mode keeps it as before. */
+.header-action .s-cart-summary-wrapper {
+  @apply dark:text-inherit;
+}
+
 /* Cart summary bubble */
 .s-cart-summary-total {
   @apply hidden;
@@ -718,7 +741,7 @@
 
 /* --- top bar ----------------------------------------------------------- */
 .site-header__topnav {
-  @apply hidden border-b border-gray-100 bg-white text-xs text-gray-500 lg:block;
+  @apply hidden border-b border-gray-100 bg-surface text-xs text-gray-500 lg:block;
 }
 
 .site-header__topnav-inner {
@@ -924,7 +947,7 @@ body.topnav-is-dark .site-header__topnav {
 
     /* the panel — hidden until the parent item is hovered / focused */
     .s-menu-sub-menu {
-      @apply invisible absolute z-40 max-w-[90vw] rounded border border-gray-100 bg-white p-1.5 opacity-0 shadow-xl;
+      @apply invisible absolute z-40 max-w-[90vw] rounded border border-gray-100 bg-surface p-1.5 opacity-0 shadow-xl;
       /* Never a scroll container: one clips the panel that flies out of its
          rows, so a sub-sub menu would never show. */
       overflow: visible;
@@ -960,6 +983,26 @@ body.topnav-is-dark .site-header__topnav {
       display: grid;
       grid-template-columns: repeat(var(--menu-columns), minmax(12rem, 1fr));
       column-gap: 0.25rem;
+    }
+
+    /* Where a link's width is set for it (a column, or a panel capped to the
+       window's room) a long name wraps inside its row instead of running into
+       the next column. Links are `whitespace-nowrap` above, and the one-line
+       menu's root item passes `nowrap` down too, so both are undone here. */
+    .s-menu-sub-menu > ul.s-menu-columns > li,
+    .s-menu-sub-menu[data-capped] li {
+      min-width: 0;
+    }
+
+    .s-menu-sub-menu > ul.s-menu-columns > li > a,
+    .s-menu-sub-menu[data-capped] a {
+      @apply items-start text-start;
+      white-space: normal;
+      overflow-wrap: anywhere;
+
+      > span {
+        min-width: 0;
+      }
     }
 
     /* nested panel flies out to the inline-end side, level with its row */

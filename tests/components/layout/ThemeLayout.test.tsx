@@ -1,9 +1,11 @@
 import React from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, cleanup } from '@testing-library/react';
+import { render, cleanup, fireEvent } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 // Its theme translations are the real locale files (`tests/stubs/theme-translations.ts`).
 import { ThemeLayout } from '../../../app/components/layout/ThemeLayout';
+import { ColorSchemeToggle } from '../../../app/components/layout/ColorSchemeToggle';
+import { readShopperScheme, SHOPPER_SCHEME_COOKIE } from '../../../app/lib/colorScheme';
 import manifest from '../../../twilight.json';
 
 vi.mock('@tanstack/react-router', () => ({
@@ -177,5 +179,39 @@ describe('ThemeLayout square photos image size', () => {
   it('covers when the merchant asks for it, as a saved dropdown or a plain string', () => {
     expect(hasCover({ squar_photo_bg_image_size: [{ value: 'cover' }] })).toBe(true);
     expect(hasCover({ squar_photo_bg_image_size: 'cover' })).toBe(true);
+  });
+});
+
+describe('ThemeLayout colour scheme', () => {
+  const html = document.documentElement;
+
+  afterEach(() => {
+    theme.settings = {};
+    document.cookie = `${SHOPPER_SCHEME_COOKIE}=; path=/; max-age=0`;
+    html.removeAttribute('data-color-scheme');
+    html.classList.remove('dark');
+    cleanup();
+  });
+
+  // The toggle only saves the choice: the layout is what writes it on <html>, so
+  // this renders the real pair and asserts the page itself flips.
+  it('turns the page dark and back when the shopper clicks the toggle', () => {
+    theme.settings = { dark_mode: 'light', dark_mode_toggle: true };
+    const { getByRole } = render(
+      <ThemeLayout>
+        <ColorSchemeToggle />
+      </ThemeLayout>
+    );
+    expect(html.getAttribute('data-color-scheme')).toBe('light');
+
+    fireEvent.click(getByRole('button'));
+    expect(readShopperScheme(document.cookie)).toBe('dark');
+    expect(html.getAttribute('data-color-scheme')).toBe('dark');
+    expect(html.classList.contains('dark')).toBe(true);
+
+    fireEvent.click(getByRole('button'));
+    expect(readShopperScheme(document.cookie)).toBe('light');
+    expect(html.getAttribute('data-color-scheme')).toBe('light');
+    expect(html.classList.contains('dark')).toBe(false);
   });
 });

@@ -5,6 +5,7 @@ import themeTranslations from 'virtual:twilight/theme-translations';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { useUser } from '@salla.sa/twilight-theme-engine/hooks/useUser';
+import { useDocumentClass } from '@salla.sa/twilight-theme-engine/hooks/useDocumentClass';
 import { Footer } from './Footer';
 import { Header } from './Header';
 import { ImportantLinksSheet } from './ImportantLinksSheet';
@@ -13,6 +14,8 @@ import { MobileBottomBar } from './MobileBottomBar';
 import { MobilePageTitleBar } from './MobilePageTitleBar';
 import { fillComponentTranslations, type ComponentLang } from '../../lib/componentTranslations';
 import { canSwitchScope } from '../../lib/storeSwitchers';
+import { useColorScheme, useIsDark } from '../../hooks/useColorScheme';
+import { useHydrated } from '../../hooks/useHydrated';
 
 /**
  * Theme layout — passed to `<TwilightProvider layout={ThemeLayout}>` in
@@ -159,6 +162,23 @@ export function ThemeLayout({ children }: ThemeLayoutProps) {
     if (typeof lang?.subscribe !== 'function' || typeof lang.add !== 'function') return;
     return lang.subscribe(() => fillComponentTranslations(lang, themeTranslations));
   }, []);
+
+  // `__root.tsx` renders the scheme on <html> for the first paint (the merchant's
+  // `dark_mode`, then the shopper's saved toggle choice from its <head> script).
+  // This keeps it in step with live changes: the theme editor's preview and the
+  // toggle. Not until hydrated when the toggle is on: through hydration the cookie
+  // reads as unset, and writing the merchant's value would undo the <head> script.
+  // A dark page also gets the `dark` class: Salla's login modal reads it to show
+  // its sign-in iframe dark, and a few Salla components carry `.dark` styles.
+  const { scheme, toggleEnabled } = useColorScheme();
+  const isDark = useIsDark(scheme);
+  const hydrated = useHydrated();
+  useDocumentClass({
+    html:
+      !toggleEnabled || hydrated
+        ? { 'data-color-scheme': scheme, ...(isDark ? { class: 'dark' } : {}) }
+        : {},
+  });
 
   const imgRatio = productImageRatio(theme?.settings?.product_card_img_ratio);
   const squarePhotos = squarePhotosCover(theme?.settings?.squar_photo_bg_image_size)

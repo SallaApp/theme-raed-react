@@ -14,6 +14,8 @@ module.exports = {
   content: [
     './app/routes/__root.tsx',
     './app/components/{layout,home}/**/*.{ts,tsx}',
+    // The header's logo: its light/dark swap must be in the first paint.
+    './app/components/common/StoreLogo.tsx',
     `${engine}/components/{layout,home}/**/*`,
     // The page's own placeholder blocks.
     `${engine}/routes/home/**/*`,
