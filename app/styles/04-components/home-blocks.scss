@@ -1474,6 +1474,13 @@ salla-reviews:not(:has(.s-reviews-swiper-slide)) {
       @apply flex shrink-0 items-center justify-center w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gray-100 overflow-hidden transition-colors duration-300;
     }
 
+    /* An image is often a logo on a transparent background, dark ink that vanishes
+       on a dark circle, so in dark mode an image's circle stays white, like the
+       brand tiles (brands.scss). A photo fills the circle and hides it. */
+    &__media:has(> img) {
+      @apply dark:bg-[#fff];
+    }
+
     /* An item's image (a link's own, or a category's) fills the circle. */
     img {
       @apply w-full h-full rounded-full object-cover;
@@ -1490,6 +1497,10 @@ salla-reviews:not(:has(.s-reviews-swiper-slide)) {
     &:hover {
       .slide--cat-entry__media {
         @apply bg-gray-200;
+      }
+
+      .slide--cat-entry__media:has(> img) {
+        @apply dark:bg-[#fff];
       }
 
       h2 {

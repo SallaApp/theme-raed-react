@@ -411,6 +411,19 @@ salla-gifting {
   }
 }
 
+/* Tamara's installment line (`<salla-installment>`) colours its price and "learn
+   more" link with `var(--color-text)`, the merchant's text colour that the engine
+   pins inline on <html>, so they stay near-black on the dark box. */
+.tamara-product-widget span {
+  @apply dark:text-main;
+}
+
+/* `<salla-cashback-banner>`'s amount is a fixed deep purple, on a faint tint of
+   the same purple: in dark mode it takes a light violet to stay readable. */
+.s-cashback-banner-value {
+  @apply dark:text-[#c4b5fd];
+}
+
 /*
   Product page data column — the engine wraps each block (options, weight,
   attachments, price, quantity) in a padded, rounded `bg-white` card with its
