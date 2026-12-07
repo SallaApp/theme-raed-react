@@ -63,8 +63,10 @@
     }
   }
 
+  /* Payment logos are brand artwork, several in dark ink (Samsung Pay, STC Bank,
+     PayPal), so in dark mode each keeps a white chip, as on a light page. */
   .s-payments-list-item {
-    @apply w-16;
+    @apply w-16 dark:bg-[#fff];
   }
 }
 
