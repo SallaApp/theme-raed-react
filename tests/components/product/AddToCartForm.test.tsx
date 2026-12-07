@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeAll, afterEach } from 'vitest';
 import { act, render, waitFor, fireEvent } from '@testing-library/react';
+import type { ReactNode, Ref } from 'react';
 import { renderToString } from 'react-dom/server';
 import type { Product } from '@salla.sa/twilight-theme-engine/types';
 import { AddToCartForm } from '../../../app/components/product/AddToCartForm';
@@ -13,6 +14,25 @@ vi.mock('@salla.sa/twilight-theme-engine/i18n', () => ({
 
 vi.mock('@salla.sa/twilight-theme-engine/providers', () => ({
   useTwilight: () => ({ store: { settings: {} } }),
+}));
+
+// The real wrapper doesn't put its props on the host in jsdom; expose the status.
+vi.mock('@salla.sa/twilight-components-react/add-product-button', () => ({
+  SallaAddProductButton: ({
+    ref,
+    className,
+    productStatus,
+    children,
+  }: {
+    ref?: Ref<HTMLElement>;
+    className?: string;
+    productStatus?: string;
+    children?: ReactNode;
+  }) => (
+    <salla-add-product-button ref={ref} class={className} data-product-status={productStatus}>
+      {children}
+    </salla-add-product-button>
+  ),
 }));
 
 // jsdom has no IntersectionObserver; report every element as visible so the
@@ -248,6 +268,24 @@ describe('AddToCartForm sticky bar when sold out', () => {
       <AddToCartForm product={makeProduct({ is_out_of_stock: true, status: 'out-and-notify' })} />
     );
     expect(bar(container).classList.contains('sticky-product-bar--sold-out')).toBe(false);
+  });
+
+  // The API sends the raw `status: 'out'` with `notify_availability` (SP-25238).
+  it('asks the button for "notify me" when an out product has notify channels', async () => {
+    const { container } = render(
+      <AddToCartForm
+        product={makeProduct({
+          is_out_of_stock: true,
+          status: 'out',
+          notify_availability: { channels: ['email', 'sms'], subscribed: false, options: false },
+        })}
+      />
+    );
+    expect(bar(container).classList.contains('sticky-product-bar--sold-out')).toBe(false);
+    await waitFor(() => expect(container.querySelector('salla-add-product-button')).toBeTruthy());
+    expect(
+      container.querySelector('salla-add-product-button')!.getAttribute('data-product-status')
+    ).toBe('out-and-notify');
   });
 
   it('leaves an in-stock product as it was', () => {
