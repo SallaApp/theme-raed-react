@@ -10,13 +10,13 @@ import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { hapticImpact } from '@salla.sa/twilight-theme-engine/native-app';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { getActiveCurrency } from '@salla.sa/twilight-theme-engine/api/client';
-import { CurrencySymbol } from '@salla.sa/twilight-theme-engine/common';
 import type { Product } from '@salla.sa/twilight-theme-engine/types';
 import type { ReactNode } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useHydrated } from '../../hooks/useHydrated';
 import { usePriceBump } from '../../hooks/usePriceBump';
 import { ProductOptionsPanel, type PanelOption } from '../common/ProductOptionsPanel';
+import { PriceAmount } from './PriceAmount';
 
 /** The web component's `type="submit"` path skips its own loader, so drive the
     inner `<salla-button>` spinner by hand. */
@@ -247,22 +247,21 @@ function StickyPriceDisplay({ product, priceBump }: { product: Product; priceBum
           className={`price_is_on_sale${priceBumpClass} space-x-2 rtl:space-x-reverse whitespace-nowrap ${product.is_on_sale ? '' : 'hidden'}`}
         >
           <span className="price-bump__now total-price text-red-800 font-bold text-xl inline-block">
-            {product.sale_price} <CurrencySymbol currency={priceCurrency} />
+            <PriceAmount amount={product.sale_price} currency={priceCurrency} />
           </span>
           <span className="before-price text-gray-500 line-through">
-            {product.regular_price} <CurrencySymbol currency={priceCurrency} />
+            <PriceAmount amount={product.regular_price} currency={priceCurrency} />
           </span>
         </div>
         <div
           key={`plain-${priceBump}`}
           className={`starting-or-normal-price${priceBumpClass} gap-4 ${product.is_on_sale ? 'hidden' : 'flex'}`}
         >
-          {product.starting_price && (
+          {product.starting_price ? (
             <span className="starting-price-title">{t('pages.products.starting_price')}</span>
-          )}
+          ) : null}
           <span className="price-bump__now total-price font-bold text-xl inline-block">
-            {String(product.starting_price ?? product.price)}{' '}
-            <CurrencySymbol currency={priceCurrency} />
+            <PriceAmount amount={product.starting_price ?? product.price} currency={priceCurrency} />
           </span>
         </div>
       </div>
