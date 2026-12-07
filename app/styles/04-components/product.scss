@@ -672,6 +672,17 @@ salla-gifting {
   @apply opacity-70;
 }
 
+/*
+  A products slider's slides are as tall as the tallest one (the slider is a flex row), but
+  the plain `<div>` the engine puts between a slide and its card has `height: auto`, so the
+  card's own `height: 100%` resolves against nothing and it keeps its content's height: a
+  title on three lines or a wrapped price made the cards in one slider different heights
+  (SP-25213). Giving that wrapper the slide's height lets every card fill it.
+*/
+.s-products-slider-card > div {
+  height: 100%;
+}
+
 .s-product-card-starting-price {
   @apply justify-start gap-2.5;
 

@@ -293,6 +293,20 @@
             ]
         },
         {
+            "id": "header_show_wishlist",
+            "label": "عرض أيقونة قائمة الأمنيات في رأس الصفحة",
+            "description": "قلب بجانب السلة يفتح قائمة أمنيات العميل، ويطلب من الزائر تسجيل الدخول",
+            "type": "boolean",
+            "icon": "sicon-toggle-off",
+            "format": "switch",
+            "required": false,
+            "value": true,
+            "selected": true,
+            "groups": [
+                "header"
+            ]
+        },
+        {
             "type": "boolean",
             "icon": "sicon-toggle-off",
             "label": "شريط علوي داكن",

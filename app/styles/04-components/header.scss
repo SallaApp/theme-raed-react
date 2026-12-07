@@ -141,6 +141,14 @@
   }
 }
 
+/* A store app ("guest wishlist") injects its own heart beside the guest login
+   button, marked `data-external-guest-wishlist-btn`. It lets guests keep a
+   wishlist without an account, so when it is there it wins and ours goes:
+   one heart, not two. */
+.site-header__actions:has([data-external-guest-wishlist-btn]) .site-header__wishlist {
+  display: none;
+}
+
 .header-action {
   @apply inline-grid place-items-center w-10 h-10 rounded-full text-gray-700 transition-colors hover:bg-gray-100 hover:text-primary;
 
@@ -155,6 +163,11 @@
    own search tab, so the header's search button goes. */
 @media (max-width: 767px) {
   .header-action.site-header__search {
+    display: none;
+  }
+
+  /* The bottom bar's Account sheet already lists the wishlist. */
+  .header-action.site-header__wishlist {
     display: none;
   }
 }
@@ -589,7 +602,7 @@
   }
 }
 
-/* Root-level menu image (round thumbnail ahead of the label). */
+/* Menu image (round thumbnail ahead of the label), in any column. */
 .site-nav-drawer__label {
   @apply flex min-w-0 items-center gap-3;
 }
@@ -598,9 +611,10 @@
   @apply block h-10 w-10 max-w-none shrink-0 rounded-full object-cover;
 }
 
-/* Same box as `.site-nav-drawer__link-img`, for an image-less root row: a grey
-   circle with the page's icon, so the row still has a thumbnail and its title
-   lines up with its siblings that have an image. See NavLabel in HeaderNav.tsx. */
+/* Same box as `.site-nav-drawer__link-img`, for an image-less row in a column
+   where a sibling has an image: a grey circle with the page's icon, so the row
+   still has a thumbnail and its title lines up with its siblings that have an
+   image. See NavLabel in HeaderNav.tsx. */
 .site-nav-drawer__link-img-placeholder {
   @apply flex h-10 w-10 max-w-none shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-500;
 }
