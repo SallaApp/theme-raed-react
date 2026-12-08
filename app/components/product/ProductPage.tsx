@@ -16,6 +16,9 @@ import { AddToCartForm } from './AddToCartForm';
 import { BlockHookSlot } from '../common';
 import { ProductsSlider } from '../home';
 
+/** Start the related fetch well before the section enters the viewport (CLS). */
+const BELOW_FOLD_ROOT_MARGIN = '800px 0px';
+
 /**
  * "Similar products" slider. A separate component (not inline in
  * `ProductPage`) so `relatedCount` lives *inside* the product's keyed
@@ -32,10 +35,13 @@ function RelatedProducts({ productId, title }: { productId: number; title: strin
     <>
       <HookSlot name="product:related.start" />
       {/* Dropped once we know there are no related products, so no empty
-          `<section>` / `.container` is left behind. `estimatedHeight="0"`: until
-          then, don't reserve 400px for a block that may render nothing. */}
+          `<section>` / `.container` is left behind. `estimatedHeight="0"`:
+          `RenderWhenVisible` never clears min-height, and a reserved 320px is
+          taller than the real ~174px mobile slider. Large `rootMargin` mounts
+          early so the fetch + growth happen below the viewport (where they
+          don't count as layout shift); the default 50px margin grew in-view. */}
       {relatedCount !== 0 && (
-        <RenderWhenVisible estimatedHeight="0px">
+        <RenderWhenVisible rootMargin={BELOW_FOLD_ROOT_MARGIN} estimatedHeight="0px">
           <div className="container">
             <ProductsSlider
               data={{
@@ -155,8 +161,13 @@ export function ProductPage({ product: initialProduct, page }: ProductPageProps)
       {store.settings?.rating?.show_on_product && (
         // `estimatedHeight="0"`: `RenderWhenVisible` hard-codes `min-height` on its
         // wrapper section and never clears it, so the default 400px leaves an empty
-        // gap when the product has no reviews. Comments size themselves once present.
-        <RenderWhenVisible estimatedHeight="0px" className="s-block--full-bg">
+        // gap when the product has no reviews. Large `rootMargin` only — comments
+        // may be empty, so no reserved height. Comments size themselves once present.
+        <RenderWhenVisible
+          rootMargin={BELOW_FOLD_ROOT_MARGIN}
+          estimatedHeight="0px"
+          className="s-block--full-bg"
+        >
           <SallaComments key={commentsKey} itemId={product.id} type={'product' as never} />
         </RenderWhenVisible>
       )}

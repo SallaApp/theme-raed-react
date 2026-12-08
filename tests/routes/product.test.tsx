@@ -17,7 +17,10 @@ vi.mock('@tanstack/react-router', () => ({
 vi.mock('@salla.sa/twilight-theme-engine/routes/product', () => ({
   Product: { loader: vi.fn() },
 }));
-vi.mock('@salla.sa/twilight-theme-engine/tanstack', () => ({ withHead: () => () => ({}) }));
+vi.mock('../../app/lib/seoHead', () => ({
+  withThemeHead: () => () => ({}),
+  extendProductHead: (result: unknown) => result,
+}));
 vi.mock('../../app/components/product/ProductPage', () => ({ ProductPage: () => null }));
 vi.mock('../../app/lib/productNotFound', () => ({ redirectHomeIfNotFound: vi.fn() }));
 
