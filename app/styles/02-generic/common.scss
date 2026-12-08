@@ -156,6 +156,7 @@ body {
     border-bottom-color: #eee;
     border-left-color: var(--color-primary);
     border-right-color: #eee;
+    @apply dark:border-b-gray-200 dark:border-r-gray-200;
     animation: loader 1s ease-in-out infinite;
 
     .btn--danger & {
@@ -250,6 +251,15 @@ salla-scopes {
   z-index: 50;
 }
 
+/* The login iframe (accounts.salla.com) is a light-scheme page that draws itself
+   dark when the store is dark. A browser paints an opaque white canvas behind an
+   iframe whose colour scheme differs from its page's, so on a dark page (whose
+   `color-scheme: dark` the iframe inherits) the modal showed a white box. Matching
+   the page's light scheme keeps the iframe transparent. */
+.s-login-modal iframe {
+  color-scheme: light;
+}
+
 salla-localization-modal {
   position: fixed;
   inset: 0;
@@ -282,7 +292,7 @@ salla-localization-modal {
      `#{!important}` overrides for the same "beat a rule from outside this
      theme" situation. */
   .s-search-modal .s-modal-body {
-    background-color: #fff;
+    background-color: rgb(var(--theme-surface));
     margin: 0;
     max-width: 100%;
     transform: none;

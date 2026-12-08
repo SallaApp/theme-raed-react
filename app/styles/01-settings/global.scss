@@ -9,19 +9,50 @@ $main-color: var(--color-primary);
 $infinte-color: var(--infinte-color);
 $main-text-color: var(--main-text-color);
 
+// Tailwind's own grays, as RGB channels: what `gray-*` means in light mode.
+@mixin light-gray-tokens {
+  --gray-50: 249 250 251;
+  --gray-100: 243 244 246;
+  --gray-200: 229 231 235;
+  --gray-300: 209 213 219;
+  --gray-400: 156 163 175;
+  --gray-500: 107 114 128;
+  --gray-600: 75 85 99;
+  --gray-700: 55 65 81;
+  --gray-800: 31 41 55;
+  --gray-900: 17 24 39;
+  --gray-950: 3 7 18;
+}
+
+// Every colour token's light value: `:root` uses it, and so does any light island
+// inside a dark page (05-utilities/salla-components-dark.scss).
+@mixin light-color-tokens {
+  @include light-gray-tokens;
+
+  --theme-page: 255 255 255;
+  --theme-surface: 255 255 255;
+  --theme-surface-alt: 249 250 251;
+  --theme-main: 35 31 30; // --main-text-color
+  --theme-muted: 124 128 130; // --color-text
+  --theme-line: 229 231 235; // gray-200
+  --theme-sale: 153 27 27; // red-800: sale prices
+
+  // The older hex tokens the SCSS reads directly.
+  --infinte-color: #c9c9c9;
+  --main-text-color: #231f1e;
+  --main-text-color-dark: #2b2d34;
+  --bg-gray: #c6c7ce1a;
+  --color-grey: #f5f7f9;
+  --color-light-grey: #eeeeee;
+}
+
 // Default CSS custom properties (can be overridden by consuming theme)
 :root {
   // The theme's one corner radius, read from `borderRadius.DEFAULT` in
   // tailwind.config.cjs (Tailwind's `rounded`). Twilight web components read only
   // this token, and buttons the theme can't class (Apple Pay, buy now) use it too.
   --s-radius: theme('borderRadius.DEFAULT');
-  --infinte-color: #c9c9c9;
-  --main-text-color: #231f1e;
-  --main-text-color-dark: #2b2d34;
   --color-text: #7c8082;
-  --bg-gray: #c6c7ce1a;
-  --color-grey: #f5f7f9;
-  --color-light-grey: #eeeeee;
   
   /* font-size */
   --font-sm: 0.8685714286rem;
@@ -42,4 +73,184 @@ $main-text-color: var(--main-text-color);
      Fixed elements use `--safe-*`. */
   --flow-safe-top: max(0px, env(safe-area-inset-top, 0px) - var(--app-safe-area-top, 0px));
   --flow-safe-bottom: max(0px, env(safe-area-inset-bottom, 0px) - var(--app-safe-area-bottom, 0px));
+
+  /* Colour tokens, as space-separated RGB channels so Tailwind's opacity
+     modifiers work (`bg-surface/80`). tailwind.config.cjs maps the `gray` scale
+     and the `page`, `surface`, `surface-alt`, `main`, `muted` and `line` colours
+     onto them. The light values are Tailwind's own grays, so light mode looks
+     exactly as before; `dark-color-tokens` below swaps them. */
+  @include light-color-tokens;
+}
+
+/* Dark values. Grays flip (gray-100 is now a dark tone, gray-900 a light one), so
+   `text-gray-700` on `bg-gray-50` stays readable in both modes, in the theme's
+   markup and in the engine's, which this theme's Tailwind compiles. */
+@mixin dark-color-tokens {
+  color-scheme: dark;
+
+  --gray-50: 24 26 26;
+  --gray-100: 32 34 34;
+  --gray-200: 46 49 49;
+  --gray-300: 66 70 70;
+  --gray-400: 107 112 112;
+  --gray-500: 140 145 145;
+  --gray-600: 170 175 175;
+  --gray-700: 200 204 204;
+  --gray-800: 222 225 225;
+  --gray-900: 238 240 240;
+  --gray-950: 248 249 249;
+
+  --theme-page: 18 19 19;
+  --theme-surface: 29 31 31; // the theme's `dark`, #1D1F1F
+  --theme-surface-alt: 38 40 40;
+  --theme-main: 238 240 240;
+  --theme-muted: 160 165 165;
+  --theme-line: 46 49 49;
+  --theme-sale: 248 113 113; // red-400
+  --theme-cashback: 196 181 253; // violet-300: the cashback banner amount
+
+  // The older hex tokens the SCSS reads directly. Not `--color-text` or
+  // `--color-title`: the engine sets the merchant's values inline on <html>,
+  // which beats any rule here, so they stay dark; use `muted` / `main` instead.
+  --main-text-color: #eef0f0;
+  --main-text-color-dark: #dee1e1;
+  --bg-gray: #ffffff0d;
+  --color-grey: #262828;
+  --color-light-grey: #2e3131;
+  --infinte-color: #464a4a;
+
+  // The Salla web components' own surface tokens, which they read as full colours
+  // with a light fallback (`var(--color-surface, #fff)`): unset in light mode, so
+  // they keep their defaults. Not the theme's names, which hold RGB channels.
+  --color-surface: rgb(var(--theme-surface));
+  --color-surface-secondary: rgb(var(--gray-100));
+  --color-surface-disabled: rgb(var(--gray-50));
+}
+
+/* Inside a dark page, Tailwind-like utilities for SCSS: `@include dark { … }`
+   applies its rules when the page is dark (the setting, or the device under
+   `system`). Specificity +0,1,1 over the rule it's in, enough to beat a Salla
+   component's own rule for the same element. */
+@mixin dark {
+  html[data-color-scheme='dark'] & {
+    @content;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    html[data-color-scheme='system'] & {
+      @content;
+    }
+  }
+}
+
+/* The merchant's `dark_mode` setting, rendered on <html> by __root.tsx: `dark`
+   always, `system` when the device asks for it. The same two selectors drive
+   Tailwind's `dark:` variant (darkMode in tailwind.config.cjs). */
+html[data-color-scheme='dark'] {
+  @include dark-color-tokens;
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-color-scheme='system'] {
+    @include dark-color-tokens;
+  }
+}
+
+/* @tailwindcss/forms paints every field `#fff`. In dark mode they take the surface
+   colour instead. In the base layer and at its specificity (`:where` on the html
+   part), so a utility on the field still wins. */
+$form-fields: "[type='text'], [type='email'], [type='url'], [type='password'], [type='number'], [type='date'], [type='datetime-local'], [type='month'], [type='search'], [type='tel'], [type='time'], [type='week'], [multiple], textarea, select";
+
+@layer base {
+  :where(html[data-color-scheme='dark']) :is(#{$form-fields}) {
+    background-color: rgb(var(--theme-surface));
+    color: rgb(var(--theme-main));
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :where(html[data-color-scheme='system']) :is(#{$form-fields}) {
+      background-color: rgb(var(--theme-surface));
+      color: rgb(var(--theme-main));
+    }
+  }
+}
+
+/* Unticked checkboxes and radios (filters, forms): the forms reset paints them
+   white. Outside the layer so it beats Salla's own (unlayered) component CSS;
+   ticked ones keep their primary fill. */
+$check-fields: "[type='checkbox']:not(:checked), [type='radio']:not(:checked)";
+
+:where(html[data-color-scheme='dark']) :is(#{$check-fields}) {
+  background-color: rgb(var(--theme-surface));
+}
+
+@media (prefers-color-scheme: dark) {
+  :where(html[data-color-scheme='system']) :is(#{$check-fields}) {
+    background-color: rgb(var(--theme-surface));
+  }
+}
+
+/* Only in dark: light mode keeps the browser's own white canvas and text colour. */
+html[data-color-scheme='dark'] body {
+  background-color: rgb(var(--theme-page));
+  color: rgb(var(--theme-main));
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-color-scheme='system'] body {
+    background-color: rgb(var(--theme-page));
+    color: rgb(var(--theme-main));
+  }
+}
+
+/* A dark primary colour (black, navy…) vanishes on a dark page: buttons, prices
+   and links in it go unseen. The engine marks such a store with
+   `body.color-mode-dark` (`theme.color.is_dark`), and in dark mode the primary
+   swaps with its reverse (the text colour drawn on it, usually white): white
+   buttons with dark text. The engine sets the colours inline on <html>, so they
+   are copied to `--theme-brand*` there and swapped on <body>, which every
+   utility, component and web component inherits from. (Swapping on <html> would
+   lose to the inline style; swapping two variables on one element is a cycle.) */
+html {
+  --theme-brand: var(--color-primary);
+  --theme-brand-reverse: var(--color-primary-reverse);
+}
+
+@mixin swapped-primary {
+  --color-primary: var(--theme-brand-reverse);
+  --color-primary-reverse: var(--theme-brand);
+  --color-primary-dark: color-mix(in srgb, var(--theme-brand-reverse) 85%, #000);
+  --color-primary-light: color-mix(in srgb, var(--theme-brand-reverse) 85%, #fff);
+}
+
+html[data-color-scheme='dark'] body.color-mode-dark {
+  @include swapped-primary;
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-color-scheme='system'] body.color-mode-dark {
+    @include swapped-primary;
+  }
+}
+
+/* The engine's `bg-primary text-white` (the cart's free-shipping icon, a badge)
+   would be white on the now light primary: draw it in the primary's reverse. */
+html[data-color-scheme='dark'] body.color-mode-dark .bg-primary.text-white {
+  color: var(--color-primary-reverse);
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-color-scheme='system'] body.color-mode-dark .bg-primary.text-white {
+    color: var(--color-primary-reverse);
+  }
+}
+
+/* Surfaces the merchant made dark on their own (`topnav_is_dark`, `footer_is_dark`)
+   are designed with light grays on a fixed dark background, and stay that way in
+   dark mode: their grays are pinned to the light values. The footer inside the
+   mobile account sheet is drawn light (mobile-account-sheet.scss), so it follows
+   the page instead. */
+body.topnav-is-dark .site-header__topnav,
+body.footer-is-dark .store-footer:not(.store-footer--sheet) {
+  @include light-gray-tokens;
 }

@@ -20,6 +20,11 @@ vi.mock('../../../app/components/product', async () => ({
   )).ProductCard,
 }));
 
+// The real ProductCard reads the store's dash-for-zero-price option.
+vi.mock('@salla.sa/twilight-theme-engine/providers', () => ({
+  useTwilight: () => ({ store: { settings: {} } }),
+}));
+
 vi.mock('@salla.sa/twilight-theme-engine/i18n', () => ({
   useTranslation: () => ({ t: (_k: string, fb?: string) => fb ?? _k }),
 }));

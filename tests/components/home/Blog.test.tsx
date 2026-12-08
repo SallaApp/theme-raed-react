@@ -190,7 +190,7 @@ describe('Blog', () => {
       <Blog data={{ posts: ['-/a-1673272609'], background_color: '#f5f1ea' }} />
     );
     const band = colored.container.querySelector('.s-blog') as HTMLElement;
-    expect(band.style.backgroundColor).toBe('rgb(245, 241, 234)');
+    expect(band.style.getPropertyValue('--blog-bg')).toBe('#f5f1ea');
     colored.unmount();
 
     const { container } = renderBlog(

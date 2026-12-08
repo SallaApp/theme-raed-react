@@ -34,12 +34,13 @@ body.modal-is-open {
    scrollbar gutter). `clip` doesn't create a scroll container, so it won't
    affect the fixed header or vertical dropdowns.
 
-   `bg-white`: an ordinary browser tab's default canvas is white regardless, so
+   `bg-page` (white, or dark in dark mode): an ordinary browser tab's default canvas is white regardless, so
    this never had to be explicit -- but the Themes Editor renders the storefront
    inside an iframe whose own background shows through anywhere the page itself
    doesn't paint one, which read as a grey/transparent flash behind every
    section before its own background loaded. */
 .app-inner {
-  @apply bg-white;
+  /* The page colour: white in light mode, dark in dark mode (behind the header too). */
+  @apply bg-page;
   overflow-x: clip;
 }

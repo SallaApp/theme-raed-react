@@ -10,13 +10,13 @@ import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { hapticImpact } from '@salla.sa/twilight-theme-engine/native-app';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { getActiveCurrency } from '@salla.sa/twilight-theme-engine/api/client';
-import { CurrencySymbol } from '@salla.sa/twilight-theme-engine/common';
 import type { Product } from '@salla.sa/twilight-theme-engine/types';
 import type { ReactNode } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useHydrated } from '../../hooks/useHydrated';
 import { usePriceBump } from '../../hooks/usePriceBump';
 import { ProductOptionsPanel, type PanelOption } from '../common/ProductOptionsPanel';
+import { PriceAmount } from './PriceAmount';
 
 /** The web component's `type="submit"` path skips its own loader, so drive the
     inner `<salla-button>` spinner by hand. */
@@ -247,28 +247,27 @@ function StickyPriceDisplay({ product, priceBump }: { product: Product; priceBum
           className={`price_is_on_sale${priceBumpClass} space-x-2 rtl:space-x-reverse whitespace-nowrap ${product.is_on_sale ? '' : 'hidden'}`}
         >
           <span className="price-bump__now total-price text-red-800 font-bold text-xl inline-block">
-            {product.sale_price} <CurrencySymbol currency={priceCurrency} />
+            <PriceAmount amount={product.sale_price} currency={priceCurrency} />
           </span>
           <span className="before-price text-gray-500 line-through">
-            {product.regular_price} <CurrencySymbol currency={priceCurrency} />
+            <PriceAmount amount={product.regular_price} currency={priceCurrency} />
           </span>
         </div>
         <div
           key={`plain-${priceBump}`}
           className={`starting-or-normal-price${priceBumpClass} gap-4 ${product.is_on_sale ? 'hidden' : 'flex'}`}
         >
-          {product.starting_price && (
+          {product.starting_price ? (
             <span className="starting-price-title">{t('pages.products.starting_price')}</span>
-          )}
+          ) : null}
           <span className="price-bump__now total-price font-bold text-xl inline-block">
-            {String(product.starting_price ?? product.price)}{' '}
-            <CurrencySymbol currency={priceCurrency} />
+            <PriceAmount amount={product.starting_price ?? product.price} currency={priceCurrency} />
           </span>
         </div>
       </div>
 
       <div
-        className={`out-of-stock min-h-7 leading-7 text-base text-red-600 !opacity-50 font-bold ${product.is_out_of_stock ? 'scale-pulse' : 'hidden'}`}
+        className={`out-of-stock min-h-7 leading-7 text-base text-red-600 dark:text-red-400 !opacity-50 font-bold ${product.is_out_of_stock ? 'scale-pulse' : 'hidden'}`}
       >
         {t('pages.products.out_of_stock')}
       </div>
@@ -335,14 +334,21 @@ function StickyProductBar({
   }, []);
   // Sold out with nothing to sign up for: on phones the sticky bar shows only the
   // out-of-stock label (`product.scss`). "Notify me" (`out-and-notify`) keeps its button.
-  const soldOut = product.is_out_of_stock && product.status !== 'out-and-notify';
+  // The storefront API sends the raw `status: 'out'` even when "notify me" is enabled; the
+  // button only renders `<salla-product-availability>` for `out-and-notify` (the Twig
+  // presenter and the product card map it the same way), so derive it here.
+  const productStatus =
+    product.status === 'out' && product.notify_availability?.channels?.length
+      ? 'out-and-notify'
+      : product.status;
+  const soldOut = product.is_out_of_stock && productStatus !== 'out-and-notify';
   // On phones the bar is fixed and starts off-screen; it slides in once the page is live
   // (`product.scss`). Not on `<html class="hydrated">`, which the Twig starter waited for:
   // only `<salla-quick-buy>` sets it, from inside this hidden bar, so the bar showed late or never.
   const visible = useHydrated();
   return (
     <section
-      className={`sticky-product-bar bg-white${soldOut ? ' sticky-product-bar--sold-out' : ''}${visible ? ' is-visible' : ''}`}
+      className={`sticky-product-bar bg-white dark:bg-transparent${soldOut ? ' sticky-product-bar--sold-out' : ''}${visible ? ' is-visible' : ''}`}
     >
       {/* Live price on the start side, quantity stepper on the end side
           (replaces the standalone price section and the "Quantity" label). */}
@@ -363,7 +369,7 @@ function StickyProductBar({
             : product.base_currency_price
         }
         className="mt-5 w-full sticky-product-bar__btn"
-        productStatus={product.status}
+        productStatus={productStatus}
         productType={product.type}
         productId={product.id}
         type="submit"
@@ -395,7 +401,8 @@ function StickyProductBar({
  * Differs from the engine version: the form is a `flex flex-col gap-8` column and its
  * section blocks (weight / size-guide, attachments, price, quantity) render flat:
  * no `bg-white` card padding, no `rounded`, no per-block `mb`. The sticky
- * add-to-cart bar keeps `bg-white` for its mobile fixed-position backdrop.
+ * add-to-cart bar keeps `bg-white` for its mobile fixed-position backdrop (in dark
+ * mode it is transparent inline and takes the surface only while floating, product.scss).
  * Upgrade notes: `FORKS.md`.
  */
 export function AddToCartForm({
