@@ -1,10 +1,10 @@
 import { isNotFound, redirect as routerRedirect } from '@tanstack/react-router';
 import { FALLBACK_LOCALE } from '@salla.sa/twilight-theme-engine/i18n';
-import { redirect } from '@salla.sa/twilight-theme-engine/providers';
+import { missingResourceOf, redirect } from '@salla.sa/twilight-theme-engine/providers';
 import { toast } from '@salla.sa/twilight-theme-engine/toast';
 import themeTranslations from 'virtual:twilight/theme-translations';
 
-/** Toast text when a product is hidden or gone; in `locales/{ar,en}.json`. */
+/** Toast text when a product can't be shown and is not gone; in `locales/{ar,en}.json`. */
 export const PAGE_NOT_FOUND_KEY = 'pages.products.not_found';
 const PAGE_NOT_FOUND_FALLBACK = 'Page not found';
 
@@ -27,10 +27,21 @@ export function pageNotFoundMessage(
 }
 
 /**
- * Call from a loader's `catch`. A hidden or deleted product (the API answers
- * 404 or 410, so the engine throws `notFound()`) sends the customer to the
- * home page with a "Page not found" toast instead of the 404 page. Any other
- * error is rethrown untouched.
+ * A product that gets the 404 page, as on Twig: one the Store API answers 410 (deleted, or no
+ * such product) or 404 `product_hidden`. The codes come behind the store's
+ * `storefront-missing-entity-status` flag; without it every product it won't show is a bare 404.
+ */
+export function isProductGone(error: unknown): boolean {
+  const missing = missingResourceOf(error);
+  return missing?.status === 410 || missing?.code === 'product_hidden';
+}
+
+/**
+ * Call from a loader's `catch`. A product the API won't show (the engine throws `notFound()`)
+ * sends the customer to the home page with a "Page not found" toast instead of the 404 page:
+ * one out of stock (`product_unavailable`) or not sold in this market or branch, which may be
+ * back, and any product of a store without the flag. A deleted or hidden one
+ * ({@link isProductGone}) is rethrown for the 404 page, and so is any other error.
  *
  * - On the server (a full page load) the message rides on `?danger=`: the
  *   engine's Toaster shows it once when it mounts, then strips it from the URL.
@@ -43,7 +54,7 @@ export function redirectHomeIfNotFound(
   error: unknown,
   { locale, preload }: { locale?: string; preload?: boolean }
 ): never {
-  if (preload || !isNotFound(error)) throw error;
+  if (preload || !isNotFound(error) || isProductGone(error)) throw error;
 
   const home = `/${locale || FALLBACK_LOCALE}`;
   const message = pageNotFoundMessage(locale);
