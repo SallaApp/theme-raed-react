@@ -2,9 +2,9 @@ import { createFileRoute } from '@tanstack/react-router';
 import { Product } from '@salla.sa/twilight-theme-engine/routes/product';
 import type { ProductPageProps } from '@salla.sa/twilight-theme-engine/routes/product';
 import { ProductPendingPreview } from '@salla.sa/twilight-theme-engine/skeleton';
-import { withHead } from '@salla.sa/twilight-theme-engine/tanstack';
 import { ProductPage } from '../components/product/ProductPage';
 import { redirectHomeIfNotFound } from '../lib/productNotFound';
+import { extendProductHead, withThemeHead } from '../lib/seoHead';
 
 export const Route = createFileRoute('/{-$locale}/$slug/p{$id}')({
   loader: async ({ params, preload }): Promise<ProductPageProps> => {
@@ -23,7 +23,7 @@ export const Route = createFileRoute('/{-$locale}/$slug/p{$id}')({
       return redirectHomeIfNotFound(error, { locale: params.locale, preload });
     }
   },
-  head: withHead(Product),
+  head: withThemeHead(Product, extendProductHead),
   pendingComponent: () => <ProductPendingPreview />,
   component: ProductComponent,
 });

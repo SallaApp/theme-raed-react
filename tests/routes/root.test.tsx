@@ -18,8 +18,14 @@ vi.mock('@salla.sa/twilight-theme-engine', () => ({
   TwilightProvider: ({ children }: { children?: unknown }) => children,
 }));
 vi.mock('@salla.sa/twilight-theme-engine/tanstack', () => ({
-  createTwilightRootRoute: () => (options: unknown) => options,
-  getTwilightContext: () => ({ locale: 'ar', dir: 'rtl' }),
+  // Spread options (shellComponent) and keep `options` so `__root`'s throwaway
+  // `createRoot({})` can read `options.head` (absent in this stub → no wrap).
+  createTwilightRootRoute: () => (options: Record<string, unknown>) => ({ ...options, options }),
+  getTwilightContext: () => ({
+    locale: 'ar',
+    dir: 'rtl',
+    settings: { store: { name: 'SVS STORE' } },
+  }),
   ThemeStylesheet: (props: ThemeStylesheetProps) => {
     rendered.stylesheet = props;
     return null;

@@ -18,6 +18,7 @@ import {
   shopperToggleEnabled,
 } from '../lib/colorScheme';
 import { HOME_ROUTE_ID, PRODUCT_ROUTE_ID } from '../lib/routeIds';
+import { withStoreOrganizationName, type AdaptedHeadResult } from '../lib/seoHead';
 import appCssUrl from '../styles/app.css?url';
 import homeCriticalCss from '../styles/critical.scss?inline';
 import productCriticalCss from '../styles/critical-product.scss?inline';
@@ -31,8 +32,34 @@ const DevSettingsWidget = import.meta.env.DEV
     )
   : null;
 
-export const Route = createTwilightRootRoute()({
+type RootHeadFn = (ctx: never) => AdaptedHeadResult;
+
+/**
+ * Engine `rootHead` is not a public export; capture it from a throwaway root
+ * (`createTwilightRootRoute` injects `head: rootHead` on `options.head`) and
+ * wrap it so Organization JSON-LD uses `store.name`, not `store.meta.title`.
+ */
+const createRoot = createTwilightRootRoute();
+const engineHead = (createRoot({}) as unknown as { options: { head?: RootHeadFn } }).options
+  .head;
+
+function storeNameForOrganization(): string | undefined {
+  try {
+    const name = getTwilightContext().settings?.store?.name;
+    return typeof name === 'string' && name.trim() ? name.trim() : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export const Route = createRoot({
   shellComponent: RootComponent,
+  ...(typeof engineHead === 'function'
+    ? {
+        head: (ctx: never) =>
+          withStoreOrganizationName(engineHead(ctx), storeNameForOrganization()),
+      }
+    : {}),
 });
 
 // Server-only strings: the client bundle skips them; hydration adopts the inlined <style> by its href.
