@@ -45,6 +45,13 @@ describe('plainTextSnippet', () => {
     expect(plainTextSnippet('A&nbsp;&amp;&nbsp;B<br/>C')).toBe('A & B C');
   });
 
+  it('strips entity-encoded markup and stray angle brackets', () => {
+    expect(
+      plainTextSnippet('&lt;/script&gt;&lt;script&gt;alert(1)&lt;/script&gt; ok')
+    ).toBe('alert(1) ok');
+    expect(plainTextSnippet('5 &gt; 3')).toBe('5 3');
+  });
+
   it('cuts at a word boundary without trailing punctuation', () => {
     const text = 'one two three four five six seven eight nine ten eleven twelve';
     const snippet = plainTextSnippet(text, 20);

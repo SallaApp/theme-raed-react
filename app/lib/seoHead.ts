@@ -40,11 +40,16 @@ const BASIC_ENTITIES: Record<string, string> = {
 export function plainTextSnippet(html: string | null | undefined, max = 160): string {
   if (html == null || html === '') return '';
 
+  // Decode before stripping, so entity-encoded markup (`&lt;script&gt;`) is
+  // stripped too, then drop any stray `<` / `>`: the result lands in meta tags
+  // and in an inline `application/ld+json` script, where `</script>` would
+  // close the tag.
   const decoded = String(html)
-    .replace(/<[^>]*>/g, ' ')
     .replace(/&nbsp;|&amp;|&lt;|&gt;|&quot;|&#39;|&apos;/gi, (entity) => {
       return BASIC_ENTITIES[entity.toLowerCase()] ?? entity;
     })
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/[<>]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 
