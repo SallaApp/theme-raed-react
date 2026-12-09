@@ -12,6 +12,12 @@ import { useHydrated } from '../../hooks/useHydrated';
 import { useMobileViewport } from '../../hooks/useMobileViewport';
 import { ProductMetadata } from './ProductMetadata';
 
+// `<Image>` only builds the resized `/cdn-cgi/image/` URL when it gets a width, and only
+// reserves the box before load when it gets both. The slides are square, so 800px covers a
+// 2x phone and the thumbs are small (RI-27485: raw JPGs, no dimensions, layout shift).
+const GALLERY_IMAGE_SIZE = 800;
+const THUMB_IMAGE_SIZE = 160;
+
 export interface ProductGalleryProps {
   product: Product;
 }
@@ -252,6 +258,8 @@ export function ProductGallery({ product }: ProductGalleryProps) {
             className="h-full w-full"
             objectFit={objectFit}
             aspectRatio="1/1"
+            width={GALLERY_IMAGE_SIZE}
+            height={GALLERY_IMAGE_SIZE}
             priority
             noWrapper
           />
@@ -370,6 +378,8 @@ function ImageSlide({
           className="h-full w-full"
           objectFit={objectFit}
           aspectRatio="1/1"
+          width={GALLERY_IMAGE_SIZE}
+          height={GALLERY_IMAGE_SIZE}
           priority={index === 0}
           noWrapper
           onLoad={() => setLoaded(true)}
@@ -390,6 +400,8 @@ function ThumbSlide({ image, index }: { image: ProductImage; index: number }) {
         alt={image.alt || ''}
         className="object-cover w-full h-full bg-gray-100 rounded overflow-hidden"
         title={image.alt}
+        width={THUMB_IMAGE_SIZE}
+        height={THUMB_IMAGE_SIZE}
         priority={index < 5}
         noWrapper
       />
