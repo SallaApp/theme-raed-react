@@ -88,13 +88,17 @@ const SBC_ICON_URL = 'https://cdn.salla.network/images/sbc.png?v=2.0.5';
 /**
  * The store's Saudi Business Center certificate: a "Trusted by Business Platform" badge that
  * opens the certificate's page on the SBC site so visitors can verify the merchant. Nothing
- * shows when the store has no certificate.
+ * shows when the store has no certificate, when it is registered outside KSA (the SBC is a
+ * Saudi verification), or when it has the new SBC seal token: `<salla-trust-badges>` then
+ * shows the SBC seal in place of this badge.
  */
 function FooterSbc({ dark }: { dark: boolean }) {
   const { store } = useTwilight();
   const { t } = useTranslation();
   const id = store.settings?.certificate?.id;
-  if (!id) return null;
+  // The engine's store type doesn't list the seal token yet.
+  const sealToken = (store.settings?.certificate as { token?: string } | undefined)?.token;
+  if (!id || store.store_country !== 'SA' || sealToken) return null;
 
   return (
     <a
