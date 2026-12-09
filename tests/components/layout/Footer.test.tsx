@@ -88,6 +88,32 @@ describe('Footer', () => {
     expect(html).toContain('300000000000003');
   });
 
+  it('shows the old SBC badge, linked to the certificate page, for a KSA store without a seal token', () => {
+    state.store = { ...state.store, store_country: 'SA', settings: { certificate: { id: '0000346368' } } };
+    renderFooter();
+
+    const sbc = screen.getAllByTestId('store-footer-sbc')[0];
+    expect(sbc.getAttribute('href')).toBe('https://eauthenticate.saudibusiness.gov.sa/certificate-details/0000346368');
+  });
+
+  it('drops the old SBC badge when the store has the new SBC seal token', () => {
+    state.store = {
+      ...state.store,
+      store_country: 'SA',
+      settings: { certificate: { id: '0000346368', token: 'ZTE4ck9aMVhSY1pKellaTkU5QnlEQT09' } },
+    };
+    renderFooter();
+
+    expect(screen.queryByTestId('store-footer-sbc')).toBeNull();
+  });
+
+  it.each(['AE', 'EG', undefined])('drops the SBC badge for a store registered outside KSA (store_country: %s)', (country) => {
+    state.store = { ...state.store, store_country: country, settings: { certificate: { id: '0000346368' } } };
+    renderFooter();
+
+    expect(screen.queryByTestId('store-footer-sbc')).toBeNull();
+  });
+
   it('lists the store contacts in their own column, not under the description', () => {
     renderFooter();
     expect(screen.getByText('Contact us')).toBeTruthy();
