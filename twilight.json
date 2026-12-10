@@ -2399,70 +2399,70 @@
                 }
             ],
             "values": [
-            {
-                "id": "raed",
-                "name": {
-                    "ar": "رائد",
-                    "en": "Raed"
+                {
+                    "id": "raed",
+                    "name": {
+                        "ar": "رائد",
+                        "en": "Raed"
+                    },
+                    "colors": {
+                        "background": "#ffffff",
+                        "surface": "#ffffff",
+                        "text": "#231f1e"
+                    }
                 },
-                "colors": {
-                    "background": "#ffffff",
-                    "surface": "#ffffff",
-                    "text": "#231f1e"
-                }
-            },
-            {
-                "id": "sunset",
-                "name": {
-                    "ar": "غروب",
-                    "en": "Sunset"
+                {
+                    "id": "sunset",
+                    "name": {
+                        "ar": "غروب",
+                        "en": "Sunset"
+                    },
+                    "colors": {
+                        "primary": "#c2410c",
+                        "background": "#fff8f1",
+                        "surface": "#ffffff",
+                        "text": "#1c1917"
+                    }
                 },
-                "colors": {
-                    "primary": "#c2410c",
-                    "background": "#fff8f1",
-                    "surface": "#ffffff",
-                    "text": "#1c1917"
-                }
-            },
-            {
-                "id": "teal",
-                "name": {
-                    "ar": "فيروزي",
-                    "en": "Turquoise"
+                {
+                    "id": "teal",
+                    "name": {
+                        "ar": "فيروزي",
+                        "en": "Turquoise"
+                    },
+                    "colors": {
+                        "primary": "#0f766e",
+                        "background": "#f2fbf9",
+                        "surface": "#ffffff",
+                        "text": "#06302c"
+                    }
                 },
-                "colors": {
-                    "primary": "#0f766e",
-                    "background": "#f2fbf9",
-                    "surface": "#ffffff",
-                    "text": "#06302c"
-                }
-            },
-            {
-                "id": "berry",
-                "name": {
-                    "ar": "توت",
-                    "en": "Berry"
+                {
+                    "id": "berry",
+                    "name": {
+                        "ar": "توت",
+                        "en": "Berry"
+                    },
+                    "colors": {
+                        "primary": "#9f1239",
+                        "background": "#fff5f6",
+                        "surface": "#ffffff",
+                        "text": "#24070f"
+                    }
                 },
-                "colors": {
-                    "primary": "#9f1239",
-                    "background": "#fff5f6",
-                    "surface": "#ffffff",
-                    "text": "#24070f"
+                {
+                    "id": "oud",
+                    "name": {
+                        "ar": "عود",
+                        "en": "Oud"
+                    },
+                    "colors": {
+                        "primary": "#8a5a2b",
+                        "background": "#fbf7f1",
+                        "surface": "#ffffff",
+                        "text": "#2a1b0e"
+                    }
                 }
-            },
-            {
-                "id": "oud",
-                "name": {
-                    "ar": "عود",
-                    "en": "Oud"
-                },
-                "colors": {
-                    "primary": "#8a5a2b",
-                    "background": "#fbf7f1",
-                    "surface": "#ffffff",
-                    "text": "#2a1b0e"
-                }
-            }
             ]
         }
     },
