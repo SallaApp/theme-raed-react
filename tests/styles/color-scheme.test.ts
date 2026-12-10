@@ -61,11 +61,12 @@ describe('dark_mode setting', () => {
 });
 
 describe('colour tokens', () => {
-  it("keep Tailwind's own grays in light mode", () => {
+  it("keep Tailwind's own grays in light mode, unless the merchant's colour scheme sets others", () => {
     const root = declsFor(globalTokens(), ':root');
-    expect(root['--gray-100']).toBe('243 244 246');
-    expect(root['--gray-900']).toBe('17 24 39');
-    expect(root['--theme-surface']).toBe('255 255 255');
+    expect(root['--gray-100']).toBe('var(--palette-gray-100, 243 244 246)');
+    expect(root['--gray-900']).toBe('var(--palette-gray-900, 17 24 39)');
+    expect(root['--theme-surface']).toBe('var(--palette-page, 255 255 255)');
+    expect(root['--main-text-color']).toBe('var(--palette-main-hex, #231f1e)');
   });
 
   it('flip the grays when the merchant picks dark', () => {
