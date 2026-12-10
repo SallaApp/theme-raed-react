@@ -50,29 +50,32 @@ merchant's own; the theme declares the rest in `twilight.json` under `identity.c
 | `text`       | لون النصوص                 | Headings and text                                             |
 
 Lines, muted text, the gray scale and the footer are mixed from `background` and `text`, so they
-follow any scheme, light or dark. Dark mode keeps the theme's own dark colors.
+follow the scheme. Dark mode (the `dark_mode` setting, `app/lib/colorScheme.ts` and
+`data-color-scheme` on `<html>`, not to be confused with color schemes) keeps the theme's own dark
+colors.
 
 How a scheme reaches the page: the store sends the active one as the `color_scheme` setting
 (`{ id: hex }`), `app/lib/storePalette.ts` turns it into `--palette-*` CSS variables,
 `StorePalette` writes them before the header, and `app/styles/01-settings/global.scss` reads them
 with the theme's own color as the fallback. Salla web components and form fields paint their own
-colors, so `app/styles/05-utilities/store-palette.scss` maps them onto the scheme.
+colors: `app/styles/05-utilities/store-palette.scss` maps the ones found onto the scheme, so add a
+rule there when another one shows its own color.
 
-**Add a color** (example: a header background):
+**Add a color** (example: the sale price color, which `text-red-800` already draws with):
 
 1. Declare it in `twilight.json`:
    ```json
-   { "id": "header_bg", "type": "string", "format": "color", "label": "لون الهيدر", "value": "#ffffff" }
+   { "id": "sale", "type": "string", "format": "color", "label": "لون أسعار التخفيض", "value": "#991b1b" }
    ```
-2. Add it to `PALETTE_DEFAULTS` and give it a block in `paletteVars` (`app/lib/storePalette.ts`):
+2. Add `sale: '#991b1b'` to `PALETTE_DEFAULTS` and give it a block in `paletteVars`
+   (`app/lib/storePalette.ts`):
    ```ts
-   const header = colorOf(colors, 'header_bg');
-   if (!isDefault(header, 'header_bg')) vars['--palette-header'] = channels(header);
+   const sale = colorOf(colors, 'sale');
+   if (!isDefault(sale, 'sale')) vars['--palette-sale'] = channels(sale);
    ```
-3. Read it in `light-color-tokens` (`global.scss`) with today's value as the fallback, then use it:
+3. Read it in `light-color-tokens` (`global.scss`), with today's value as the fallback:
    ```scss
-   --theme-header: var(--palette-header, 255 255 255);
-   .site-header { background: rgb(var(--theme-header)); }
+   --theme-sale: var(--palette-sale, 153 27 27);
    ```
 
 **Don'ts**
@@ -80,10 +83,13 @@ colors, so `app/styles/05-utilities/store-palette.scss` maps them onto the schem
 - Don't rename or remove a color id once the theme is published: merchants' saved schemes use it.
 - Don't let the first scheme in `values` differ from the field defaults. A store that never picked
   a scheme gets the first one, so it must look like the theme does today.
+- Don't put a dark `background` with a light `surface` (or the other way round) in a scheme. One
+  `text` color sits on both, so keep the two both light or both dark.
 - Don't hard-code light colors (`bg-[#f4f7f2]`, `#fff`) in styles a scheme should reach. Use
   `bg-page`, `bg-surface`, `text-main`, `text-muted`, `border-line` or a token.
 - Don't declare a color with the id `primary` unless the scheme should replace the store color.
-- Order matters: the studio shows the store color and your first 3 colors on each scheme.
+- Order matters: each scheme's swatch in the store design studio shows the store color and your
+  first 3 colors.
 
 ## Deployment
 

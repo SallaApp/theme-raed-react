@@ -137,8 +137,9 @@ $main-text-color: var(--main-text-color);
   --infinte-color: #464a4a;
 
   // The Salla web components' own surface tokens, which they read as full colours
-  // with a light fallback (`var(--color-surface, #fff)`): unset in light mode, so
-  // they keep their defaults. Not the theme's names, which hold RGB channels.
+  // with a light fallback (`var(--color-surface, #fff)`). In light mode only a colour
+  // scheme sets them (05-utilities/store-palette.scss); otherwise they keep their
+  // defaults. Not the theme's names, which hold RGB channels.
   --color-surface: rgb(var(--theme-surface));
   --color-surface-secondary: rgb(var(--gray-100));
   --color-surface-disabled: rgb(var(--gray-50));
