@@ -44,32 +44,38 @@ const GRAYS: [step: number, share: number][] = [
   [950, 0.97],
 ];
 
+/** A colour of the scheme, or the theme's own when the scheme leaves it out or sends no hex. */
+const colorOf = (colors: Record<string, unknown>, id: keyof typeof PALETTE_DEFAULTS): Rgb =>
+  rgbOf(colors[id]) ?? (rgbOf(PALETTE_DEFAULTS[id]) as Rgb);
+const isDefault = (rgb: Rgb, id: keyof typeof PALETTE_DEFAULTS) =>
+  same(rgb, rgbOf(PALETTE_DEFAULTS[id]) as Rgb);
+
 /**
- * The `--palette-*` custom properties for a `color_scheme` setting: the page, the surface (header,
- * cards, menus, popups), the text, and the lines, muted text and grays mixed from page and text.
- * None while all three are the defaults, so a store that never picked other colours keeps the
- * theme's exact look.
+ * The `--palette-*` custom properties for a `color_scheme` setting. Each colour sets its values
+ * only when it differs from the theme's own, so a store that never picked other colours keeps the
+ * exact look. Add a colour of your own as one more block.
  */
 export function paletteVars(scheme: unknown): Record<string, string> {
   const colors = scheme && typeof scheme === 'object' ? (scheme as Record<string, unknown>) : {};
-  const fallbackPage = rgbOf(PALETTE_DEFAULTS.background) as Rgb;
-  const fallbackSurface = rgbOf(PALETTE_DEFAULTS.surface) as Rgb;
-  const fallbackInk = rgbOf(PALETTE_DEFAULTS.text) as Rgb;
-  const page = rgbOf(colors.background) ?? fallbackPage;
-  const surface = rgbOf(colors.surface) ?? fallbackSurface;
-  const ink = rgbOf(colors.text) ?? fallbackInk;
-  if (same(page, fallbackPage) && same(surface, fallbackSurface) && same(ink, fallbackInk)) return {};
+  const vars: Record<string, string> = {};
 
-  const vars: Record<string, string> = {
-    '--palette-page': channels(page),
-    '--palette-surface': channels(surface),
-    '--palette-surface-alt': channels(mix(page, ink, 0.05)),
-    '--palette-line': channels(mix(page, ink, 0.12)),
-    '--palette-main': channels(ink),
-    '--palette-main-hex': hexOf(ink),
-    '--palette-muted': channels(mix(ink, page, 0.45)),
-  };
-  for (const [step, share] of GRAYS) vars[`--palette-gray-${step}`] = channels(mix(page, ink, share));
+  // Secondary background: header, product cards, menus and popups.
+  const surface = colorOf(colors, 'surface');
+  if (!isDefault(surface, 'surface')) vars['--palette-surface'] = channels(surface);
+
+  // Page background and text, with the lines, muted text and grays mixed from the two.
+  const page = colorOf(colors, 'background');
+  const ink = colorOf(colors, 'text');
+  if (!isDefault(page, 'background') || !isDefault(ink, 'text')) {
+    vars['--palette-page'] = channels(page);
+    vars['--palette-surface-alt'] = channels(mix(page, ink, 0.05));
+    vars['--palette-line'] = channels(mix(page, ink, 0.12));
+    vars['--palette-main'] = channels(ink);
+    vars['--palette-main-hex'] = hexOf(ink);
+    vars['--palette-muted'] = channels(mix(ink, page, 0.45));
+    for (const [step, share] of GRAYS) vars[`--palette-gray-${step}`] = channels(mix(page, ink, share));
+  }
+
   return vars;
 }
 
