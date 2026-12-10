@@ -36,6 +36,14 @@ describe('header wishlist icon', () => {
     ).toBe('none');
   });
 
+  it('steps aside when a store app has injected its wishlist summary for a logged-in customer', async () => {
+    const root = await compileHeader();
+    expect(
+      declsFor(root, '.site-header__actions:has(salla-wishlist-summary) .site-header__wishlist')
+        .display
+    ).toBe('none');
+  });
+
   it('is hidden on phones, where the bottom bar has the wishlist', async () => {
     const root = await compileHeader();
     let hidden = false;
