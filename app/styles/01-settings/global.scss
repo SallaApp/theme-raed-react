@@ -51,6 +51,7 @@ $main-text-color: var(--main-text-color);
   --theme-main: var(--palette-main, 35 31 30); // --main-text-color
   --theme-muted: var(--palette-muted, 124 128 130); // --color-text
   --theme-line: var(--palette-line, 229 231 235); // gray-200
+  --theme-footer: var(--palette-surface-alt, 244 247 242); // the light footer, #F4F7F2
   --theme-sale: 153 27 27; // red-800: sale prices
 
   // The older hex tokens the SCSS reads directly.
