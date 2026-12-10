@@ -1,3 +1,5 @@
+// @vitest-environment node
+import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { PALETTE_DEFAULTS, paletteCss, paletteVars } from '../../app/lib/storePalette';
 
@@ -41,5 +43,22 @@ describe('paletteCss', () => {
 
   it('writes only the numbers it read, never the text it was given', () => {
     expect(paletteCss({ background: '#fff;}body{display:none' })).toBe('');
+  });
+});
+
+describe('twilight.json identity.colors', () => {
+  const { identity } = JSON.parse(
+    readFileSync(new URL('../../twilight.json', import.meta.url), 'utf8')
+  ) as {
+    identity: { colors: { fields: { id: string; value: string }[]; values: { colors: object }[] } };
+  };
+
+  it('declares the colours at the values the theme draws with', () => {
+    const fields = Object.fromEntries(identity.colors.fields.map((field) => [field.id, field.value]));
+    expect(fields).toEqual(PALETTE_DEFAULTS);
+  });
+
+  it("starts with a scheme that changes nothing: the store sends it to every store that picked none", () => {
+    expect(paletteVars(identity.colors.values[0].colors)).toEqual({});
   });
 });
