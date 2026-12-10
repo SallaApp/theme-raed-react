@@ -1,0 +1,45 @@
+import { describe, it, expect } from 'vitest';
+import { PALETTE_DEFAULTS, paletteCss, paletteVars } from '../../app/lib/storePalette';
+
+describe('paletteVars', () => {
+  it('sets nothing for a store that sends no scheme, or one at the theme defaults', () => {
+    expect(paletteVars(undefined)).toEqual({});
+    expect(paletteVars({})).toEqual({});
+    expect(paletteVars({ primary: '#6d8f50', ...PALETTE_DEFAULTS })).toEqual({});
+    expect(paletteVars({ background: '#FFF', text: '#231F1E' })).toEqual({});
+  });
+
+  it('mixes the surfaces, lines and muted text from the page and text colours', () => {
+    const vars = paletteVars({ background: '#fff8f1', text: '#1c1917' });
+    expect(vars['--palette-page']).toBe('255 248 241');
+    expect(vars['--palette-main']).toBe('28 25 23');
+    expect(vars['--palette-main-hex']).toBe('#1c1917');
+    expect(vars['--palette-surface-alt']).toBe('244 237 230');
+    expect(vars['--palette-line']).toBe('228 221 215');
+    expect(vars['--palette-muted']).toBe('130 125 121');
+  });
+
+  it('runs the grays from the page towards the text, so a dark page keeps its gray text readable', () => {
+    const vars = paletteVars({ background: '#111111', text: '#eeeeee' });
+    expect(vars['--palette-gray-50']).toBe('21 21 21');
+    expect(vars['--palette-gray-700']).toBe('183 183 183');
+    expect(vars['--palette-gray-950']).toBe('231 231 231');
+  });
+
+  it('keeps the default for a colour the scheme leaves out or sends as no hex', () => {
+    const vars = paletteVars({ background: '#f2fbf9', text: 'red' });
+    expect(vars['--palette-page']).toBe('242 251 249');
+    expect(vars['--palette-main']).toBe('35 31 30');
+  });
+});
+
+describe('paletteCss', () => {
+  it('writes the values on :root, and nothing when there are none', () => {
+    expect(paletteCss({ background: '#000000' })).toMatch(/^:root\{--palette-page:0 0 0;.*\}$/);
+    expect(paletteCss(null)).toBe('');
+  });
+
+  it('writes only the numbers it read, never the text it was given', () => {
+    expect(paletteCss({ background: '#fff;}body{display:none' })).toBe('');
+  });
+});
