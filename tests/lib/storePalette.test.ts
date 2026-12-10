@@ -43,8 +43,11 @@ describe('paletteVars', () => {
 });
 
 describe('paletteCss', () => {
-  it('writes the values on :root, and nothing when there are none', () => {
-    expect(paletteCss({ background: '#000000' })).toMatch(/^:root\{--palette-page:0 0 0;.*\}$/);
+  it('writes the values for light mode only, and nothing when there are none', () => {
+    const css = paletteCss({ background: '#000000' });
+    expect(css).toMatch(/^html\[data-color-scheme='light'\]\{--palette-page:0 0 0;/);
+    expect(css).toContain("@media (prefers-color-scheme: light){html[data-color-scheme='system']{--palette-page:0 0 0;");
+    expect(css).not.toContain('dark');
     expect(paletteCss(null)).toBe('');
   });
 

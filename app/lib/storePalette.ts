@@ -79,10 +79,18 @@ export function paletteVars(scheme: unknown): Record<string, string> {
   return vars;
 }
 
-/** The stylesheet for a `color_scheme` setting, or '' when it changes nothing. */
+/**
+ * The stylesheet for a `color_scheme` setting, or '' when it changes nothing. Light mode only
+ * (the merchant's setting or the shopper's toggle, or a light device under `system`): dark mode
+ * keeps the theme's own colours, and every `var(--palette-*, fallback)` falls back there.
+ */
 export function paletteCss(scheme: unknown): string {
   const declarations = Object.entries(paletteVars(scheme))
     .map(([name, value]) => `${name}:${value};`)
     .join('');
-  return declarations ? `:root{${declarations}}` : '';
+  if (!declarations) return '';
+  return (
+    `html[data-color-scheme='light']{${declarations}}` +
+    `@media (prefers-color-scheme: light){html[data-color-scheme='system']{${declarations}}}`
+  );
 }
