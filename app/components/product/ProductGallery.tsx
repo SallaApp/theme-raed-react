@@ -13,9 +13,18 @@ import { useMobileViewport } from '../../hooks/useMobileViewport';
 import { ProductMetadata } from './ProductMetadata';
 
 // `<Image>` only builds the resized `/cdn-cgi/image/` URL when it gets a width, and only
-// reserves the box before load when it gets both. The slides are square, so 800px covers a
-// 2x phone and the thumbs are small (RI-27485: raw JPGs, no dimensions, layout shift).
+// reserves the box before load when it gets both. The slides are square. A `srcset` lets a
+// phone take 480-800px and a desktop up to 1600px, so the CDN copy is never softer than the
+// original on a wide screen (RI-27485: raw JPGs, no dimensions, layout shift).
 const GALLERY_IMAGE_SIZE = 800;
+const GALLERY_SRCSET_WIDTHS = [480, 800, 1200, 1600] as const;
+const GALLERY_SIZES = '(min-width: 1024px) 50vw, 100vw';
+const GALLERY_IMAGE_PROPS = {
+  width: GALLERY_IMAGE_SIZE,
+  height: GALLERY_IMAGE_SIZE,
+  srcSetWidths: GALLERY_SRCSET_WIDTHS,
+  sizes: GALLERY_SIZES,
+} as const;
 const THUMB_IMAGE_SIZE = 160;
 
 export interface ProductGalleryProps {
@@ -258,8 +267,7 @@ export function ProductGallery({ product }: ProductGalleryProps) {
             className="h-full w-full"
             objectFit={objectFit}
             aspectRatio="1/1"
-            width={GALLERY_IMAGE_SIZE}
-            height={GALLERY_IMAGE_SIZE}
+            {...GALLERY_IMAGE_PROPS}
             priority
             noWrapper
           />
@@ -378,8 +386,7 @@ function ImageSlide({
           className="h-full w-full"
           objectFit={objectFit}
           aspectRatio="1/1"
-          width={GALLERY_IMAGE_SIZE}
-          height={GALLERY_IMAGE_SIZE}
+          {...GALLERY_IMAGE_PROPS}
           priority={index === 0}
           noWrapper
           onLoad={() => setLoaded(true)}
