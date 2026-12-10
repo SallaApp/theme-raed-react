@@ -9,5 +9,9 @@ import { paletteCss } from '../../lib/storePalette';
 export function StorePalette() {
   const { theme } = useTwilight();
   const css = paletteCss(theme?.settings?.color_scheme);
-  return css ? <style data-testid="store-palette">{css}</style> : null;
+  return css ? (
+    <style data-store-palette data-testid="store-palette">
+      {css}
+    </style>
+  ) : null;
 }
