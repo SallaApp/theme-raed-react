@@ -1,8 +1,7 @@
-// @auto-generated
 import { createFileRoute } from '@tanstack/react-router';
 import { Loyalty } from '@salla.sa/twilight-theme-engine/routes/loyalty';
 import type { LoyaltyPageProps } from '@salla.sa/twilight-theme-engine/routes/loyalty';
-import { withHead } from '@salla.sa/twilight-theme-engine/tanstack';
+import { withThemeHead } from '../lib/seoHead';
 
 /**
  * Loyalty route configuration.
@@ -10,7 +9,7 @@ import { withHead } from '@salla.sa/twilight-theme-engine/tanstack';
  */
 export const Route = createFileRoute('/{-$locale}/loyalty')({
   loader: ({ params }): Promise<LoyaltyPageProps> => Loyalty.loader({ locale: params.locale }),
-  head: withHead(Loyalty),
+  head: withThemeHead(Loyalty),
   component: LoyaltyComponent,
 });
 

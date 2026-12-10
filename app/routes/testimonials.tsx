@@ -1,8 +1,7 @@
-// @auto-generated
 import { createFileRoute } from '@tanstack/react-router';
 import { Testimonials } from '@salla.sa/twilight-theme-engine/routes/testimonials';
 import type { TestimonialsPageProps } from '@salla.sa/twilight-theme-engine/routes/testimonials';
-import { withHead } from '@salla.sa/twilight-theme-engine/tanstack';
+import { withThemeHead } from '../lib/seoHead';
 
 /**
  * Testimonials route configuration.
@@ -11,7 +10,7 @@ import { withHead } from '@salla.sa/twilight-theme-engine/tanstack';
 export const Route = createFileRoute('/{-$locale}/testimonials')({
   loader: ({ params }): Promise<TestimonialsPageProps> =>
     Testimonials.loader({ locale: params.locale }),
-  head: withHead(Testimonials),
+  head: withThemeHead(Testimonials),
   component: TestimonialsComponent,
 });
 
