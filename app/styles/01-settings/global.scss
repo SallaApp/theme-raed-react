@@ -46,7 +46,7 @@ $main-text-color: var(--main-text-color);
   @include palette-gray-tokens;
 
   --theme-page: var(--palette-page, 255 255 255);
-  --theme-surface: var(--palette-page, 255 255 255);
+  --theme-surface: var(--palette-surface, 255 255 255);
   --theme-surface-alt: var(--palette-surface-alt, 249 250 251);
   --theme-main: var(--palette-main, 35 31 30); // --main-text-color
   --theme-muted: var(--palette-muted, 124 128 130); // --color-text

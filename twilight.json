@@ -2375,8 +2375,17 @@
                     "type": "string",
                     "format": "color",
                     "icon": "sicon-color-palette",
-                    "label": "لون خلفية المتجر",
+                    "label": "لون خلفية المتجر (أساسي)",
                     "description": "لون خلفية الصفحات",
+                    "value": "#ffffff"
+                },
+                {
+                    "id": "surface",
+                    "type": "string",
+                    "format": "color",
+                    "icon": "sicon-color-palette",
+                    "label": "لون خلفية المتجر (ثانوي)",
+                    "description": "لون خلفية أعلى الصفحة وبطاقات المنتجات وأي خلفيات ثانوية",
                     "value": "#ffffff"
                 },
                 {
@@ -2398,6 +2407,7 @@
                 },
                 "colors": {
                     "background": "#ffffff",
+                    "surface": "#ffffff",
                     "text": "#231f1e"
                 }
             },
@@ -2410,6 +2420,7 @@
                 "colors": {
                     "primary": "#c2410c",
                     "background": "#fff8f1",
+                    "surface": "#ffffff",
                     "text": "#1c1917"
                 }
             },
@@ -2422,6 +2433,7 @@
                 "colors": {
                     "primary": "#0f766e",
                     "background": "#f2fbf9",
+                    "surface": "#ffffff",
                     "text": "#06302c"
                 }
             },
@@ -2434,6 +2446,7 @@
                 "colors": {
                     "primary": "#9f1239",
                     "background": "#fff5f6",
+                    "surface": "#ffffff",
                     "text": "#24070f"
                 }
             },
@@ -2446,6 +2459,7 @@
                 "colors": {
                     "primary": "#8a5a2b",
                     "background": "#fbf7f1",
+                    "surface": "#ffffff",
                     "text": "#2a1b0e"
                 }
             }

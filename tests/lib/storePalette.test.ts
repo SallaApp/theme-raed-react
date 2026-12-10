@@ -28,6 +28,13 @@ describe('paletteVars', () => {
     expect(vars['--palette-gray-950']).toBe('231 231 231');
   });
 
+  it('gives the header, cards and menus their own surface colour', () => {
+    const vars = paletteVars({ background: '#fff8f1', surface: '#ffffff', text: '#1c1917' });
+    expect(vars['--palette-page']).toBe('255 248 241');
+    expect(vars['--palette-surface']).toBe('255 255 255');
+    expect(paletteVars({ surface: '#fafafa' })['--palette-surface']).toBe('250 250 250');
+  });
+
   it('keeps the default for a colour the scheme leaves out or sends as no hex', () => {
     const vars = paletteVars({ background: '#f2fbf9', text: 'red' });
     expect(vars['--palette-page']).toBe('242 251 249');

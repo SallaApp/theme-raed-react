@@ -8,6 +8,7 @@
 /** The colours the theme draws with when a store sets none: a scheme left at them changes nothing. */
 export const PALETTE_DEFAULTS = {
   background: '#ffffff',
+  surface: '#ffffff',
   text: '#231f1e',
 } as const;
 
@@ -44,20 +45,24 @@ const GRAYS: [step: number, share: number][] = [
 ];
 
 /**
- * The `--palette-*` custom properties for a `color_scheme` setting: the page, its text, and the
- * surfaces, lines, muted text and grays mixed from those two. None while both are the defaults,
- * so a store that never picked other colours keeps the theme's exact look.
+ * The `--palette-*` custom properties for a `color_scheme` setting: the page, the surface (header,
+ * cards, menus, popups), the text, and the lines, muted text and grays mixed from page and text.
+ * None while all three are the defaults, so a store that never picked other colours keeps the
+ * theme's exact look.
  */
 export function paletteVars(scheme: unknown): Record<string, string> {
   const colors = scheme && typeof scheme === 'object' ? (scheme as Record<string, unknown>) : {};
   const fallbackPage = rgbOf(PALETTE_DEFAULTS.background) as Rgb;
+  const fallbackSurface = rgbOf(PALETTE_DEFAULTS.surface) as Rgb;
   const fallbackInk = rgbOf(PALETTE_DEFAULTS.text) as Rgb;
   const page = rgbOf(colors.background) ?? fallbackPage;
+  const surface = rgbOf(colors.surface) ?? fallbackSurface;
   const ink = rgbOf(colors.text) ?? fallbackInk;
-  if (same(page, fallbackPage) && same(ink, fallbackInk)) return {};
+  if (same(page, fallbackPage) && same(surface, fallbackSurface) && same(ink, fallbackInk)) return {};
 
   const vars: Record<string, string> = {
     '--palette-page': channels(page),
+    '--palette-surface': channels(surface),
     '--palette-surface-alt': channels(mix(page, ink, 0.05)),
     '--palette-line': channels(mix(page, ink, 0.12)),
     '--palette-main': channels(ink),
