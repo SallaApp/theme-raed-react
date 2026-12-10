@@ -141,11 +141,12 @@
   }
 }
 
-/* A store app ("guest wishlist") injects its own heart beside the guest login
-   button, marked `data-external-guest-wishlist-btn`. It lets guests keep a
-   wishlist without an account, so when it is there it wins and ours goes:
-   one heart, not two. */
-.site-header__actions:has([data-external-guest-wishlist-btn]) .site-header__wishlist {
+/* A store app ("guest wishlist") injects its own heart beside the login
+   button: for guests a button marked `data-external-guest-wishlist-btn`, and
+   after login a `<salla-wishlist-summary>`. When either is there it wins and
+   ours goes: one heart, not two. */
+.site-header__actions:has([data-external-guest-wishlist-btn]) .site-header__wishlist,
+.site-header__actions:has(salla-wishlist-summary) .site-header__wishlist {
   display: none;
 }
 
