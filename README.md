@@ -55,7 +55,8 @@ follow any scheme, light or dark. Dark mode keeps the theme's own dark colors.
 How a scheme reaches the page: the store sends the active one as the `color_scheme` setting
 (`{ id: hex }`), `app/lib/storePalette.ts` turns it into `--palette-*` CSS variables,
 `StorePalette` writes them before the header, and `app/styles/01-settings/global.scss` reads them
-with the theme's own color as the fallback.
+with the theme's own color as the fallback. Salla web components and form fields paint their own
+colors, so `app/styles/05-utilities/store-palette.scss` maps them onto the scheme.
 
 **Add a color** (example: a header background):
 
