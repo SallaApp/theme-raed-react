@@ -24,9 +24,9 @@ describe('StorePalette', () => {
   it("writes the scheme's palette, and follows a scheme changed while the page is open", () => {
     theme.settings = { color_scheme: { background: '#fff8f1', text: '#1c1917' } };
     const { rerender } = render(<StorePalette />);
-    expect(screen.getByTestId('store-palette').textContent).toContain('--palette-page:255 248 241;');
+    expect(screen.getByTestId('store-palette-style').textContent).toContain('--palette-page:255 248 241;');
     theme.settings = { color_scheme: { background: '#f2fbf9', text: '#06302c' } };
     rerender(<StorePalette />);
-    expect(screen.getByTestId('store-palette').textContent).toContain('--palette-page:242 251 249;');
+    expect(screen.getByTestId('store-palette-style').textContent).toContain('--palette-page:242 251 249;');
   });
 });

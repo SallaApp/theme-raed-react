@@ -10,7 +10,7 @@ export function StorePalette() {
   const { theme } = useTwilight();
   const css = paletteCss(theme?.settings?.color_scheme);
   return css ? (
-    <style data-store-palette data-testid="store-palette">
+    <style data-store-palette data-testid="store-palette-style">
       {css}
     </style>
   ) : null;
