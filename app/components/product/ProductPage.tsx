@@ -163,12 +163,20 @@ export function ProductPage({ product: initialProduct, page }: ProductPageProps)
         // wrapper section and never clears it, so the default 400px leaves an empty
         // gap when the product has no reviews. Large `rootMargin` only — comments
         // may be empty, so no reserved height. Comments size themselves once present.
+        // `hideWhenEmpty`: with no comments and no form (a guest on a store where
+        // visitors can't comment), the block hides instead of leaving its padded
+        // empty frame between the product and the footer.
         <RenderWhenVisible
           rootMargin={BELOW_FOLD_ROOT_MARGIN}
           estimatedHeight="0px"
           className="s-block--full-bg"
         >
-          <SallaComments key={commentsKey} itemId={product.id} type={'product' as never} />
+          <SallaComments
+            key={commentsKey}
+            itemId={product.id}
+            type={'product' as never}
+            hideWhenEmpty
+          />
         </RenderWhenVisible>
       )}
 
