@@ -88,6 +88,24 @@ describe('colour tokens', () => {
     expect(palette).toBeLessThan(app.indexOf("@import './05-utilities/salla-components-dark.generated';"));
   });
 
+  it('paint the scheme on components only in light mode', () => {
+    const source = readFileSync(`${themeRoot}app/styles/05-utilities/store-palette.scss`, 'utf8');
+    const { css } = sass.compileString(`$form-fields: "input";\n${source}`);
+    const gated: string[] = [];
+    postcss.parse(css).walkRules((rule) => {
+      if (!rule.selector.includes('data-store-palette')) return;
+      const media = rule.parent?.type === 'atrule' ? (rule.parent as { params: string }).params : '';
+      rule.selectors.forEach((selector) =>
+        gated.push(selector.includes('data-color-scheme=system') ? `${media} system` : selector),
+      );
+    });
+    expect(gated.length).toBeGreaterThan(0);
+    gated.forEach((selector) =>
+      expect(selector).toMatch(/data-color-scheme=light|^\(prefers-color-scheme: light\) system$/),
+    );
+  });
+  });
+
   it('flip the grays when the merchant picks dark', () => {
     const dark = declsFor(globalTokens(), 'html[data-color-scheme=dark]');
     expect(dark['color-scheme']).toBe('dark');
