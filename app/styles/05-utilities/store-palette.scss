@@ -1,0 +1,70 @@
+/* Colour scheme for what paints its own colours: the Salla web components (`<salla-*>`), form
+   fields and the quick-order box. These are the ones found on Raed's home, product, category,
+   cart, brands, blog and custom pages and the delivery popup; others may still need a rule.
+
+   Each rule reads the merchant's scheme (`--palette-*`, light mode only, from lib/storePalette.ts)
+   with the component's own colour as the fallback, for a colour the scheme leaves out. Dark mode
+   keeps its own overrides (salla-components-dark.generated.scss, imported after this file).
+
+   To cover another component: copy its rule's selector into the scheme block below (its `html`
+   adds the one element needed to beat the component's own rule), and read the palette there. */
+
+/* Components that read these variables, each with its own fallback. Set only from the scheme:
+   without one the variable is invalid, so every component keeps its fallback. */
+:root {
+  --color-surface: rgb(var(--palette-surface));
+  --color-surface-secondary: rgb(var(--palette-gray-100));
+  --color-surface-disabled: rgb(var(--palette-gray-50));
+  --color-border: rgb(var(--palette-line));
+  --color-border-light: rgb(var(--palette-gray-100));
+  --color-border-hover: rgb(var(--palette-gray-300));
+  --color-hover: rgb(var(--palette-gray-100));
+  --color-text-primary: var(--palette-main-hex);
+}
+
+/* Only on a store with a scheme (StorePalette's <style>): a store without one keeps every
+   component exactly as it ships. */
+html:where(:has(style[data-store-palette])) {
+  /* The delivery popup (`<salla-bullet-delivery>`): the tab track, its tabs, the close button. */
+  .s-bullet-delivery-modal .s-bullet-delivery-tabs {
+    background: rgb(var(--palette-gray-100, 245 245 245));
+  }
+
+  .s-bullet-delivery-modal .s-bullet-delivery-tab {
+    color: rgb(var(--palette-muted, 102 102 102));
+  }
+
+  .s-bullet-delivery-modal .s-bullet-delivery-tab--active,
+  .s-bullet-delivery-modal .s-bullet-delivery-tab--active:hover {
+    background: rgb(var(--palette-surface, 255 255 255));
+    color: var(--palette-main-hex, #1a1a1a);
+  }
+
+  .s-modal-close,
+  .s-bought-together-entry {
+    background-color: rgb(var(--palette-surface, 255 255 255));
+  }
+
+  /* Field labels in the Salla forms; an error state's red still wins. */
+  .s-form-label {
+    color: var(--palette-main-hex, #111827);
+  }
+
+  /* `<salla-quick-order>` paints its gray or white box inline, hence `!important`. Dark mode's
+     own rule (product.scss) is more specific and wins there. */
+  .s-quick-order-container.s-quick-order-gray {
+    background-color: rgb(var(--palette-gray-100, 243 243 243)) !important;
+  }
+
+  .s-quick-order-container.s-quick-order-white {
+    background-color: rgb(var(--palette-surface, 255 255 255)) !important;
+  }
+}
+
+/* Form fields: @tailwindcss/forms paints them #fff. The surface token is white without a scheme
+   and the dark surface in dark mode, as the dark rule in 01-settings/global.scss paints them. */
+@layer base {
+  :is(#{$form-fields}) {
+    background-color: rgb(var(--theme-surface));
+  }
+}

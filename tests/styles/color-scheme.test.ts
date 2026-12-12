@@ -7,6 +7,7 @@ import * as sass from 'sass';
 import postcss, { type Root } from 'postcss';
 import tailwindcss from 'tailwindcss';
 import { colorScheme, colorSchemeMeta } from '../../app/lib/colorScheme';
+import { PALETTE_DEFAULTS } from '../../app/lib/storePalette';
 
 const themeRoot = fileURLToPath(new URL('../../', import.meta.url));
 const tailwindConfig = createRequire(import.meta.url)(`${themeRoot}tailwind.config.cjs`);
@@ -61,11 +62,30 @@ describe('dark_mode setting', () => {
 });
 
 describe('colour tokens', () => {
-  it("keep Tailwind's own grays in light mode", () => {
+  it("keep Tailwind's own grays in light mode, unless the merchant's colour scheme sets others", () => {
     const root = declsFor(globalTokens(), ':root');
-    expect(root['--gray-100']).toBe('243 244 246');
-    expect(root['--gray-900']).toBe('17 24 39');
-    expect(root['--theme-surface']).toBe('255 255 255');
+    expect(root['--gray-100']).toBe('var(--palette-gray-100, 243 244 246)');
+    expect(root['--gray-900']).toBe('var(--palette-gray-900, 17 24 39)');
+    expect(root['--theme-surface']).toBe('var(--palette-surface, 255 255 255)');
+    expect(root['--main-text-color']).toBe('var(--palette-main-hex, #231f1e)');
+    expect(root['--theme-footer']).toBe('var(--palette-surface-alt, 244 247 242)');
+  });
+
+  it("fall back to the colour scheme defaults the palette code starts from", () => {
+    const root = declsFor(globalTokens(), ':root');
+    const fallback = (value: string) => value.match(/var\(--palette-[\w-]+, ([\d ]+)\)/)?.[1];
+    const channels = (hex: string) =>
+      [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)).join(' ');
+    expect(fallback(root['--theme-page'])).toBe(channels(PALETTE_DEFAULTS.background));
+    expect(fallback(root['--theme-surface'])).toBe(channels(PALETTE_DEFAULTS.surface));
+    expect(fallback(root['--theme-main'])).toBe(channels(PALETTE_DEFAULTS.text));
+  });
+
+  it('let dark mode win over the colour scheme mapping, imported before its overrides', () => {
+    const app = readFileSync(`${themeRoot}app/styles/app.scss`, 'utf8');
+    const palette = app.indexOf("@import './05-utilities/store-palette';");
+    expect(palette).toBeGreaterThan(-1);
+    expect(palette).toBeLessThan(app.indexOf("@import './05-utilities/salla-components-dark.generated';"));
   });
 
   it('flip the grays when the merchant picks dark', () => {

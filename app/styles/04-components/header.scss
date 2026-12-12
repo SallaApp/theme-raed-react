@@ -47,15 +47,17 @@
   @apply min-h-[72px] lg:min-h-[88px];
 }
 
+/* The secondary background, like the top bar above it, so the header is one colour under a
+   colour scheme. Dark mode keeps the page showing through until the bar pins. */
 .site-header__bar {
-  @apply z-40 border-b border-transparent;
+  @apply z-40 border-b border-transparent bg-surface dark:bg-transparent;
   transition:
     background-color 0.25s ease,
     border-color 0.25s ease,
     box-shadow 0.25s ease;
 
   &.is-scrolled {
-    @apply fixed inset-x-0 bg-surface border-gray-100 shadow-sm;
+    @apply fixed inset-x-0 bg-surface dark:bg-surface border-gray-100 shadow-sm;
     /* below the status bar inside the Salla app; 0 in a browser */
     top: var(--app-safe-area-top, 0px);
   }

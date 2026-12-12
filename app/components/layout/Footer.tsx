@@ -389,7 +389,7 @@ export function Footer({ inSheet = false }: FooterProps = {}) {
     <Root
       className={`store-footer store-footer--${isCentered ? 'centered' : 'columns'}${
         inSheet ? ' store-footer--sheet' : ''
-      }${!inSheet && onMobile ? ' store-footer--on-mobile' : ''} relative mt-8 sm:mt-16 ${isDark ? 'bg-[#0E0F0F] text-white' : 'bg-[#F4F7F2] dark:bg-surface text-gray-600'}`}
+      }${!inSheet && onMobile ? ' store-footer--on-mobile' : ''} relative mt-8 sm:mt-16 ${isDark ? 'bg-[#0E0F0F] text-white' : 'bg-footer dark:bg-surface text-gray-600'}`}
       suppressHydrationWarning
     >
       {!inSheet && <HookSlot name="footer:start" />}
