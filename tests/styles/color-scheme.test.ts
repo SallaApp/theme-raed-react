@@ -104,6 +104,12 @@ describe('colour tokens', () => {
       expect(selector).toMatch(/data-color-scheme=light|^\(prefers-color-scheme: light\) system$/),
     );
   });
+
+  it('paint the page colour from the first paint on home and product', () => {
+    ['critical.scss', 'critical-product.scss'].forEach((file) => {
+      const css = readFileSync(`${themeRoot}app/styles/${file}`, 'utf8');
+      expect(css).toMatch(/\.app-inner \{\s*@apply bg-page;\s*\}/);
+    });
   });
 
   it('flip the grays when the merchant picks dark', () => {

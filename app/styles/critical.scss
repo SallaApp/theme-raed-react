@@ -37,6 +37,11 @@ body {
   font-family: var(--font-main);
 }
 
+/* The page colour, so a colour scheme's tinted page shows from the first paint. */
+.app-inner {
+  @apply bg-page;
+}
+
 html {
   scrollbar-gutter: stable;
 }
