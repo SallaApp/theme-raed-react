@@ -348,7 +348,7 @@ function StickyProductBar({
   const visible = useHydrated();
   return (
     <section
-      className={`sticky-product-bar bg-white dark:bg-transparent${soldOut ? ' sticky-product-bar--sold-out' : ''}${visible ? ' is-visible' : ''}`}
+      className={`sticky-product-bar bg-transparent${soldOut ? ' sticky-product-bar--sold-out' : ''}${visible ? ' is-visible' : ''}`}
     >
       {/* Live price on the start side, quantity stepper on the end side
           (replaces the standalone price section and the "Quantity" label). */}

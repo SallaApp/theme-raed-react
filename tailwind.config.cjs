@@ -73,6 +73,7 @@ module.exports = {
         main: token('theme-main'),
         muted: token('theme-muted'),
         line: token('theme-line'),
+        footer: token('theme-footer'),
       },
       // `bg-white` is the surface colour: white in light mode, dark in dark mode. It
       // covers the engine's markup too (about 130 `bg-white`s this config compiles).

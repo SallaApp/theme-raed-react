@@ -2367,6 +2367,105 @@
             ]
         }
     ],
+    "identity": {
+        "colors": {
+            "fields": [
+                {
+                    "id": "background",
+                    "type": "string",
+                    "format": "color",
+                    "icon": "sicon-color-palette",
+                    "label": "لون خلفية المتجر (أساسي)",
+                    "description": "لون خلفية الصفحات",
+                    "value": "#ffffff"
+                },
+                {
+                    "id": "surface",
+                    "type": "string",
+                    "format": "color",
+                    "icon": "sicon-color-palette",
+                    "label": "لون خلفية المتجر (ثانوي)",
+                    "description": "لون خلفية أعلى الصفحة وبطاقات المنتجات وأي خلفيات ثانوية",
+                    "value": "#ffffff"
+                },
+                {
+                    "id": "text",
+                    "type": "string",
+                    "format": "color",
+                    "icon": "sicon-color-palette",
+                    "label": "لون النصوص",
+                    "description": "لون العناوين والنصوص",
+                    "value": "#231f1e"
+                }
+            ],
+            "values": [
+                {
+                    "id": "raed",
+                    "name": {
+                        "ar": "رائد",
+                        "en": "Raed"
+                    },
+                    "colors": {
+                        "background": "#ffffff",
+                        "surface": "#ffffff",
+                        "text": "#231f1e"
+                    }
+                },
+                {
+                    "id": "sunset",
+                    "name": {
+                        "ar": "غروب",
+                        "en": "Sunset"
+                    },
+                    "colors": {
+                        "primary": "#c2410c",
+                        "background": "#fff8f1",
+                        "surface": "#ffffff",
+                        "text": "#1c1917"
+                    }
+                },
+                {
+                    "id": "teal",
+                    "name": {
+                        "ar": "فيروزي",
+                        "en": "Turquoise"
+                    },
+                    "colors": {
+                        "primary": "#0f766e",
+                        "background": "#f2fbf9",
+                        "surface": "#ffffff",
+                        "text": "#06302c"
+                    }
+                },
+                {
+                    "id": "berry",
+                    "name": {
+                        "ar": "توت",
+                        "en": "Berry"
+                    },
+                    "colors": {
+                        "primary": "#9f1239",
+                        "background": "#fff5f6",
+                        "surface": "#ffffff",
+                        "text": "#24070f"
+                    }
+                },
+                {
+                    "id": "oud",
+                    "name": {
+                        "ar": "عود",
+                        "en": "Oud"
+                    },
+                    "colors": {
+                        "primary": "#8a5a2b",
+                        "background": "#fbf7f1",
+                        "surface": "#ffffff",
+                        "text": "#2a1b0e"
+                    }
+                }
+            ]
+        }
+    },
     "support_url": "https://salla.com/",
     "description": {
         "ar": "مجموعة كبيرة من المزايا لدعم تجارتك وتقديم تجربة تسوق مثيرة لعملائك",

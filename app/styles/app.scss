@@ -39,6 +39,7 @@
  * UTILITIES
  * Chat Bots............Specific styles for chats bots widget.
  * Swal.................Specific styles for Sweet Alert addon.
+ * Store Palette........The merchant's colour scheme on Salla components and form fields.
  * Safari Fixes.........Specific styles for Safari Browser.
  *
  * EMBEDED ADDONS
@@ -102,6 +103,7 @@
 
 @import './05-utilities/chat-bots';
 @import './05-utilities/swal';
+@import './05-utilities/store-palette';
 @import './05-utilities/salla-components-dark.generated';
 @import './05-utilities/salla-search-dark';
 @import './05-utilities/safari-fixes';
