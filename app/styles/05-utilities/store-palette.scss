@@ -22,9 +22,21 @@
   --color-text-primary: var(--palette-main-hex);
 }
 
-/* Only on a store with a scheme (StorePalette's <style>): a store without one keeps every
-   component exactly as it ships. */
-html:where(:has(style[data-store-palette])) {
+/* Only on a store with a scheme (StorePalette's <style>) and only in light mode, like the
+   palette itself: without one, or in dark mode, every component keeps its own colours. */
+@mixin with-store-palette {
+  html:where([data-color-scheme='light']:has(style[data-store-palette])) {
+    @content;
+  }
+
+  @media (prefers-color-scheme: light) {
+    html:where([data-color-scheme='system']:has(style[data-store-palette])) {
+      @content;
+    }
+  }
+}
+
+@include with-store-palette {
   /* The delivery popup (`<salla-bullet-delivery>`): the tab track, its tabs, the close button. */
   .s-bullet-delivery-modal .s-bullet-delivery-tabs {
     background: rgb(var(--palette-gray-100, 245 245 245));
@@ -50,8 +62,7 @@ html:where(:has(style[data-store-palette])) {
     color: var(--palette-main-hex, #111827);
   }
 
-  /* `<salla-quick-order>` paints its gray or white box inline, hence `!important`. Dark mode's
-     own rule (product.scss) is more specific and wins there. */
+  /* `<salla-quick-order>` paints its gray or white box inline, hence `!important`. */
   .s-quick-order-container.s-quick-order-gray {
     background-color: rgb(var(--palette-gray-100, 243 243 243)) !important;
   }
