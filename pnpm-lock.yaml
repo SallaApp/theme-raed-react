@@ -16,8 +16,8 @@ importers:
         specifier: ^3.0.2
         version: 3.0.2(@salla.sa/twilight-components@3.0.2(@jitsu/protocols@1.11.0)(@types/dlv@1.1.5)(lit@3.3.3)(webpack@5.111.1(esbuild@0.28.2)(postcss@8.5.26)))(@stencil/core@4.45.2)(@types/react@19.3.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@salla.sa/twilight-theme-engine':
-        specifier: ^1.0.258
-        version: 1.0.258(fd7bed1e983fb9be19ff82e418d77efd)
+        specifier: ^1.0.259
+        version: 1.0.259(fd7bed1e983fb9be19ff82e418d77efd)
       '@tanstack/react-query':
         specifier: ~5.102.8
         version: 5.102.8(react@19.2.8)
@@ -1299,8 +1299,8 @@ packages:
   '@salla.sa/twilight-tailwind-theme@3.0.2':
     resolution: {integrity: sha512-xcVNSLUMjrg5m+ThPX1LvLb5kgssKJh6+7TAlwG2tyzmjfJEM/mwlt21JiR3D25JS2Kh/lCVFZuu1pH2Trrr0g==}
 
-  '@salla.sa/twilight-theme-engine@1.0.258':
-    resolution: {integrity: sha512-Z6oftKtMvCE33QeOQVat4pmcnRp+gRLAtHhWd2xmwwhgfQeCDVYPmGQGotwN0vVBshGJbIHuPY8ACa3iVHX0oA==}
+  '@salla.sa/twilight-theme-engine@1.0.259':
+    resolution: {integrity: sha512-nfGlMtG9Ia/EVtHUCV5Us0H3ov2Ge8zcy6jBmBR9kHPPF2tPzfn3spVlXLS2kNsLThCK+P58bzyBYWGGWuiccA==}
     hasBin: true
     peerDependencies:
       '@tanstack/react-query': ~5.102.8
@@ -2448,6 +2448,7 @@ packages:
   glob@13.0.6:
     resolution: {integrity: sha512-Wjlyrolmm8uDpm/ogGyXZXb1Z+Ca2B8NbJwqBVg0axK9GbBeoS7yGV6vjXnYdGm6X53iehEuxxbyiKp8QmN4Vw==}
     engines: {node: 18 || 20 || >=22}
+    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
 
   goober@2.1.19:
     resolution: {integrity: sha512-U7veizMqxyKlM58+Z5j2ngJBH/r9siDmxpvNxSw0PylF6WQvrASJEZrxh1hidRBJc2jqoBVSyOban5u8m+6Rxg==}
@@ -4594,7 +4595,7 @@ snapshots:
 
   '@salla.sa/twilight-tailwind-theme@3.0.2': {}
 
-  '@salla.sa/twilight-theme-engine@1.0.258(fd7bed1e983fb9be19ff82e418d77efd)':
+  '@salla.sa/twilight-theme-engine@1.0.259(fd7bed1e983fb9be19ff82e418d77efd)':
     dependencies:
       '@cloudflare/vite-plugin': 1.53.1(@types/node@26.6.5)(bufferutil@4.1.0)(utf-8-validate@5.0.10)(vite@8.2.2(@types/node@26.6.5)(esbuild@0.28.2)(jiti@1.21.7)(sass@1.105.1)(terser@5.51.2))(wrangler@4.125.0(@types/node@26.6.5)(bufferutil@4.1.0)(utf-8-validate@5.0.10))
       '@justinribeiro/lite-youtube': 1.9.0
