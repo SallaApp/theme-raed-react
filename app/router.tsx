@@ -21,6 +21,7 @@ import {
   ProductsSlider,
   SliderProductsWithHeader,
   EnhancedSquareBanners,
+  Testimonials,
 } from './components/home';
 import { Blog } from './components/home/Blog';
 import {
@@ -46,6 +47,9 @@ registerHomeComponents({
   brands: Brands,
   'enhanced-slider': EnhancedSlider,
   'custom-testimonials': CustomTestimonials,
+  // The store's own reviews, in the same cards as `custom-testimonials`
+  // instead of the engine `<salla-reviews>` Swiper.
+  testimonial: Testimonials,
   'main-links': MainLinks,
   'square-links': MainLinks,
   // Replaces the engine Swiper with the theme's scroll carousel (home block +
@@ -93,6 +97,9 @@ registerHomeComponentConfig({
   },
   'custom-testimonials': {
     className: 's-block s-block--custom-testimonials s-block--full-bg',
+  },
+  testimonial: {
+    className: 's-block s-block--testimonial s-block--full-bg',
   },
   // Lazy placements (blocks 4+): reserve the loaded blocks' height and show the
   // same SliderSkeleton the SSR path shows (sized in home-blocks.scss), not the

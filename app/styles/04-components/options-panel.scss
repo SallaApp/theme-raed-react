@@ -45,8 +45,10 @@
   &__chip {
     @apply inline-flex h-9 max-w-full items-center gap-2 whitespace-nowrap rounded-lg bg-gray-100 px-2.5 text-sm text-gray-600 transition-colors hover:bg-gray-200;
 
+    /* A required option still unanswered: a pale red chip, which in dark mode is
+       a faint red tint with light red text instead of a light island. */
     &.is-missing {
-      @apply bg-red-50 text-red-700 hover:bg-red-100;
+      @apply bg-red-50 text-red-700 hover:bg-red-100 dark:bg-red-400/15 dark:text-red-400 dark:hover:bg-red-400/25;
     }
   }
 
@@ -60,7 +62,7 @@
     white-space: nowrap;
 
     .is-missing & {
-      @apply text-red-700;
+      @apply text-red-700 dark:text-red-400;
     }
   }
 

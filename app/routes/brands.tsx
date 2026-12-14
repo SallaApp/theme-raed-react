@@ -1,8 +1,7 @@
-// @auto-generated
 import { createFileRoute } from '@tanstack/react-router';
 import { Brands } from '@salla.sa/twilight-theme-engine/routes/brands';
 import type { BrandsPageProps } from '@salla.sa/twilight-theme-engine/routes/brands';
-import { withHead } from '@salla.sa/twilight-theme-engine/tanstack';
+import { withThemeHead } from '../lib/seoHead';
 
 /**
  * Brands route configuration.
@@ -10,7 +9,7 @@ import { withHead } from '@salla.sa/twilight-theme-engine/tanstack';
  */
 export const Route = createFileRoute('/{-$locale}/brands')({
   loader: ({ params }): Promise<BrandsPageProps> => Brands.loader({ locale: params.locale }),
-  head: withHead(Brands),
+  head: withThemeHead(Brands),
   component: BrandsComponent,
 });
 

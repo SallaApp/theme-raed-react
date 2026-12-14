@@ -41,6 +41,9 @@ function decl(rule: Rule, prop: string): string | undefined {
   return value;
 }
 
+/** The page footer, unless the merchant's `footer_show_on_mobile` keeps it on mobile. */
+const PAGE_FOOTER = '.store-footer:not(.store-footer--sheet):not(.store-footer--on-mobile)';
+
 describe('page footer on mobile', () => {
   it('hides only its widgets, so the footer:start / footer:end hook output stays visible', async () => {
     const root = await compile('footer.scss');
@@ -48,20 +51,31 @@ describe('page footer on mobile', () => {
     for (const part of ['__inner', '__bottom']) {
       const [rule] = rulesFor(
         root,
-        `.store-footer:not(.store-footer--sheet) > .store-footer${part}`
+        `${PAGE_FOOTER} > .store-footer${part}`
       );
       expect(rule?.parent?.type).toBe('atrule');
       expect(decl(rule, 'display')).toBe('none');
     }
 
-    for (const rule of rulesFor(root, '.store-footer:not(.store-footer--sheet)')) {
+    for (const rule of rulesFor(root, PAGE_FOOTER)) {
       expect(decl(rule, 'display')).not.toBe('none');
+    }
+  });
+
+  it('hides nothing with footer_show_on_mobile', async () => {
+    const root = await compile('footer.scss');
+    const hidden = rulesMatching(root, /store-footer__(inner|bottom)/).filter(
+      (rule) => decl(rule, 'display') === 'none'
+    );
+    for (const rule of hidden) {
+      expect(rule.selectors.every((sel) => sel.includes(':not(.store-footer--on-mobile)'))).toBe(true);
     }
   });
 });
 
 describe('account sheet copyright strip', () => {
-  it('is white only inside the sheet, footer_is_dark or not', async () => {
+  // The surface colour: white in light mode, the dark surface in dark mode.
+  it('takes the surface colour only inside the sheet, footer_is_dark or not', async () => {
     const root = await compile('mobile-account-sheet.scss');
 
     expect(rulesFor(root, '.store-footer__bottom')).toHaveLength(0);
@@ -69,7 +83,7 @@ describe('account sheet copyright strip', () => {
     const backgrounds = rulesFor(root, '.store-footer--sheet .store-footer__bottom').map((rule) =>
       decl(rule, 'background-color')
     );
-    expect(backgrounds.some((bg) => bg?.includes('rgb(255 255 255'))).toBe(true);
+    expect(backgrounds.some((bg) => bg?.includes('var(--theme-surface)'))).toBe(true);
   });
 });
 
@@ -95,17 +109,18 @@ describe('account sheet footer under footer_is_dark', () => {
   it('puts the menu links and the copyright back to the light footer colours', async () => {
     const root = await compile('mobile-account-sheet.scss');
     const sheet = 'body.footer-is-dark .store-footer--sheet';
-    const gray600 = 'rgb(75 85 99';
+    // The `gray-600` token: Tailwind's gray-600 in light mode, a light gray in dark.
+    const gray600 = 'var(--gray-600)';
 
     const [stacked] = rulesFor(root, `${sheet} .store-footer__menu--stacked .s-menu-footer-item`);
     expect(decl(stacked, 'color')).toContain(gray600);
 
     const [inline] = rulesFor(root, `${sheet} .store-footer__menu--inline .s-menu-footer-item`);
     expect(decl(inline, 'color')).toContain(gray600);
-    expect(decl(inline, 'border-color')).toContain('rgb(209 213 219'); // gray-300
+    expect(decl(inline, 'border-color')).toContain('var(--gray-300)');
 
     const [copyright] = rulesFor(root, `${sheet} .copyright-text`);
-    expect(decl(copyright, 'color')).toContain('rgb(55 65 81'); // gray-700
+    expect(decl(copyright, 'color')).toContain('var(--gray-700)');
   });
 });
 

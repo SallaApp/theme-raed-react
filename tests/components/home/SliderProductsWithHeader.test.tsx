@@ -42,6 +42,7 @@ vi.mock('@salla.sa/twilight-components-react', () => ({
         data-block-title={blockTitle ?? ''}
         data-slider-id={(sliderProps as Record<string, unknown>)?.id ?? ''}
         data-display-all-url={displayAllUrl ?? ''}
+        data-display-all-title={(sliderProps as Record<string, unknown>)?.displayAllTitle ?? ''}
       >
         {items.map((item, index) =>
           (children as (item: unknown, index: number) => React.ReactNode)(item, index)
@@ -86,6 +87,12 @@ describe('SliderProductsWithHeader', () => {
     const slider = container.querySelector('[data-testid="salla-products-slider"]');
     expect(slider).toBeTruthy();
     expect(slider?.getAttribute('data-slider-id')).toBe('slider-with-bg-1');
+  });
+
+  it('labels the display-all link through the theme translations, not the slider\'s English default', () => {
+    const { container } = render(<SliderProductsWithHeader data={mockData} />);
+    const slider = container.querySelector('[data-testid="salla-products-slider"]');
+    expect(slider?.getAttribute('data-display-all-title')).toBe('View All');
   });
 
   it('renders with source from products config', async () => {

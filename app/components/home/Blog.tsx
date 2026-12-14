@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, type CSSProperties } from 'react';
 import { useQueries } from '@tanstack/react-query';
 import { Link, Image } from '@salla.sa/twilight-theme-engine/common';
 import { useDate } from '@salla.sa/twilight-theme-engine/hooks';
@@ -120,7 +120,8 @@ export const Blog = memo(function Blog({ data }: BlogProps) {
 
   return (
     // The band is on the block's own wrapper: the engine's section takes a class, not a style.
-    <div className="s-blog" style={background ? { backgroundColor: background } : undefined}>
+    // A variable, not a background, so dark mode can drop the merchant's (light) color.
+    <div className="s-blog" style={background ? ({ '--blog-bg': background } as CSSProperties) : undefined}>
       <div className="container">
         <ScrollCarousel
           heading={

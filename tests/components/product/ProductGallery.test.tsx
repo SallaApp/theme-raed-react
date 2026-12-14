@@ -274,3 +274,57 @@ describe('ProductGallery wishlist button', () => {
     await waitFor(() => expect(heart(saved.container)?.getAttribute('aria-pressed')).toBe('true'));
   });
 });
+
+describe('ProductGallery image size (RI-27485)', () => {
+  const sallaProduct = {
+    ...product,
+    images: [
+      {
+        id: 1,
+        url: 'https://cdn.salla.sa/gzxGK/photo-1000x1000.jpg',
+        video_url: null,
+        video_type: null,
+        type: 'image',
+      },
+    ],
+  } as unknown as Product;
+
+  it('serves the main image through the CDN, with dimensions and a srcset up to 1600px', () => {
+    const { container } = render(<ProductGallery product={sallaProduct} />);
+    const img = container.querySelector<HTMLImageElement>('a[data-fslightbox] img');
+
+    expect(img?.getAttribute('src')).toContain('/cdn-cgi/image/');
+    expect(img?.getAttribute('width')).toBe('800');
+    expect(img?.getAttribute('height')).toBe('800');
+    expect(img?.getAttribute('srcset')).toContain('width=1600');
+    expect(img?.getAttribute('sizes')).toBeTruthy();
+  });
+
+  it('gives the server-rendered poster the same CDN URL and dimensions', () => {
+    const html = renderToString(<ProductGallery product={sallaProduct} />);
+    const poster = html.match(/product-gallery__poster[^]*?<img([^>]*)>/)?.[1] ?? '';
+
+    expect(poster).toContain('/cdn-cgi/image/');
+    expect(poster).toContain('width="800"');
+    expect(poster).toContain('height="800"');
+  });
+
+  it('sizes the thumbnails too', () => {
+    const { container } = render(<ProductGallery product={sallaProduct} />);
+    const thumb = container.querySelector<HTMLImageElement>('.slide--one-fourth img');
+
+    // One image has no thumb row; the test below uses a second image.
+    expect(thumb).toBeNull();
+    const two = {
+      ...sallaProduct,
+      images: [
+        ...(sallaProduct.images as unknown[]),
+        { id: 2, url: 'https://cdn.salla.sa/gzxGK/b-1000x1000.jpg', video_url: null, video_type: null, type: 'image' },
+      ],
+    } as unknown as Product;
+    const { container: c2 } = render(<ProductGallery product={two} />);
+    const t = c2.querySelector<HTMLImageElement>('.slide--one-fourth img');
+    expect(t?.getAttribute('src')).toContain('/cdn-cgi/image/');
+    expect(t?.getAttribute('width')).toBe('160');
+  });
+});

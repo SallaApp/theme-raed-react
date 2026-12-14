@@ -9,7 +9,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { HookSlot, useIsClient } from '@salla.sa/twilight-theme-engine/hooks';
-import { Link, Image } from '@salla.sa/twilight-theme-engine/common';
+import { Link } from '@salla.sa/twilight-theme-engine/common';
+import { StoreLogo } from '../common/StoreLogo';
 import { ImageModal } from '@salla.sa/twilight-theme-engine/modal';
 import { MadeWithSalla } from '@salla.sa/twilight-theme-engine/layout';
 import { menu } from '@salla.sa/twilight-theme-engine/api/menu';
@@ -87,13 +88,17 @@ const SBC_ICON_URL = 'https://cdn.salla.network/images/sbc.png?v=2.0.5';
 /**
  * The store's Saudi Business Center certificate: a "Trusted by Business Platform" badge that
  * opens the certificate's page on the SBC site so visitors can verify the merchant. Nothing
- * shows when the store has no certificate.
+ * shows when the store has no certificate, when it is registered outside KSA (the SBC is a
+ * Saudi verification), or when it has the new SBC seal token: `<salla-trust-badges>` then
+ * shows the SBC seal in place of this badge.
  */
 function FooterSbc({ dark }: { dark: boolean }) {
   const { store } = useTwilight();
   const { t } = useTranslation();
   const id = store.settings?.certificate?.id;
-  if (!id) return null;
+  // The engine's store type doesn't list the seal token yet.
+  const sealToken = (store.settings?.certificate as { token?: string } | undefined)?.token;
+  if (!id || store.store_country !== 'SA' || sealToken) return null;
 
   return (
     <a
@@ -208,11 +213,11 @@ function FooterLogo({ className }: { className: string }) {
       to="/"
       className={`store-footer__logo inline-flex items-center m-0 transition-opacity hover:opacity-75 ${className}`}
     >
-      <Image
-        src={store.logo}
+      <StoreLogo
         alt={store.name || 'Store'}
-        width={150}
-        height={44}
+        // ~3x the box below (180x44), so the CDN copy stays sharp on 2x/3x screens.
+        width={540}
+        height={132}
         objectFit="contain"
         className="h-11 w-auto max-w-[180px]"
       />
@@ -329,6 +334,15 @@ function FooterColumnsBody({ inSheet, isDark }: { inSheet: boolean; isDark: bool
   );
 }
 
+/**
+ * Whether the merchant's `footer_show_on_mobile` switch asks for the whole page
+ * footer on mobile, as in the old layout, instead of its widgets in the bottom
+ * bar's account sheet. Off (the default) keeps the sheet.
+ */
+export function footerShownOnMobile(settings: object | undefined): boolean {
+  return !!(settings as { footer_show_on_mobile?: unknown } | undefined)?.footer_show_on_mobile;
+}
+
 export interface FooterProps {
   /**
    * Renders as a plain `<div>` (no second `<footer>` landmark) with the
@@ -367,6 +381,7 @@ export function Footer({ inSheet = false }: FooterProps = {}) {
   const year = new Date().getFullYear();
   const isCentered = theme.settings?.footer_layout === 'centered';
   const isDark = !!theme.settings?.footer_is_dark;
+  const onMobile = footerShownOnMobile(theme.settings);
 
   const Root = inSheet ? 'div' : 'footer';
 
@@ -374,7 +389,7 @@ export function Footer({ inSheet = false }: FooterProps = {}) {
     <Root
       className={`store-footer store-footer--${isCentered ? 'centered' : 'columns'}${
         inSheet ? ' store-footer--sheet' : ''
-      } relative mt-8 sm:mt-16 ${isDark ? 'bg-[#0E0F0F] text-white' : 'bg-[#F4F7F2] text-gray-600'}`}
+      }${!inSheet && onMobile ? ' store-footer--on-mobile' : ''} relative mt-8 sm:mt-16 ${isDark ? 'bg-[#0E0F0F] text-white' : 'bg-footer dark:bg-surface text-gray-600'}`}
       suppressHydrationWarning
     >
       {!inSheet && <HookSlot name="footer:start" />}

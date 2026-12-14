@@ -9,15 +9,20 @@
     @apply block;
   }
 
+  /* `<salla-metadata>` injects its own global CSS with fixed colours (a white box,
+     a light-grey header line) whenever it loads, which can be after this file. The
+     colours are set here at a higher specificity so they follow the tokens and turn
+     dark with the page, whatever the load order. */
   .s-metadata-box {
-    @apply mb-0;
+    @apply mb-0 dark:bg-transparent;
   }
 
   /* header — the click target. `justify-between` puts the name on the
      inline-start side and the +/− affordance on the inline-end side. */
   .s-metadata-box-header {
-    @apply flex cursor-pointer select-none items-center justify-between gap-3 py-4 text-base font-bold mb-0;
+    @apply flex cursor-pointer select-none items-center justify-between gap-3 py-4 text-base font-bold mb-0 border-gray-200;
     color: #1f2937;
+    @apply dark:text-main;
 
     /* drop the engine's leading list icon */
     i {
@@ -52,15 +57,21 @@
 
     &:nth-child(even) {
       background: #fafafa;
+      @apply dark:bg-gray-50;
     }
   }
 
+  /* A long label wraps within its share of the row rather than pushing the
+     value off the screen; the value takes the rest and breaks long words
+     (URLs) to fit it. */
   .s-metadata-row-name {
-    @apply m-0 shrink-0 text-gray-400;
+    @apply m-0 min-w-0 max-w-[45%] shrink-0 text-gray-400;
+    overflow-wrap: anywhere;
   }
 
   .s-metadata-row-value {
-    @apply m-0 text-end text-gray-700;
+    @apply m-0 min-w-0 flex-1 text-end text-gray-700;
+    overflow-wrap: anywhere;
 
     a {
       @apply text-primary underline;

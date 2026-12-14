@@ -82,7 +82,7 @@ salla-button {
   }
 
   &--rounded-gray {
-    @apply inline-flex grow-0 justify-center w-full rounded-full px-3.5 py-2 items-center transition-colors bg-gray-200/50 hover:bg-gray-200/70 text-sm font-medium whitespace-nowrap;
+    @apply inline-flex grow-0 justify-center w-full rounded px-3.5 py-2 items-center transition-colors bg-gray-200/50 hover:bg-gray-200/70 text-sm font-medium whitespace-nowrap;
   }
 
   &--circle-gray {
@@ -90,7 +90,7 @@ salla-button {
   }
 
   &--icon {
-    @apply flex items-center justify-center transition bg-white text-gray-500 border-gray-200  hover:border-gray-200 hover:text-gray-600 mx-1 border rounded-full w-10 h-10 font-medium flex-shrink-0;
+    @apply flex items-center justify-center transition bg-surface text-gray-500 border-gray-200  hover:border-gray-200 hover:text-gray-600 mx-1 border rounded-full w-10 h-10 font-medium flex-shrink-0;
 
     i {
       @apply pointer-events-none;
@@ -142,15 +142,11 @@ salla-button {
   }
 
   &--outline {
-    @apply text-gray-400 bg-white hover:bg-primary hover:text-white hover:border-primary shadow-sm border border-gray-200;
+    @apply text-gray-400 bg-surface hover:bg-primary hover:text-primary-reverse hover:border-primary shadow-sm border border-gray-200;
 
     &.light {
       @apply bg-transparent text-white border-white;
     }
-  }
-
-  &--rounded-full {
-    @apply rounded-full;
   }
 }
 

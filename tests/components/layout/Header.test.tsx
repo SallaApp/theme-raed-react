@@ -46,6 +46,16 @@ vi.mock('@salla.sa/twilight-theme-engine/common', () => ({
   Image: (props: Record<string, unknown>) => (
     <img alt={String(props.alt ?? '')} src={String(props.src ?? '')} />
   ),
+  Link: ({ to, children, ...rest }: { to: string; children?: React.ReactNode }) => (
+    <a href={to} {...rest}>
+      {children}
+    </a>
+  ),
+}));
+
+const user = { isLoggedIn: false };
+vi.mock('@salla.sa/twilight-theme-engine/hooks/useUser', () => ({
+  useUser: () => user,
 }));
 
 vi.mock('../../../app/components/layout/HeaderMainMenu', () => ({
@@ -86,10 +96,11 @@ beforeEach(() => {
     description: '<p>Handmade goods</p>',
     social: { twitter: 'https://x.com/acme' },
   };
-  state.theme = { settings: { header_show_store_info: true } };
+  state.theme = { settings: { header_layout: 'lite', header_show_store_info: true } };
   state.isHome = true;
   state.routeIds = [];
   nav.hasContent = true;
+  user.isLoggedIn = false;
 });
 
 afterEach(() => {
@@ -119,6 +130,59 @@ describe('Header', () => {
 
     act(() => onUpdated?.({ count: 0 }));
     expect(cart().classList.contains('header-action--cart-empty')).toBe(true);
+  });
+
+  describe('wishlist link', () => {
+    it('shows a heart linking to the wishlist page by default', () => {
+      const { getByLabelText } = render(<Header />);
+      const link = getByLabelText('Wishlist');
+      expect(link.getAttribute('href')).toBe('/account/wishlist');
+      expect(link.classList.contains('site-header__wishlist')).toBe(true);
+      expect(link.querySelector('svg')).toBeTruthy();
+    });
+
+    it('sits between the user menu and the cart', () => {
+      const { container } = render(<Header />);
+      const actions = [...container.querySelector('.site-header__actions')!.children];
+      const wishlist = actions.findIndex((el) => el.classList.contains('site-header__wishlist'));
+      expect(actions[wishlist - 1]?.tagName.toLowerCase()).toBe('salla-user-menu');
+      expect(actions[wishlist + 1]?.tagName.toLowerCase()).toBe('salla-cart-summary');
+    });
+
+    it('is gone when the merchant turns the setting off', () => {
+      state.theme = { settings: { header_layout: 'lite', header_show_wishlist: false } };
+      const { queryByLabelText } = render(<Header />);
+      expect(queryByLabelText('Wishlist')).toBeNull();
+    });
+
+    it('opens the login modal for a guest instead of following the link', () => {
+      const dispatch = vi.fn();
+      vi.stubGlobal('salla', { event: { dispatch } });
+      const { getByLabelText } = render(<Header />);
+      const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+      getByLabelText('Wishlist').dispatchEvent(click);
+      expect(dispatch).toHaveBeenCalledWith('login::open');
+      expect(click.defaultPrevented).toBe(true);
+    });
+
+    it('follows the link for a guest when the SDK is not there to open the login', () => {
+      vi.stubGlobal('salla', undefined);
+      const { getByLabelText } = render(<Header />);
+      const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+      getByLabelText('Wishlist').dispatchEvent(click);
+      expect(click.defaultPrevented).toBe(false);
+    });
+
+    it('follows the link for a logged-in customer', () => {
+      user.isLoggedIn = true;
+      const dispatch = vi.fn();
+      vi.stubGlobal('salla', { event: { dispatch } });
+      const { getByLabelText } = render(<Header />);
+      const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+      getByLabelText('Wishlist').dispatchEvent(click);
+      expect(dispatch).not.toHaveBeenCalled();
+      expect(click.defaultPrevented).toBe(false);
+    });
   });
 
   it('renders the shell: logo, actions, search modal, cart, and the hook slots', () => {
@@ -163,7 +227,7 @@ describe('Header', () => {
 
   it('hides the store info row when header_show_store_info is off', () => {
     state.routeIds = [HOME_ROUTE_ID];
-    state.theme = { settings: { header_show_store_info: false } };
+    state.theme = { settings: { header_layout: 'lite', header_show_store_info: false } };
     const { container } = render(<Header />);
     expect(container.querySelector('.site-header__intro')).toBeNull();
     expect(container.querySelector('header.site-header')).toBeTruthy();
@@ -171,7 +235,7 @@ describe('Header', () => {
 
   it('hides the store info row when header_show_store_info is unset', () => {
     state.routeIds = [HOME_ROUTE_ID];
-    state.theme = { settings: {} };
+    state.theme = { settings: { header_layout: 'lite' } };
     const { container } = render(<Header />);
     expect(container.querySelector('.site-header__intro')).toBeNull();
   });
@@ -242,7 +306,7 @@ describe('Header', () => {
   });
 
   it('server-renders one <h1> on the homepage: the store name in the logo link when the intro row is off', () => {
-    state.theme = { settings: {} };
+    state.theme = { settings: { header_layout: 'lite' } };
     state.routeIds = [HOME_ROUTE_ID];
     const html = renderToString(<Header />);
 
@@ -251,7 +315,7 @@ describe('Header', () => {
   });
 
   it('leaves the <h1> to the page everywhere but the homepage', () => {
-    state.theme = { settings: { header_show_store_info: true, header_store_info_home_only: false } };
+    state.theme = { settings: { header_layout: 'lite', header_show_store_info: true, header_store_info_home_only: false } };
     state.routeIds = ['/{-$locale}/cart'];
     state.isHome = false;
     const html = renderToString(<Header />);
@@ -272,7 +336,7 @@ describe('Header', () => {
   });
 
   it('shows the store info row on every page when home-only is off', () => {
-    state.theme = { settings: { header_show_store_info: true, header_store_info_home_only: false } };
+    state.theme = { settings: { header_layout: 'lite', header_show_store_info: true, header_store_info_home_only: false } };
     state.routeIds = ['/{-$locale}/$slug/p{$id}'];
     state.isHome = false;
     const { container } = render(<Header />);
@@ -292,6 +356,27 @@ describe('Header', () => {
     state.routeIds = [HOME_ROUTE_ID];
     const { container } = render(<Header />);
     expect(container.querySelector('.site-header__intro')).toBeNull();
+  });
+
+  it('renders the default layout when header_layout is unset', () => {
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      }
+    );
+    state.theme = { settings: {} };
+    const { container } = render(<Header />);
+    expect(container.querySelector('header.site-header--default')).toBeTruthy();
+    expect(container.querySelector('.site-header__topnav')).toBeTruthy();
+  });
+
+  it('renders the lite layout when header_layout is lite', () => {
+    const { container } = render(<Header />);
+    expect(container.querySelector('header.site-header--lite')).toBeTruthy();
+    expect(container.querySelector('.site-header__topnav')).toBeNull();
   });
 
   it('opens the nav drawer when the menu button is clicked', () => {
@@ -353,7 +438,7 @@ describe('Header', () => {
   });
 
   it('never pins the bar when header_is_sticky is disabled', () => {
-    state.theme = { settings: { header_is_sticky: false } };
+    state.theme = { settings: { header_layout: 'lite', header_is_sticky: false } };
     const { container } = render(<Header />);
     Object.defineProperty(window, 'scrollY', { value: 10, configurable: true });
     fireEvent.scroll(window);

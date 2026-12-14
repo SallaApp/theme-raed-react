@@ -7,12 +7,16 @@ import { SallaCartSummary } from '@salla.sa/twilight-components-react/cart-summa
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { HookSlot } from '@salla.sa/twilight-theme-engine/hooks';
-import { Image } from '@salla.sa/twilight-theme-engine/common';
-import { MapPinIcon, SearchIcon, ShoppingBagIcon } from '../icons';
+import { Link } from '@salla.sa/twilight-theme-engine/common';
+import { useUser } from '@salla.sa/twilight-theme-engine/hooks/useUser';
+import { StoreLogo } from '../common/StoreLogo';
+import { ColorSchemeToggle } from './ColorSchemeToggle';
+import { HeartIcon, MapPinIcon, SearchIcon, ShoppingBagIcon } from '../icons';
 import { useAppSafeAreaTop } from '../../hooks/useAppSafeAreaTop';
 import { useNavHasContent } from '../../hooks/useNavHasContent';
 import { useCartCount } from '../../hooks/useCartCount';
 import { HOME_ROUTE_ID, PRODUCT_ROUTE_ID } from '../../lib/routeIds';
+import { canSwitchScope } from '../../lib/storeSwitchers';
 import { HeaderMainMenu } from './HeaderMainMenu';
 import { HeaderNav } from './HeaderNav';
 import { HeaderTopnav } from './HeaderTopnav';
@@ -38,6 +42,34 @@ function SearchButton({ label }: { label: string }) {
     >
       <SearchIcon aria-hidden="true" />
     </button>
+  );
+}
+
+/**
+ * Wishlist link, a heart beside the cart. The same link for everyone, so the
+ * server and client markup match; a guest's click opens the Salla login modal
+ * instead, as the wishlist page needs an account.
+ */
+function WishlistButton({ label }: { label: string }) {
+  const { isLoggedIn } = useUser();
+  return (
+    <Link
+      to="/account/wishlist"
+      className="header-action site-header__wishlist"
+      aria-label={label}
+      title={label}
+      onClick={(event) => {
+        if (isLoggedIn) return;
+        // Without the SDK there is no login modal: follow the link rather than
+        // leave the guest with a click that does nothing.
+        const events = window.salla?.event;
+        if (!events?.dispatch) return;
+        event.preventDefault();
+        events.dispatch('login::open');
+      }}
+    >
+      <HeartIcon aria-hidden="true" />
+    </Link>
   );
 }
 
@@ -93,12 +125,13 @@ function HeaderIntro({ isHomePage }: { isHomePage: boolean }) {
  * Rebuilt storefront header — swapped in via `<TwilightProvider layout={ThemeLayout}>`.
  *
  * Two layouts, chosen by the `header_layout` theme setting:
- *  - **lite** (default): centered logo, a menu button that opens the slide-in
- *    drawer, action icons, then a store-name / description / social row.
- *  - **default**: a `lg+` top bar ({@link HeaderTopnav}) with the footer menu +
- *    language / branch / currency switchers, then a row of logo · horizontal
- *    mega-menu (`HeaderMainMenu`) · action icons. Below `lg` it collapses to the
- *    same mobile bar as lite (burger + drawer + icons).
+ *  - **default** (used unless the setting is `lite`): a `lg+` top bar
+ *    ({@link HeaderTopnav}) with the footer menu + language / branch / currency
+ *    switchers, then a row of logo · horizontal mega-menu (`HeaderMainMenu`) ·
+ *    action icons. Below `lg` it collapses to the same mobile bar as lite
+ *    (burger + drawer + icons).
+ *  - **lite**: centered logo, a menu button that opens the slide-in drawer,
+ *    action icons, then a store-name / description / social row.
  *
  * The menu opens a slide-in drawer at every breakpoint ({@link HeaderNav}); the
  * search icon opens the Salla search modal through the `search::open` event
@@ -118,8 +151,12 @@ interface HeaderProps {
 export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = {}) {
   const { store, theme } = useTwilight();
   const { t } = useTranslation();
-  const isDefaultLayout = theme?.settings?.header_layout === 'default';
+  const isDefaultLayout = theme?.settings?.header_layout !== 'lite';
   const stickyEnabled = theme?.settings?.header_is_sticky !== false;
+  // On unless the merchant turns it off (a store saved before the setting has no value).
+  const showWishlist =
+    (theme?.settings as { header_show_wishlist?: boolean } | undefined)?.header_show_wishlist !==
+    false;
   const navHasContent = useNavHasContent();
   const cartCount = useCartCount();
   const [navOpenState, setNavOpenState] = useState(false);
@@ -254,12 +291,13 @@ export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = 
             </div>
 
             <a className="site-header__brand" href={store?.url || '/'}>
-              <Image
-                src={store?.logo}
+              <StoreLogo
                 alt=""
                 priority
-                width={140}
-                height={48}
+                // ~3x the largest box the CSS draws it in (160x48), so the CDN copy
+                // stays sharp on 2x/3x screens. A square logo at 140x48 came back 48x48.
+                width={480}
+                height={144}
               />
               {/* With no intro row, the home page's only `<h1>` is the store name here,
                   as in the engine Header. */}
@@ -277,8 +315,11 @@ export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = 
 
             <div className="site-header__actions">
               <SallaUserMenu avatarOnly showHeader relativeDropdown className="header-action" />
-              {store?.scope && (
+              {store?.scope && canSwitchScope(store.scope) && (
                 <ScopeButton label={store.scope.name || t('blocks.header.branches', 'Branches')} />
+              )}
+              {showWishlist && (
+                <WishlistButton label={t('blocks.header.wishlist', 'Wishlist')} />
               )}
               <SallaCartSummary
                 className={`header-action${cartCount === 0 ? ' header-action--cart-empty' : ''}`}
@@ -286,6 +327,7 @@ export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = 
                 <ShoppingBagIcon slot="icon" aria-hidden="true" />
               </SallaCartSummary>
               <SearchButton label={searchLabel} />
+              <ColorSchemeToggle />
             </div>
           </div>
         </div>

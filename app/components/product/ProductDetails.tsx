@@ -2,9 +2,10 @@ import { Fragment, useRef, useState, type MouseEvent } from 'react';
 import { HookSlot } from '@salla.sa/twilight-theme-engine/hooks';
 import { HookName } from '@salla.sa/twilight-theme-engine/types/hooks';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
+import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { getActiveCurrency } from '@salla.sa/twilight-theme-engine/api/client';
 import { useWishlist } from '@salla.sa/twilight-theme-engine/hooks/useWishlist';
-import { CurrencySymbol, Link, Image } from '@salla.sa/twilight-theme-engine/common';
+import { Link, Image } from '@salla.sa/twilight-theme-engine/common';
 import { formatSallaPlural } from '@salla.sa/twilight-theme-engine/utils';
 import type { Product } from '@salla.sa/twilight-theme-engine/types';
 import { SallaRatingStars } from '@salla.sa/twilight-components-react/rating-stars';
@@ -13,8 +14,10 @@ import { SallaInstallment } from '@salla.sa/twilight-components-react/installmen
 import { useHydrated } from '../../hooks/useHydrated';
 import { useMobileViewport } from '../../hooks/useMobileViewport';
 import { youtubeFacades } from '../../lib/descriptionVideos';
+import { canSwitchScope } from '../../lib/storeSwitchers';
 import { ProductMetadata } from './ProductMetadata';
 import { WishlistHeartButton } from './WishlistHeartButton';
+import { PriceAmount } from './PriceAmount';
 
 interface ProductDetailsProps {
   product: Product;
@@ -42,6 +45,7 @@ export function ProductDetails({
   showTags = true,
 }: ProductDetailsProps) {
   const { t } = useTranslation();
+  const { store } = useTwilight();
   const hydrated = useHydrated();
   const isMobile = useMobileViewport();
 
@@ -147,7 +151,7 @@ export function ProductDetails({
         </div>
       )}
 
-      {product.show_availability && (
+      {product.show_availability && canSwitchScope(store?.scope) && (
         <section className="mb-5 last:mb-0">
           <div className="center-between">
             <span className="flex items-center text-base">
@@ -216,16 +220,17 @@ function ProductPrice({ product }: { product: Product }) {
         className={`${product.is_on_sale ? '' : 'hidden'} space-x-2 rtl:space-x-reverse whitespace-nowrap`}
       >
         <p className="text-red-800 font-bold text-xl inline-block">
-          {product.sale_price} <CurrencySymbol currency={priceCurrency} />
+          <PriceAmount amount={product.sale_price} currency={priceCurrency} />
         </p>
         <span className="text-gray-500 line-through">
-          {product.regular_price} <CurrencySymbol currency={priceCurrency} />
+          <PriceAmount amount={product.regular_price} currency={priceCurrency} />
         </span>
       </div>
       <div className={`gap-4 ${product.is_on_sale ? 'hidden' : 'flex'}`}>
-        {product.starting_price && <span>{t('pages.products.starting_price')}</span>}
+        {/* A ternary, not `&&`: a starting price of 0 would print a stray "0". */}
+        {product.starting_price ? <span>{t('pages.products.starting_price')}</span> : null}
         <p className="font-bold text-xl inline-block">
-          {product.starting_price ?? product.price} <CurrencySymbol currency={priceCurrency} />
+          <PriceAmount amount={product.starting_price ?? product.price} currency={priceCurrency} />
         </p>
       </div>
     </div>

@@ -34,7 +34,7 @@ import { useDialogFocus } from '../../hooks/useDialogFocus';
 import { useScrollLock } from '../../hooks/useScrollLock';
 import { afterNextPaint } from '../../lib/afterNextPaint';
 import { builtInMenuKind, type BuiltInMenuKind } from '../../lib/menuItemKind';
-import { openStoreSwitcher, type StoreSwitcher } from '../../lib/storeSwitchers';
+import { canSwitchScope, openStoreSwitcher, type StoreSwitcher } from '../../lib/storeSwitchers';
 import { pruneUntitled } from '../../lib/menuOverflow';
 
 interface HeaderNavProps {
@@ -80,18 +80,19 @@ function NavImagePlaceholder({ item }: { item: MenuItem }) {
 const isLinkable = (url?: string): url is string => !!url && url !== '#';
 
 /**
- * A row's label — with the merchant's menu image ahead of it on the root level.
+ * A row's label — with the merchant's menu image ahead of it. The menu builder
+ * takes an image on an item at any level, and `menus/header` sends it at every
+ * level, so a sub-menu column shows its items' images as the root column does.
  *
- * Root-level rows mix items that do and don't have an image, and merchants
+ * A column mixes items that do and don't have an image, and merchants
  * reorder/rename them freely, so which rows have one isn't predictable. An
  * image-less row rendered with no reserved space leaves its text flush
  * against the row edge instead of lined up with an image row's text (image
- * width + gap to the right of it) — fine when *no* root row has an image
- * (every row is flush, consistently), wrong the moment even one does. So the
- * placeholder (`NavImagePlaceholder`) is reserved only when the root level
- * actually mixes image and image-less rows (`withImage`, computed once from whether any
- * root item has one — see `NavColumns`), not unconditionally for every
- * root-level row regardless of whether the menu has images at all.
+ * width + gap to the right of it) — fine when *no* row in the column has an
+ * image (every row is flush, consistently), wrong the moment even one does. So
+ * the placeholder (`NavImagePlaceholder`) is reserved only when some item in
+ * the same column has an image (`withImage`, worked out per column in
+ * `NavColumns`), not for every row of a menu that has no images at all.
  */
 function NavLabel({ item, withImage }: { item: MenuItem; withImage: boolean }) {
   if (!withImage) return <span>{item.title}</span>;
@@ -124,10 +125,9 @@ interface NavColumnProps {
   activeId?: MenuItem['id'];
   /** Fade + slide the rows in (the root column waits for the drawer to arrive). */
   staggered: boolean;
-  /** Whether *any* root-level item has an image — reserves the placeholder
+  /** Whether *any* item in this column has an image — reserves the placeholder
    *  spacer for the ones that don't, only when it's actually needed to keep
-   *  titles aligned with the rows that do have one. Only matters at the root
-   *  (`!parent`); child columns never show images regardless. */
+   *  titles aligned with the rows that do have one. */
   hasImages: boolean;
   onOpenChild: (item: MenuItem) => void;
   onClose: () => void;
@@ -181,7 +181,7 @@ function NavColumn({
               aria-expanded={item.id === activeId}
               onClick={() => onOpenChild(item)}
             >
-              <NavLabel item={item} withImage={!parent && hasImages} />
+              <NavLabel item={item} withImage={hasImages} />
               <ArrowRightIcon className="site-nav-drawer__chevron" aria-hidden="true" />
             </button>
           ) : (
@@ -191,7 +191,7 @@ function NavColumn({
               onClick={onClose}
               {...linkTarget(item)}
             >
-              <NavLabel item={item} withImage={!parent && hasImages} />
+              <NavLabel item={item} withImage={hasImages} />
             </Link>
           )}
         </li>
@@ -227,7 +227,9 @@ function NavHead({ canGoBack, onBack, onClose }: NavHeadProps) {
         </button>
         <a className="site-nav-drawer__brand" href={store?.url || '/'} onClick={onClose}>
           {/* Named by the store name below; an alt would repeat it (with an English "logo"). */}
-          <Image src={store?.logo} alt="" width={140} height={44} priority />
+          {/* ~3x the box `.site-nav-drawer__brand img` draws it in (150x40), so the CDN copy
+              stays sharp on 2x/3x screens. */}
+          <Image src={store?.logo} alt="" width={450} height={120} priority />
           <span className="sr-only">{storeName}</span>
         </a>
       </div>
@@ -264,11 +266,6 @@ function NavColumns({
   onOpenChild,
   onClose,
 }: NavColumnsProps) {
-  // Whether the image/placeholder slot renders at all -- only when the root
-  // level actually mixes items that do and don't have one; a menu with no
-  // images anywhere just renders every title flush, with nothing reserved.
-  const hasImages = columns[0]?.items.some((item) => !!item.image) ?? false;
-
   return (
     <div ref={viewportRef} className="site-nav-drawer__viewport">
       <div className="site-nav-drawer__track">
@@ -281,7 +278,10 @@ function NavColumns({
             <NavColumn
               parent={column.parent}
               items={column.items}
-              hasImages={hasImages}
+              // Each column decides for itself whether the image/placeholder
+              // slot renders: only when one of its own items has an image. A
+              // column with none renders every title flush, nothing reserved.
+              hasImages={column.items.some((item) => !!item.image)}
               activeId={columns[level + 1]?.parent?.id}
               staggered={itemsIn || level > 0}
               onOpenChild={(item) => onOpenChild(level, item)}
@@ -340,7 +340,7 @@ function NavFooter({ onClose, entered }: { onClose: () => void; entered: boolean
     },
     {
       key: 'branch',
-      show: !!store?.scope,
+      show: canSwitchScope(store?.scope),
       icon: <MapPinIcon className="site-nav-drawer__loc-icon" aria-hidden="true" />,
       label: store?.scope?.name || t('blocks.header.branches', 'Branches'),
     },

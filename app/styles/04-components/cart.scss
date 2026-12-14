@@ -32,9 +32,10 @@
   }
 
   /* per-item product options render inside the flat row — drop the wrapper's
-     card padding (mirrors the product page's `.product-form` treatment) */
+     card padding and its white card colour, which only showed as a band in dark
+     mode (mirrors the product page's `.product-form` treatment) */
   .s-product-options-wrapper {
-    @apply p-0;
+    @apply p-0 dark:bg-transparent;
     border-radius: 0;
     margin: 0;
   }

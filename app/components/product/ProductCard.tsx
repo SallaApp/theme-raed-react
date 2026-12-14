@@ -5,6 +5,8 @@ import { useWishlist } from '@salla.sa/twilight-theme-engine/hooks/useWishlist';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { registerNativeBookingHook } from '../../lib/nativeBooking';
 import { withImageFallback } from '../../lib/productImage';
+import { withPriceDash } from '../../lib/priceDash';
+import { useShowPriceAsDash } from './PriceAmount';
 import { WishlistHeartButton } from './WishlistHeartButton';
 
 type ProductCardProps = ComponentProps<typeof EngineProductCard>;
@@ -36,10 +38,11 @@ type ProductCardProps = ComponentProps<typeof EngineProductCard>;
 export function ProductCard(props: ProductCardProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [footerEl, setFooterEl] = useState<HTMLElement | null>(null);
-  const { product, isPlaceholder } = useMemo(
-    () => withImageFallback(props.product),
-    [props.product]
-  );
+  const showPriceAsDash = useShowPriceAsDash();
+  const { product, isPlaceholder } = useMemo(() => {
+    const withImage = withImageFallback(props.product);
+    return { ...withImage, product: withPriceDash(withImage.product, showPriceAsDash) };
+  }, [props.product, showPriceAsDash]);
 
   useEffect(() => {
     registerNativeBookingHook();

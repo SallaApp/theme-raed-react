@@ -22,6 +22,7 @@ Do not write an engine API from memory. Look it up first:
 | Add a merchant setting                                 | `/guide/settings`, and `/guide/twilight-json` for every key and format               |
 | Load data in a page                                    | `/guide/loading-data`                                                                |
 | Style something                                        | `/guide/styling`                                                                     |
+| Use or extend the merchant's color scheme              | `README.md` (Color schemes), then `/guide/styling`                                   |
 | Navigate, detect the page, redirect or 404 in a loader | `/hooks/navigation`                                                                  |
 | Set classes on `<html>`/`<body>`                       | `/hooks/use-document-class`                                                          |
 | Loading placeholders                                   | `/components/skeleton`                                                               |

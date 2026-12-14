@@ -14,13 +14,14 @@ vi.mock('@salla.sa/twilight-theme-engine/product', () => ({
     product,
     layout = 'vertical',
   }: {
-    product: { id: number; name: string; image?: { url?: string } };
+    product: { id: number; name: string; image?: { url?: string }; price?: unknown };
     layout?: string;
   }) => (
     <div
       className="s-product-card-vertical"
       data-testid="engine-card"
       data-image={product.image?.url}
+      data-price={String(product.price)}
     >
       <div className="s-product-card-image">
         {layout !== 'horizontal' && (
@@ -51,6 +52,13 @@ vi.mock('@salla.sa/twilight-theme-engine/hooks/useWishlist', () => ({
   }),
 }));
 
+const storeSettings = { showPriceAsDash: false };
+vi.mock('@salla.sa/twilight-theme-engine/providers', () => ({
+  useTwilight: () => ({
+    store: { settings: { product: { show_price_as_dash: storeSettings.showPriceAsDash } } },
+  }),
+}));
+
 vi.mock('@salla.sa/twilight-theme-engine/i18n', () => ({
   useTranslation: () => ({ t: (_k: string, fallback?: string) => fallback ?? _k }),
 }));
@@ -58,11 +66,28 @@ vi.mock('@salla.sa/twilight-theme-engine/i18n', () => ({
 const product = { id: 42, name: 'Test product' } as never;
 
 beforeEach(() => {
+  storeSettings.showPriceAsDash = false;
   wishlistState.ids = [];
   cleanup();
 });
 
 describe('ProductCard', () => {
+  it('hands the engine card no price for a zero price when the store shows a dash', () => {
+    storeSettings.showPriceAsDash = true;
+    const { getByTestId } = render(
+      <ProductCard product={{ id: 7, name: 'Free', price: 0 } as never} />
+    );
+    // The engine formats a missing price as "-" under the option, but 0 as a price.
+    expect(getByTestId('engine-card').getAttribute('data-price')).toBe('null');
+  });
+
+  it('keeps a zero price when the dash option is off', () => {
+    const { getByTestId } = render(
+      <ProductCard product={{ id: 7, name: 'Free', price: 0 } as never} />
+    );
+    expect(getByTestId('engine-card').getAttribute('data-price')).toBe('0');
+  });
+
   it('shows the placeholder, whole, for a product with no photo', () => {
     const { getByTestId } = render(<ProductCard product={product} />);
     const card = getByTestId('engine-card');

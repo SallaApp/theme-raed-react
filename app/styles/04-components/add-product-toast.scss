@@ -166,7 +166,7 @@
     }
 
     &--primary {
-      @apply bg-primary text-white;
+      @apply bg-primary text-primary-reverse;
 
       &:hover {
         background-color: color-mix(in srgb, var(--color-primary) 90%, transparent);

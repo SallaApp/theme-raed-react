@@ -25,7 +25,7 @@
    (`top: var(--app-safe-area-top)`). 0px tall in a browser. Above the pinned bar
    (z-40), below the drawers and sheets (z-200 and up). */
 .site-header__safe-area {
-  @apply sticky top-0 z-[45] bg-white;
+  @apply sticky top-0 z-[45] bg-surface;
   height: var(--app-safe-area-top, 0px);
 }
 
@@ -47,15 +47,17 @@
   @apply min-h-[72px] lg:min-h-[88px];
 }
 
+/* The secondary background, like the top bar above it, so the header is one colour under a
+   colour scheme. Dark mode keeps the page showing through until the bar pins. */
 .site-header__bar {
-  @apply z-40 border-b border-transparent;
+  @apply z-40 border-b border-transparent bg-surface dark:bg-transparent;
   transition:
     background-color 0.25s ease,
     border-color 0.25s ease,
     box-shadow 0.25s ease;
 
   &.is-scrolled {
-    @apply fixed inset-x-0 bg-white border-gray-100 shadow-sm;
+    @apply fixed inset-x-0 bg-surface dark:bg-surface border-gray-100 shadow-sm;
     /* below the status bar inside the Salla app; 0 in a browser */
     top: var(--app-safe-area-top, 0px);
   }
@@ -141,6 +143,15 @@
   }
 }
 
+/* A store app ("guest wishlist") injects its own heart beside the login
+   button: for guests a button marked `data-external-guest-wishlist-btn`, and
+   after login a `<salla-wishlist-summary>`. When either is there it wins and
+   ours goes: one heart, not two. */
+.site-header__actions:has([data-external-guest-wishlist-btn]) .site-header__wishlist,
+.site-header__actions:has(salla-wishlist-summary) .site-header__wishlist {
+  display: none;
+}
+
 .header-action {
   @apply inline-grid place-items-center w-10 h-10 rounded-full text-gray-700 transition-colors hover:bg-gray-100 hover:text-primary;
 
@@ -155,6 +166,11 @@
    own search tab, so the header's search button goes. */
 @media (max-width: 767px) {
   .header-action.site-header__search {
+    display: none;
+  }
+
+  /* The bottom bar's Account sheet already lists the wishlist. */
+  .header-action.site-header__wishlist {
     display: none;
   }
 }
@@ -210,6 +226,22 @@
 /* The user menu's hydration wrapper div, as a row: a button an app adds beside the menu stays on the line. */
 .site-header__actions > div:has(> salla-user-menu) {
   @apply flex items-center;
+}
+
+/* Before the cart and user menu load, their wrapper holds a 40px circle placeholder
+   but carries an inline `width: 100%`, which stretches it in this row. Size it to
+   the circle so the gaps match the loaded icons. */
+.site-header__actions > div:has(> .s-skeleton-wrapper) {
+  @apply flex-none;
+  width: auto !important;
+}
+
+/* Phones, home page: the cart and user menu are out of the bar (above), so their
+   placeholders are too. */
+@media (max-width: 767px) {
+  .site-header--home .site-header__actions > div:has(> .s-skeleton-wrapper) {
+    display: none;
+  }
 }
 
 /* Like the other header icons, without Twilight's outline; apps reuse this class for their own buttons. */
@@ -270,7 +302,7 @@
   }
 
   .site-header__actions .s-user-menu-dropdown {
-    @apply absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto overscroll-contain rounded-t bg-white shadow-2xl;
+    @apply absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto overscroll-contain rounded-t bg-surface shadow-2xl;
     /* clear the mobile bottom bar, which sits on top (z-220) */
     padding-bottom: calc(76px + var(--safe-bottom));
     transform: translateY(100%);
@@ -360,7 +392,7 @@
 }
 
 .site-header__social a:hover .s-social-icon {
-  @apply bg-primary text-white;
+  @apply bg-primary text-primary-reverse;
 }
 
 /* Nav drawer — slide-in side panel (markup: app/components/layout/HeaderNav.tsx) */
@@ -393,7 +425,7 @@
   --shown-children: max(0, min(var(--col-count, 1) - 1, var(--visible-children)));
   --extra-children: max(0, (var(--col-count, 1) - 1) - var(--visible-children));
 
-  @apply absolute inset-y-0 flex flex-col overflow-hidden bg-white shadow-2xl;
+  @apply absolute inset-y-0 flex flex-col overflow-hidden bg-surface shadow-2xl;
   inset-inline-start: 0;
   width: min(96vw, calc(var(--root-col-w) + var(--child-col-w) * var(--shown-children)));
   transform: translateX(-100%);
@@ -573,7 +605,7 @@
   }
 }
 
-/* Root-level menu image (round thumbnail ahead of the label). */
+/* Menu image (round thumbnail ahead of the label), in any column. */
 .site-nav-drawer__label {
   @apply flex min-w-0 items-center gap-3;
 }
@@ -582,9 +614,10 @@
   @apply block h-10 w-10 max-w-none shrink-0 rounded-full object-cover;
 }
 
-/* Same box as `.site-nav-drawer__link-img`, for an image-less root row: a grey
-   circle with the page's icon, so the row still has a thumbnail and its title
-   lines up with its siblings that have an image. See NavLabel in HeaderNav.tsx. */
+/* Same box as `.site-nav-drawer__link-img`, for an image-less row in a column
+   where a sibling has an image: a grey circle with the page's icon, so the row
+   still has a thumbnail and its title lines up with its siblings that have an
+   image. See NavLabel in HeaderNav.tsx. */
 .site-nav-drawer__link-img-placeholder {
   @apply flex h-10 w-10 max-w-none shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-500;
 }
@@ -673,6 +706,13 @@
   @apply h-4 w-px shrink-0 bg-gray-200;
 }
 
+/* The bag icon takes the header icons' colour in dark mode. The component colours
+   it `var(--color-text)`, the merchant's text colour the engine pins on <html>,
+   which stays dark on the dark header. Light mode keeps it as before. */
+.header-action .s-cart-summary-wrapper {
+  @apply dark:text-inherit;
+}
+
 /* Cart summary bubble */
 .s-cart-summary-total {
   @apply hidden;
@@ -710,7 +750,7 @@
 
 /* --- top bar ----------------------------------------------------------- */
 .site-header__topnav {
-  @apply hidden border-b border-gray-100 bg-white text-xs text-gray-500 lg:block;
+  @apply hidden border-b border-gray-100 bg-surface text-xs text-gray-500 lg:block;
 }
 
 .site-header__topnav-inner {
@@ -839,33 +879,6 @@ body.topnav-is-dark .site-header__topnav {
   }
 }
 
-/* The lite layout has no top bar, so the setting darkens its only bar. */
-body.topnav-is-dark .site-header--lite .site-header__bar {
-  @apply bg-dark;
-
-  &.is-scrolled {
-    @apply bg-dark border-gray-300/10;
-  }
-
-  .header-action {
-    @apply text-gray-300 hover:bg-gray-100/[0.15] hover:text-gray-300 hover:opacity-80;
-  }
-
-  /* Inside a `.header-action`, whose circle is the only hover background. */
-  .s-cart-summary-wrapper {
-    @apply text-gray-300;
-  }
-
-  /* Also inside a `.header-action`. Twilight fills its icon with gray-700. */
-  .s-user-menu-login-btn {
-    @apply text-gray-300 hover:bg-transparent hover:text-gray-300 hover:opacity-100;
-
-    svg {
-      @apply fill-gray-300;
-    }
-  }
-}
-
 /* --- main row (logo · menu · actions) --------------------------------- */
 @media (min-width: 1024px) {
   /* burger → out, logo pins to the start, the mega-menu fills the middle. */
@@ -935,13 +948,15 @@ body.topnav-is-dark .site-header--lite .site-header__bar {
       @apply m-0 list-none p-0;
     }
 
-    .s-menu-sub-menu a {
+    /* Menu links only: a mega panel's product cards keep their own link styles
+       (a `nowrap` title ran past its card and off the panel). */
+    .s-menu-sub-menu a:not(.s-menu-products-wrapper *) {
       @apply flex items-center justify-between gap-2 whitespace-nowrap rounded px-3 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-50 hover:text-primary;
     }
 
     /* the panel — hidden until the parent item is hovered / focused */
     .s-menu-sub-menu {
-      @apply invisible absolute z-40 max-w-[90vw] rounded border border-gray-100 bg-white p-1.5 opacity-0 shadow-xl;
+      @apply invisible absolute z-40 max-w-[90vw] rounded border border-gray-100 bg-surface p-1.5 opacity-0 shadow-xl;
       /* Never a scroll container: one clips the panel that flies out of its
          rows, so a sub-sub menu would never show. */
       overflow: visible;
@@ -979,6 +994,26 @@ body.topnav-is-dark .site-header--lite .site-header__bar {
       column-gap: 0.25rem;
     }
 
+    /* Where a link's width is set for it (a column, or a panel capped to the
+       window's room) a long name wraps inside its row instead of running into
+       the next column. Links are `whitespace-nowrap` above, and the one-line
+       menu's root item passes `nowrap` down too, so both are undone here. */
+    .s-menu-sub-menu > ul.s-menu-columns > li,
+    .s-menu-sub-menu[data-capped] li {
+      min-width: 0;
+    }
+
+    .s-menu-sub-menu > ul.s-menu-columns > li > a,
+    .s-menu-sub-menu[data-capped] a {
+      @apply items-start text-start;
+      white-space: normal;
+      overflow-wrap: anywhere;
+
+      > span {
+        min-width: 0;
+      }
+    }
+
     /* nested panel flies out to the inline-end side, level with its row */
     .s-menu-sub-menu .s-menu-sub-menu {
       top: -0.375rem;
@@ -1004,6 +1039,16 @@ body.topnav-is-dark .site-header--lite .site-header__bar {
     .s-menu-has-children:focus-within > .s-menu-sub-menu {
       @apply visible opacity-100;
       transform: translateY(0);
+    }
+
+    /* A link in the menu was followed (useDismissOnNavigate): every panel
+       stays closed, though the pointer is still over it, until the pointer
+       arrives at a top-level item again. No transition, so it doesn't linger. */
+    .main-menu.is-dismissed .s-menu-sub-menu {
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transition: none;
     }
 
     /* mega panel (category with featured products) — wider, laid out as a row */
@@ -1043,8 +1088,15 @@ body.topnav-is-dark .site-header--lite .site-header__bar {
     /* Scrolls within the room left in the window (its max-height is set by
        HeaderMainMenu.tsx). It holds no nested menus, so it can scroll without
        clipping any. */
+    /* `white-space: normal`: the one-line menu's root item is `nowrap`
+       (below), and its panel inherits that, so a long product name ran past
+       its card. */
     .s-menu-products-wrapper {
       @apply min-w-0 flex-1 overflow-y-auto overscroll-contain;
+      white-space: normal;
+      /* The shared Tailwind theme pads it 2rem; the panel's padding is the
+         only space around the cards. */
+      padding: 0;
     }
 
     /* Links in columns take the panel's width; the products go below them. */
@@ -1062,8 +1114,9 @@ body.topnav-is-dark .site-header--lite .site-header__bar {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
+    /* 20px around the links and the products. */
     .s-menu-root-level.s-menu-mega-menu > .s-menu-sub-menu {
-      @apply gap-6 p-6;
+      @apply gap-6 p-5;
     }
 
     /* One-line menu (`enable_more_menu`, HeaderMainMenu.tsx): items that don't

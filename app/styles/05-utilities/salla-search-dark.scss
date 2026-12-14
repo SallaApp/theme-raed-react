@@ -1,0 +1,142 @@
+/* `<salla-search>` in dark mode.
+
+   Its CSS ships with Tailwind's literal greys. Each one is mapped to the matching
+   `--gray-*` token, which flips in dark mode, so the modal keeps its design's
+   scale. Only under a dark page (`@include dark`, global.scss), so light mode is
+   the component's own CSS, untouched. */
+
+.s-search-modal .s-modal-body {
+  @include dark {
+    color: rgb(var(--theme-main));
+  }
+}
+
+.s-search-input {
+  @include dark {
+    border-color: rgb(var(--gray-100));
+    background-color: rgb(var(--theme-surface));
+    color: rgb(var(--gray-600));
+
+    &:focus {
+      border-color: rgb(var(--gray-200)) !important;
+    }
+  }
+}
+
+.s-search-modal-new .s-search-input,
+.s-search-history-chip,
+.s-search-idle-category-chip,
+.s-search-sidebar,
+.s-search-product-image-container,
+.s-search-product-card-image {
+  @include dark {
+    background-color: rgb(var(--gray-100));
+  }
+}
+
+.s-search-container-open .s-search-input,
+.s-search-no-results .s-search-input,
+.s-search-spinner-loader {
+  @include dark {
+    border-color: rgb(var(--gray-200));
+  }
+}
+
+.s-search-results {
+  @include dark {
+    background-color: rgb(var(--theme-surface));
+  }
+}
+
+.s-search-divider {
+  @include dark {
+    border-top-color: rgb(var(--gray-100));
+  }
+}
+
+.s-search-product,
+.s-search-view-all {
+  @include dark {
+    border-color: rgb(var(--gray-100));
+  }
+}
+
+.s-search-product:hover,
+.s-search-grid-item:hover {
+  @include dark {
+    background-color: rgb(var(--gray-50));
+  }
+}
+
+.s-search-product-image::before,
+.s-search-sidebar .s-search-idle-category-chip {
+  @include dark {
+    background-color: rgb(var(--gray-200));
+  }
+}
+
+.s-search-product-card-image::before {
+  @include dark {
+    color: rgb(var(--gray-200));
+  }
+}
+
+.s-search-product-title,
+.s-search-history-chip,
+.s-search-idle-category-chip,
+.s-search-most-searched-item,
+.s-search-product-card-content-subtitle {
+  @include dark {
+    color: rgb(var(--gray-600));
+  }
+}
+
+.s-search-product-card-content-title,
+.s-search-product-card-price-value {
+  @include dark {
+    color: rgb(var(--gray-800));
+  }
+}
+
+.s-search-product-card-compact .s-search-product-card-content-title,
+.s-search-back-btn:hover {
+  @include dark {
+    color: rgb(var(--gray-700));
+  }
+}
+
+.s-search-back-btn,
+.s-search-view-all,
+.s-search-product-card-compact .s-search-product-card-content-subtitle,
+.s-search-product-card-compact .s-search-product-card-content-sub {
+  @include dark {
+    color: rgb(var(--gray-500));
+  }
+}
+
+.s-search-icon-wrap,
+.s-search-no-results-placeholder,
+.s-search-product-regular-price,
+.s-search-idle-section-title,
+.s-search-idle-category-count,
+.s-search-product-card-rating,
+.s-search-product-card-sale-price span {
+  @include dark {
+    color: rgb(var(--gray-400));
+  }
+}
+
+.s-search-icon svg,
+.s-search-history-chip-remove svg,
+.s-search-most-searched-icon svg {
+  @include dark {
+    fill: rgb(var(--gray-400));
+  }
+}
+
+.s-search-back-btn svg,
+.s-search-view-all-icon svg {
+  @include dark {
+    fill: rgb(var(--gray-500));
+  }
+}

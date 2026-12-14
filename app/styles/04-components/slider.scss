@@ -84,7 +84,7 @@ salla-slider{
       }
 
       .swiper-pagination-bullet-active{
-        @apply w-5 bg-gray-900;
+        @apply w-5 bg-[#111827]; // on the white pill over the photo: stays dark
       }
     }
   }

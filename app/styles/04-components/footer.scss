@@ -63,8 +63,10 @@
     }
   }
 
+  /* Payment logos are brand artwork, several in dark ink (Samsung Pay, STC Bank,
+     PayPal), so in dark mode each keeps a white chip, as on a light page. */
   .s-payments-list-item {
-    @apply w-16;
+    @apply w-16 dark:bg-[#fff];
   }
 }
 
@@ -72,9 +74,11 @@
    (`MobileAccountSheet`, `.store-footer--sheet`). Same breakpoint as the bar.
    Hidden with CSS rather than unmounted so the SSR'd footer (links, tax / SBC
    details) stays in the document. Only the widgets are hidden: the
-   `footer:start` / `footer:end` hook output stays visible for apps. */
+   `footer:start` / `footer:end` hook output stays visible for apps.
+   `footer_show_on_mobile` (`.store-footer--on-mobile`) keeps the old layout:
+   the whole footer shows, and the sheet leaves its widgets out. */
 @media (max-width: 767px) {
-  .store-footer:not(.store-footer--sheet) {
+  .store-footer:not(.store-footer--sheet):not(.store-footer--on-mobile) {
     margin-top: 0;
 
     > .store-footer__inner,

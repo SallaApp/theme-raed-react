@@ -1,6 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { isRedirect, notFound } from '@tanstack/react-router';
 
+/** The API's answer the engine attaches to its not-found; read back by `missingResourceOf`. */
+const MISSING = Symbol('missing');
+const notFoundFor = (status: 404 | 410, code?: string) =>
+  Object.assign(notFound(), { [MISSING]: { status, ...(code ? { code } : {}) } });
+
 const { toastError, engineRedirect } = vi.hoisted(() => ({
   toastError: vi.fn(),
   engineRedirect: vi.fn((path: string, opts?: { replace?: boolean }) => {
@@ -9,7 +14,11 @@ const { toastError, engineRedirect } = vi.hoisted(() => ({
 }));
 
 vi.mock('@salla.sa/twilight-theme-engine/toast', () => ({ toast: { error: toastError } }));
-vi.mock('@salla.sa/twilight-theme-engine/providers', () => ({ redirect: engineRedirect }));
+vi.mock('@salla.sa/twilight-theme-engine/providers', () => ({
+  redirect: engineRedirect,
+  missingResourceOf: (error: unknown) =>
+    (error as Record<symbol, unknown> | null)?.[MISSING as unknown as symbol],
+}));
 
 import {
   PAGE_NOT_FOUND_KEY,
@@ -61,6 +70,28 @@ describe('redirectHomeIfNotFound', () => {
     expect(thrown(() => redirectHomeIfNotFound(error, { locale: 'en', preload: true }))).toBe(error);
     expect(toastError).not.toHaveBeenCalled();
     expect(engineRedirect).not.toHaveBeenCalled();
+  });
+
+  // As on Twig with the store's storefront-missing-entity-status flag.
+  it.each([
+    ['deleted', notFoundFor(410, 'product_deleted')],
+    ['missing altogether', notFoundFor(410)],
+    ['hidden', notFoundFor(404, 'product_hidden')],
+  ])('lets a %s product reach the 404 page', (_, error) => {
+    expect(thrown(() => redirectHomeIfNotFound(error, { locale: 'en' }))).toBe(error);
+    expect(toastError).not.toHaveBeenCalled();
+    expect(engineRedirect).not.toHaveBeenCalled();
+  });
+
+  // It may be back: out of stock, another market or branch, or a store without the flag.
+  it.each([
+    ['unavailable', notFoundFor(404, 'product_unavailable')],
+    ['bare 404', notFoundFor(404)],
+  ])('still sends an %s product home', (_, error) => {
+    expect(thrown(() => redirectHomeIfNotFound(error, { locale: 'en' }))).toEqual({
+      engineRedirect: '/en',
+      replace: true,
+    });
   });
 
   it('in the browser, toasts and replaces the URL with the home page', () => {

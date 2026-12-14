@@ -1,4 +1,5 @@
 import { Suspense, useCallback } from 'react';
+import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import type { Product } from '@salla.sa/twilight-theme-engine/types';
 import { product, type ProductsListSource } from '@salla.sa/twilight-theme-engine/api/product';
 import { ProductCard } from '../product';
@@ -24,6 +25,7 @@ export interface SliderProductsWithHeaderProps {
 }
 
 export function SliderProductsWithHeader({ data }: SliderProductsWithHeaderProps) {
+  const { t } = useTranslation();
   const {
     background,
     title,
@@ -90,7 +92,11 @@ export function SliderProductsWithHeader({ data }: SliderProductsWithHeaderProps
           <Suspense fallback={<ProductsSliderSkeleton />}>
             <SallaProductsSlider
               loader={loader}
-              sliderProps={{ id: `slider-with-bg-${position}` }}
+              // SallaSlider's own label is a hard-coded English "Display All".
+              sliderProps={{
+                id: `slider-with-bg-${position}`,
+                displayAllTitle: t('blocks.home.display_all', 'View All'),
+              }}
               blockTitle=" "
               {...(displayAllUrl ? { displayAllUrl } : {})}
             >

@@ -1,10 +1,30 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import type { CartItem as CartItemType } from '@salla.sa/twilight-theme-engine/types';
+import type { UseCartItemRemovalOptions } from '@salla.sa/twilight-theme-engine/cart';
 import { CartItem } from '../../../app/components/cart/CartItem';
 
 vi.mock('@salla.sa/twilight-theme-engine/i18n', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
+}));
+
+const userState = { isLoggedIn: false };
+
+vi.mock('@salla.sa/twilight-theme-engine/hooks/useUser', () => ({
+  useUser: () => userState,
+}));
+
+// The remove → move-to-wishlist flow itself is the engine's (tested there); this file covers the wiring.
+const removal = vi.hoisted(() => ({
+  requestRemove: vi.fn(),
+  options: undefined as undefined | UseCartItemRemovalOptions,
+}));
+
+vi.mock('@salla.sa/twilight-theme-engine/cart', () => ({
+  useCartItemRemoval: (_item: CartItemType, options: UseCartItemRemovalOptions) => {
+    removal.options = options;
+    return { requestRemove: removal.requestRemove, prompt: <div data-testid="removal-prompt" /> };
+  },
 }));
 
 vi.mock('@salla.sa/twilight-theme-engine/hooks/useMoney', () => ({
@@ -171,15 +191,30 @@ describe('CartItem delete', () => {
 
   afterEach(() => {
     (window as { salla?: unknown }).salla = originalSalla;
-    deleteItem.mockClear();
+    deleteItem.mockReset();
+    deleteItem.mockResolvedValue(undefined);
+    removal.requestRemove.mockClear();
+    userState.isLoggedIn = false;
+  });
+
+  const onDelete = () => act(async () => void (await removal.options!.onDelete()));
+
+  it('the trash button asks the engine to remove the item', () => {
+    render(<CartItem item={item} />);
+    fireEvent.click(screen.getByLabelText('common.elements.remove'));
+    expect(removal.requestRemove).toHaveBeenCalledOnce();
+    expect(deleteItem).not.toHaveBeenCalled();
+  });
+
+  it('renders the engine popup', () => {
+    render(<CartItem item={item} />);
+    expect(screen.getByTestId('removal-prompt')).toBeTruthy();
   });
 
   it('refetches through onMutated after a delete, keeping the row for the refetch to drop', async () => {
     const onMutated = vi.fn();
     const { container } = render(<CartItem item={item} onMutated={onMutated} />);
-    await act(async () => {
-      fireEvent.click(screen.getByLabelText('common.elements.remove'));
-    });
+    await onDelete();
     expect(deleteItem).toHaveBeenCalledWith(1);
     expect(onMutated).toHaveBeenCalledOnce();
     expect(container.querySelector('#item-1')).toBeTruthy();
@@ -187,10 +222,49 @@ describe('CartItem delete', () => {
 
   it('drops its own row after a delete when nothing refetches the cart', async () => {
     const { container } = render(<CartItem item={item} />);
-    await act(async () => {
-      fireEvent.click(screen.getByLabelText('common.elements.remove'));
-    });
+    await onDelete();
     expect(deleteItem).toHaveBeenCalledWith(1);
     expect(container.querySelector('#item-1')).toBeNull();
+  });
+
+  it('rejects a failed delete, so the engine does not claim the item moved, and keeps the row usable', async () => {
+    deleteItem.mockRejectedValueOnce(new Error('x'));
+    const onMutated = vi.fn();
+    const { container } = render(<CartItem item={item} onMutated={onMutated} />);
+    await act(async () => {
+      await expect(removal.options!.onDelete()).rejects.toThrow('x');
+    });
+    expect(onMutated).not.toHaveBeenCalled();
+    expect(container.querySelector('#item-1')).toBeTruthy();
+    expect(screen.getByLabelText<HTMLButtonElement>('common.elements.remove').disabled).toBe(false);
+  });
+
+  it('logged in: "-" at quantity 1 and typing 0 ask the engine to remove', () => {
+    userState.isLoggedIn = true;
+    render(<CartItem item={item} />);
+    fireEvent.click(screen.getByLabelText('pages.products.quantity -'));
+    const box = screen.getByLabelText('pages.products.quantity');
+    fireEvent.change(box, { target: { value: '0' } });
+    fireEvent.blur(box);
+    expect(removal.requestRemove).toHaveBeenCalledTimes(2);
+  });
+
+  it('guests: "-" at quantity 1 stays disabled', () => {
+    render(<CartItem item={item} />);
+    const minus = screen.getByLabelText<HTMLButtonElement>('pages.products.quantity -');
+    expect(minus.disabled).toBe(true);
+    fireEvent.click(minus);
+    expect(removal.requestRemove).not.toHaveBeenCalled();
+  });
+
+  it("gives the popup the theme's two buttons, wired to the engine actions", () => {
+    render(<CartItem item={item} />);
+    const moveToWishlist = vi.fn();
+    const remove = vi.fn();
+    render(<>{removal.options!.renderActions!({ moveToWishlist, remove })}</>);
+    fireEvent.click(screen.getByText('pages.cart.move_to_wishlist'));
+    fireEvent.click(screen.getByText('pages.cart.remove_item'));
+    expect(moveToWishlist).toHaveBeenCalledOnce();
+    expect(remove).toHaveBeenCalledOnce();
   });
 });

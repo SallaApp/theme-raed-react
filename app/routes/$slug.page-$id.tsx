@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { page as pageApi } from '@salla.sa/twilight-theme-engine/api/page';
 import { PageSingle as EnginePageSingle } from '@salla.sa/twilight-theme-engine/routes/page';
-import { withHead } from '@salla.sa/twilight-theme-engine/tanstack';
+import { withThemeHead } from '../lib/seoHead';
 import { PageSingle, type PageSingleProps } from '../components/page/PageSingle';
 
 export const Route = createFileRoute('/{-$locale}/$slug/page-{$id}')({
@@ -21,7 +21,7 @@ export const Route = createFileRoute('/{-$locale}/$slug/page-{$id}')({
       },
     };
   },
-  head: withHead(EnginePageSingle),
+  head: withThemeHead(EnginePageSingle),
   component: PageSingleComponent,
 });
 

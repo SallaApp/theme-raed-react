@@ -24,7 +24,7 @@
 
 						.swal2-success-line-tip,
 						.swal2-success-line-long {
-							@apply bg-white;
+							@apply bg-[#fff]; // on the green/red toast: stays white in dark mode
 						}
 					}
 				}
@@ -59,7 +59,7 @@
 
 				.swal2-x-mark-line-right,
 				.swal2-x-mark-line-left {
-					@apply bg-white;
+					@apply bg-[#fff]; // on the green/red toast: stays white in dark mode
 				}
 			}
 

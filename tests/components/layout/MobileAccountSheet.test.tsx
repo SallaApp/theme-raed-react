@@ -23,14 +23,16 @@ const user = { isLoggedIn: true };
 
 const twilight: {
   store: {
-    scope?: { name: string } | null;
+    scope?: { name: string; display_as?: string } | null;
     contacts?: Record<string, string>;
     settings?: Record<string, unknown>;
   };
   currency?: { name?: string; symbol?: string; code?: string };
+  theme: { settings: Record<string, unknown> };
 } = {
   store: { scope: null, contacts: {}, settings: {} },
   currency: { code: 'SAR' },
+  theme: { settings: {} },
 };
 
 // Only the module under test, not the whole barrel and everything it re-exports.
@@ -79,7 +81,7 @@ vi.mock('@salla.sa/twilight-theme-engine/hooks/useUser', () => ({
 }));
 
 vi.mock('@salla.sa/twilight-theme-engine/providers', () => ({
-  useTwilight: () => ({ store: twilight.store, currency: twilight.currency }),
+  useTwilight: () => ({ store: twilight.store, currency: twilight.currency, theme: twilight.theme }),
 }));
 
 vi.mock('@salla.sa/twilight-theme-engine/i18n', () => ({
@@ -98,6 +100,7 @@ vi.mock('@salla.sa/twilight-theme-engine/common', () => ({
 }));
 
 vi.mock('../../../app/components/layout/Footer', () => ({
+  footerShownOnMobile: (settings?: Record<string, unknown>) => !!settings?.footer_show_on_mobile,
   Footer: ({ inSheet }: { inSheet?: boolean }) => (
     <div data-in-sheet={String(!!inSheet)}>
       <a href="/">Acme</a>
@@ -125,6 +128,7 @@ beforeEach(() => {
   user.isLoggedIn = true;
   twilight.store = { scope: null, contacts: {}, settings: {} };
   twilight.currency = { code: 'SAR' };
+  twilight.theme = { settings: {} };
   delete (window as unknown as { salla?: unknown }).salla;
 });
 
@@ -270,6 +274,19 @@ describe('MobileAccountSheet', () => {
     fireEvent.click(screen.getByText('Branch'));
     expect(dispatch).toHaveBeenCalledWith('scopes::open');
     expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
+  it('hides the branch row when the store locks the market to the visitor IP', async () => {
+    twilight.store = {
+      scope: { name: 'Riyadh', display_as: 'ip_address' },
+      contacts: {},
+      settings: {},
+    };
+    renderSheet();
+    await settle();
+
+    expect(screen.queryByText('Branch')).toBeNull();
+    expect(screen.queryByText('Riyadh')).toBeNull();
   });
 
   it('opens the important-links sheet from its own row, closing itself first', async () => {
@@ -571,6 +588,21 @@ describe('MobileAccountSheet', () => {
       } finally {
         vi.useRealTimers();
       }
+    });
+  });
+
+  describe('footer_show_on_mobile', () => {
+    it('shows the footer widgets by default', async () => {
+      renderSheet();
+      await settle();
+      expect(document.querySelector('[data-in-sheet="true"]')).not.toBeNull();
+    });
+
+    it('leaves them out when the page footer shows on mobile', async () => {
+      twilight.theme = { settings: { footer_show_on_mobile: true } };
+      renderSheet();
+      await settle();
+      expect(document.querySelector('[data-in-sheet]')).toBeNull();
     });
   });
 });

@@ -59,6 +59,7 @@ vi.mock('@salla.sa/twilight-theme-engine/common', () => ({
 vi.mock('@salla.sa/twilight-theme-engine/cart', () => ({
   CartSummary: () => null,
   SeoCartWidget: () => null,
+  useCartItemRemoval: () => ({ requestRemove: () => {}, prompt: null }),
 }));
 vi.mock('@salla.sa/twilight-theme-engine/providers', () => ({
   useTwilight: () => ({ store: { settings: {} } }),

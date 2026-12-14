@@ -2,9 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Money, CartItem as CartItemType } from '@salla.sa/twilight-theme-engine/types';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { useMoney } from '@salla.sa/twilight-theme-engine/hooks/useMoney';
+import { useUser } from '@salla.sa/twilight-theme-engine/hooks/useUser';
+import { useCartItemRemoval } from '@salla.sa/twilight-theme-engine/cart';
 import { Link, Image } from '@salla.sa/twilight-theme-engine/common';
 import { SallaCartItemOffers } from '@salla.sa/twilight-components-react/cart-item-offers';
-import { Delete01Icon, MinusIcon, PlusIcon } from '../icons';
+import { Delete01Icon, HeartIcon, MinusIcon, PlusIcon } from '../icons';
 import { ProductOptionsPanel, type PanelOption } from '../common/ProductOptionsPanel';
 
 interface CartItemProps {
@@ -47,6 +49,7 @@ function CartQuantity({
   label,
   disabled = false,
   onChange,
+  onRemoveRequest,
 }: {
   value: number;
   max?: number;
@@ -54,6 +57,8 @@ function CartQuantity({
   /** Row is being removed — freeze the stepper and drop any pending commit. */
   disabled?: boolean;
   onChange: (quantity: number) => Promise<void>;
+  /** When set, "-" at 1 asks to remove the item instead of being disabled. */
+  onRemoveRequest?: () => void;
 }) {
   const [qty, setQty] = useState(value);
   // What the box shows while it holds no quantity yet (cleared, or a lone 0) —
@@ -130,14 +135,18 @@ function CartQuantity({
               setDraft(digits);
             }
           }}
-          onBlur={() => setDraft(null)}
+          onBlur={() => {
+            // Typing 0 (and leaving) at the lowest quantity asks to remove, like "-" at 1.
+            if (draft && parseInt(draft, 10) === 0) onRemoveRequest?.();
+            setDraft(null);
+          }}
         />
         <button
           type="button"
           className="s-quantity-input-decrease-button s-quantity-input-button"
           aria-label={`${label} -`}
-          disabled={disabled || qty <= 1}
-          onClick={() => commit(qty - 1)}
+          disabled={disabled || (qty <= 1 && !onRemoveRequest)}
+          onClick={() => (qty <= 1 ? onRemoveRequest?.() : commit(qty - 1))}
         >
           <MinusIcon aria-hidden="true" />
         </button>
@@ -214,10 +223,12 @@ function CartItemQuantity({
   item,
   disabled,
   onChange,
+  onRemoveRequest,
 }: {
   item: CartItemType;
   disabled: boolean;
   onChange: (quantity: number) => Promise<void>;
+  onRemoveRequest?: () => void;
 }) {
   const { t } = useTranslation();
 
@@ -244,6 +255,7 @@ function CartItemQuantity({
       label={t('pages.products.quantity', 'Quantity')}
       disabled={disabled}
       onChange={onChange}
+      onRemoveRequest={onRemoveRequest}
     />
   );
 }
@@ -266,6 +278,7 @@ export function CartItem({ item, isFirst = false, onMutated }: CartItemProps) {
   const { t } = useTranslation();
   const { format } = useMoney();
   const [deleting, setDeleting] = useState(false);
+  const { isLoggedIn } = useUser();
   // Set once the item is deleted with no `onMutated` to refetch the cart.
   const [removed, setRemoved] = useState(false);
   // Belt-and-suspenders against `CartQuantity`'s debounced commit: it cancels
@@ -306,14 +319,39 @@ export function CartItem({ item, isFirst = false, onMutated }: CartItemProps) {
     setDeleting(true);
     try {
       await window.salla?.cart.deleteItem(item.id);
-      // Prefer a refetch (also refreshes the summary); fall back to dropping the row.
-      if (onMutated) onMutated();
-      else setRemoved(true);
-    } catch {
+    } catch (error) {
       deletingRef.current = false;
       setDeleting(false);
+      throw error;
     }
+    // Prefer a refetch (also refreshes the summary); fall back to dropping the row.
+    if (onMutated) onMutated();
+    else setRemoved(true);
   };
+
+  const { requestRemove, prompt } = useCartItemRemoval(item, {
+    onDelete: handleDelete,
+    renderActions: ({ moveToWishlist, remove }) => (
+      <div slot="footer" className="flex flex-col gap-3">
+        <button
+          type="button"
+          className="btn btn--primary !flex-none !rounded-full gap-2 !py-3.5 !text-base !font-semibold"
+          onClick={moveToWishlist}
+        >
+          <HeartIcon aria-hidden="true" className="h-5 w-5" />
+          {t('pages.cart.move_to_wishlist', 'Move to wishlist instead of removing')}
+        </button>
+        <button
+          type="button"
+          className="btn !flex-none !rounded-full gap-2 !py-3.5 !text-base !font-semibold border border-red-200 bg-white text-red-800 hover:bg-red-50 !opacity-100"
+          onClick={remove}
+        >
+          <Delete01Icon aria-hidden="true" className="h-5 w-5 text-gray-400" />
+          {t('pages.cart.remove_item', 'Remove from cart')}
+        </button>
+      </div>
+    ),
+  });
 
   if (removed) return null;
 
@@ -346,7 +384,12 @@ export function CartItem({ item, isFirst = false, onMutated }: CartItemProps) {
           </div>
 
           <div className="cart-item__controls mt-5 md:mt-0 flex gap-6 md:gap-8 justify-between items-center md:items-start">
-            <CartItemQuantity item={item} disabled={deleting} onChange={changeQuantity} />
+            <CartItemQuantity
+              item={item}
+              disabled={deleting}
+              onChange={changeQuantity}
+              onRemoveRequest={isLoggedIn ? requestRemove : undefined}
+            />
 
             <p className="flex-none font-bold">
               {/* label shows on mobile only — desktop has the column heading */}
@@ -360,7 +403,7 @@ export function CartItem({ item, isFirst = false, onMutated }: CartItemProps) {
               aria-label={t('common.elements.remove', 'Remove from the cart')}
               aria-busy={deleting}
               disabled={deleting}
-              onClick={handleDelete}
+              onClick={requestRemove}
             >
               {deleting ? (
                 <span className="cart-item__delete-spinner" aria-hidden="true" />
@@ -387,6 +430,8 @@ export function CartItem({ item, isFirst = false, onMutated }: CartItemProps) {
           </ProductOptionsPanel>
         )}
       </section>
+
+      {prompt}
     </form>
   );
 }

@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeAll, afterEach } from 'vitest';
-import { render, waitFor, fireEvent } from '@testing-library/react';
+import { act, render, waitFor, fireEvent } from '@testing-library/react';
+import type { ReactNode, Ref } from 'react';
+import { renderToString } from 'react-dom/server';
 import type { Product } from '@salla.sa/twilight-theme-engine/types';
 import { AddToCartForm } from '../../../app/components/product/AddToCartForm';
 
@@ -12,6 +14,25 @@ vi.mock('@salla.sa/twilight-theme-engine/i18n', () => ({
 
 vi.mock('@salla.sa/twilight-theme-engine/providers', () => ({
   useTwilight: () => ({ store: { settings: {} } }),
+}));
+
+// The real wrapper doesn't put its props on the host in jsdom; expose the status.
+vi.mock('@salla.sa/twilight-components-react/add-product-button', () => ({
+  SallaAddProductButton: ({
+    ref,
+    className,
+    productStatus,
+    children,
+  }: {
+    ref?: Ref<HTMLElement>;
+    className?: string;
+    productStatus?: string;
+    children?: ReactNode;
+  }) => (
+    <salla-add-product-button ref={ref} class={className} data-product-status={productStatus}>
+      {children}
+    </salla-add-product-button>
+  ),
 }));
 
 // jsdom has no IntersectionObserver; report every element as visible so the
@@ -54,6 +75,28 @@ const makeProduct = (overrides: Partial<Product> = {}): Product =>
 
 const quantityHost = (container: HTMLElement) =>
   container.querySelector('salla-quantity-input') as HTMLElement | null;
+
+describe('AddToCartForm order fields', () => {
+  it.each([
+    { type: 'booking', optionForms: 0 },
+    { type: 'product', optionForms: 1 },
+  ] as const)(
+    'renders $optionForms order forms for a $type product',
+    async ({ type, optionForms }) => {
+      const ready = Promise.resolve();
+      (window as unknown as { salla: unknown }).salla = { onReady: () => ready };
+      const product = makeProduct({
+        type,
+        options: [{ id: 1, name: 'Full name', type: 'text', required: true, details: [] }],
+      });
+      const { container } = render(<AddToCartForm product={product} />);
+      await act(() => ready);
+
+      await waitFor(() => expect(container.querySelector('salla-add-product-button')).toBeTruthy());
+      expect(container.querySelectorAll('salla-product-options')).toHaveLength(optionForms);
+    }
+  );
+});
 
 describe('AddToCartForm quantity field', () => {
   it('puts name and max on the salla-quantity-input host as attributes', async () => {
@@ -227,9 +270,44 @@ describe('AddToCartForm sticky bar when sold out', () => {
     expect(bar(container).classList.contains('sticky-product-bar--sold-out')).toBe(false);
   });
 
+  // The API sends the raw `status: 'out'` with `notify_availability` (SP-25238).
+  it('asks the button for "notify me" when an out product has notify channels', async () => {
+    const { container } = render(
+      <AddToCartForm
+        product={makeProduct({
+          is_out_of_stock: true,
+          status: 'out',
+          notify_availability: { channels: ['email', 'sms'], subscribed: false, options: false },
+        })}
+      />
+    );
+    expect(bar(container).classList.contains('sticky-product-bar--sold-out')).toBe(false);
+    await waitFor(() => expect(container.querySelector('salla-add-product-button')).toBeTruthy());
+    expect(
+      container.querySelector('salla-add-product-button')!.getAttribute('data-product-status')
+    ).toBe('out-and-notify');
+  });
+
   it('leaves an in-stock product as it was', () => {
     const { container } = render(<AddToCartForm product={makeProduct()} />);
     expect(bar(container).classList.contains('sticky-product-bar--sold-out')).toBe(false);
+  });
+});
+
+// On phones the bar is fixed off-screen until it has `is-visible`. It used to wait for
+// `<html class="hydrated">`, which only `<salla-quick-buy>` (inside the hidden bar) sets.
+describe('AddToCartForm sticky bar reveal', () => {
+  it('renders the bar hidden on the server, so it can slide in', () => {
+    const html = renderToString(<AddToCartForm product={makeProduct()} />);
+    expect(html).toContain('sticky-product-bar');
+    expect(html).not.toContain('is-visible');
+  });
+
+  it('shows the bar once mounted in the browser', () => {
+    const { container } = render(<AddToCartForm product={makeProduct()} />);
+    expect(
+      container.querySelector('.sticky-product-bar')!.classList.contains('is-visible')
+    ).toBe(true);
   });
 });
 
@@ -276,5 +354,62 @@ describe('AddToCartForm note and file tabs', () => {
 
     const form = container.querySelector<HTMLFormElement>('form')!;
     expect(new FormData(form).get('notes')).toBe('Gift wrap');
+  });
+});
+
+const bundleHost = (container: HTMLElement) =>
+  container.querySelector('salla-multiple-bundle-product');
+
+describe('AddToCartForm custom bundle picker', () => {
+  // The product API this theme reads sends the group data as `bundle.sections` and never
+  // sends `has_bundle_products`, so the picker must follow the sections (SP-25037).
+  const groupProduct = (bundle?: { sections?: unknown[] }) =>
+    ({ ...makeProduct({ type: 'group_products' }), bundle }) as Product;
+
+  it('renders the picker for a custom group whose payload carries bundle sections', () => {
+    const { container } = render(
+      <AddToCartForm
+        product={groupProduct({
+          sections: [{ id: 566238346, name: 'اختر محصول او اكثر', products: [{ id: 1871087340 }] }],
+        })}
+      />
+    );
+
+    expect(bundleHost(container)).toBeTruthy();
+  });
+
+  it('renders nothing when the section list is empty', () => {
+    const { container } = render(<AddToCartForm product={groupProduct({ sections: [] })} />);
+
+    expect(bundleHost(container)).toBeNull();
+  });
+
+  it('renders nothing for a product with no bundle at all', () => {
+    const { container } = render(<AddToCartForm product={makeProduct()} />);
+
+    expect(bundleHost(container)).toBeNull();
+  });
+});
+
+describe('AddToCartForm product options', () => {
+  // Once Twilight is loaded (any client-side navigation), the element runs as soon
+  // as it enters the page, and fetches its own options when it has none by then.
+  it('has its options and product id before the element enters the page', async () => {
+    const onConnect = vi.fn();
+    customElements.define(
+      'salla-product-options',
+      class extends HTMLElement {
+        connectedCallback() {
+          onConnect(this.getAttribute('options'), this.getAttribute('product-id'));
+        }
+      }
+    );
+    (window as unknown as { salla: unknown }).salla = {};
+    const options = [{ id: 1, name: 'Country', type: 'country', details: [] }];
+
+    render(<AddToCartForm product={makeProduct({ options: options as never })} />);
+
+    await waitFor(() => expect(onConnect).toHaveBeenCalled());
+    expect(onConnect).toHaveBeenCalledWith(JSON.stringify(options), '266863684');
   });
 });

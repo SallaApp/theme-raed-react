@@ -88,6 +88,32 @@ describe('Footer', () => {
     expect(html).toContain('300000000000003');
   });
 
+  it('shows the old SBC badge, linked to the certificate page, for a KSA store without a seal token', () => {
+    state.store = { ...state.store, store_country: 'SA', settings: { certificate: { id: '0000346368' } } };
+    renderFooter();
+
+    const sbc = screen.getAllByTestId('store-footer-sbc')[0];
+    expect(sbc.getAttribute('href')).toBe('https://eauthenticate.saudibusiness.gov.sa/certificate-details/0000346368');
+  });
+
+  it('drops the old SBC badge when the store has the new SBC seal token', () => {
+    state.store = {
+      ...state.store,
+      store_country: 'SA',
+      settings: { certificate: { id: '0000346368', token: 'ZTE4ck9aMVhSY1pKellaTkU5QnlEQT09' } },
+    };
+    renderFooter();
+
+    expect(screen.queryByTestId('store-footer-sbc')).toBeNull();
+  });
+
+  it.each(['AE', 'EG', undefined])('drops the SBC badge for a store registered outside KSA (store_country: %s)', (country) => {
+    state.store = { ...state.store, store_country: country, settings: { certificate: { id: '0000346368' } } };
+    renderFooter();
+
+    expect(screen.queryByTestId('store-footer-sbc')).toBeNull();
+  });
+
   it('lists the store contacts in their own column, not under the description', () => {
     renderFooter();
     expect(screen.getByText('Contact us')).toBeTruthy();
@@ -122,5 +148,22 @@ describe('Footer', () => {
     state.theme = { settings: { footer_layout: 'centered' } };
     renderFooter();
     expect(screen.getByTestId('contacts-row')).toBeTruthy();
+  });
+
+  it('hides on mobile by default, its widgets being in the account sheet', () => {
+    const { container } = renderFooter();
+    expect(container.querySelector('footer')?.className).not.toContain('store-footer--on-mobile');
+  });
+
+  it('marks itself to show on mobile with footer_show_on_mobile', () => {
+    state.theme = { settings: { footer_show_on_mobile: true } };
+    const { container } = renderFooter();
+    expect(container.querySelector('footer')?.className).toContain('store-footer--on-mobile');
+  });
+
+  it('never marks the account sheet copy to show on mobile', () => {
+    state.theme = { settings: { footer_show_on_mobile: true } };
+    const { container } = renderFooter(true);
+    expect(container.querySelector('.store-footer')?.className).not.toContain('store-footer--on-mobile');
   });
 });
