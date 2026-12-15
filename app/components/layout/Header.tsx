@@ -14,6 +14,7 @@ import { ColorSchemeToggle } from './ColorSchemeToggle';
 import { HeartIcon, MapPinIcon, SearchIcon, ShoppingBagIcon } from '../icons';
 import { useAppSafeAreaTop } from '../../hooks/useAppSafeAreaTop';
 import { useNavHasContent } from '../../hooks/useNavHasContent';
+import { useCartCount } from '../../hooks/useCartCount';
 import { HOME_ROUTE_ID, PRODUCT_ROUTE_ID } from '../../lib/routeIds';
 import { canSwitchScope } from '../../lib/storeSwitchers';
 import { HeaderMainMenu } from './HeaderMainMenu';
@@ -157,6 +158,7 @@ export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = 
     (theme?.settings as { header_show_wishlist?: boolean } | undefined)?.header_show_wishlist !==
     false;
   const navHasContent = useNavHasContent();
+  const cartCount = useCartCount();
   const [navOpenState, setNavOpenState] = useState(false);
   const navOpen = navOpenProp ?? navOpenState;
   const setNavOpen = (open: boolean) => {
@@ -319,7 +321,9 @@ export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = 
               {showWishlist && (
                 <WishlistButton label={t('blocks.header.wishlist', 'Wishlist')} />
               )}
-              <SallaCartSummary className="header-action">
+              <SallaCartSummary
+                className={`header-action${cartCount === 0 ? ' header-action--cart-empty' : ''}`}
+              >
                 <ShoppingBagIcon slot="icon" aria-hidden="true" />
               </SallaCartSummary>
               <SearchButton label={searchLabel} />
