@@ -1,5 +1,4 @@
 import { useState, useRef, useEffect, useMemo, useCallback, type ReactNode } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { HookSlot } from '@salla.sa/twilight-theme-engine/hooks';
 import { useStore } from '@salla.sa/twilight-theme-engine/hooks/useStore';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
@@ -19,7 +18,6 @@ import {
 } from '@salla.sa/twilight-components-react';
 import { useReorderButtons } from '@salla.sa/twilight-theme-engine/home';
 import { product, parseNextPageToken } from '@salla.sa/twilight-theme-engine/api/product';
-import { category } from '@salla.sa/twilight-theme-engine/api/category';
 import type { ProductListLoaderData } from '@salla.sa/twilight-theme-engine/routes/product-listing';
 import type { Product } from '@salla.sa/twilight-theme-engine/types';
 import { ProductCard } from './ProductCard';
@@ -29,10 +27,10 @@ import { useAppliedFilters } from '@salla.sa/twilight-theme-engine/routes/produc
 import type { ProductListFilters } from '@salla.sa/twilight-theme-engine/api/product';
 import { BlockHookSlot, BottomSheet } from '../common';
 import { useAppSafeAreaTop } from '../../hooks/useAppSafeAreaTop';
+import { useCategoryBreadcrumbPage } from '../../hooks/useCategoryBreadcrumbPage';
 import { useProductCardLayout } from '../../hooks/useProductCardLayout';
 import { useScrollDirection } from '../../hooks/useScrollDirection';
 import { dispatchProductsFetched } from '../../lib/productsFetched';
-import { findCategoryAncestors, withCategoryAncestors } from '../../lib/categoryBreadcrumbs';
 import {
   ChevronDownIcon,
   DashboardSquare01Icon,
@@ -482,22 +480,9 @@ export function ProductListPage({
     [navigate, location.pathname, location.searchStr]
   );
 
-  // The engine's category trail is Home › Category; the parents come from the
-  // store's category tree (cached, client only), as Twig shows them.
   const showBreadcrumbs = theme?.settings?.product_index_show_breadcrumbs !== false;
-  const isCategoryPage = source.type === 'categories' && !!source.value;
-  const { data: categoryTree } = useQuery({
-    ...category.queries.list(),
-    enabled: showBreadcrumbs && isCategoryPage,
-    staleTime: 5 * 60 * 1000,
-  });
-  const breadcrumbPage = useMemo(
-    () =>
-      isCategoryPage
-        ? withCategoryAncestors(page, findCategoryAncestors(categoryTree, source.value))
-        : page,
-    [isCategoryPage, page, categoryTree, source.value]
-  );
+  // A sub-category's trail with its parents, as Twig shows it.
+  const breadcrumbPage = useCategoryBreadcrumbPage(page, source, showBreadcrumbs);
 
   const listKey = source.value ?? source.type;
   // Merchant blocks go on category pages only, as in Twig; offers, search and brands get none.
