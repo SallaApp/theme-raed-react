@@ -1,6 +1,7 @@
-import { describe, it, expect, vi } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import { render } from '@testing-library/react';
 import { ProductPage } from '../../../app/components/product/ProductPage';
+import { resolvePdpSections } from '../../../app/lib/pdpSections';
 
 const product = { id: 1719486212, name: 'Part' };
 
@@ -30,17 +31,86 @@ vi.mock('@salla.sa/twilight-theme-engine/common', () => ({
   RenderWhenVisible: ({ children }: { children: React.ReactNode }) => <section>{children}</section>,
 }));
 vi.mock('@salla.sa/twilight-theme-engine/home', () => ({ PageBlocks: () => null }));
+const themeSettings: Record<string, unknown> = {};
 vi.mock('@salla.sa/twilight-theme-engine/providers', () => ({
   useTwilight: () => ({
-    theme: { settings: {} },
+    theme: { settings: themeSettings },
     store: { settings: { rating: { show_on_product: true } } },
   }),
+}));
+const saved = vi.hoisted(() => ({ blocks: [] as Record<string, unknown>[] }));
+vi.mock('../../../app/hooks/usePdpSections', () => ({
+  usePdpSections: () => resolvePdpSections(saved.blocks as never),
+}));
+vi.mock('../../../app/components/product/sections/DesktopStickyBar', () => ({
+  DesktopStickyBar: ({ enabled }: { enabled: boolean }) =>
+    enabled ? <div data-testid="desktop-sticky" /> : null,
 }));
 vi.mock('../../../app/components/product/ProductGallery', () => ({ ProductGallery: () => null }));
 vi.mock('../../../app/components/product/ProductDetails', () => ({ ProductDetails: () => null }));
 vi.mock('../../../app/components/product/AddToCartForm', () => ({ AddToCartForm: () => null }));
-vi.mock('../../../app/components/common', () => ({ BlockHookSlot: () => null }));
+vi.mock('../../../app/components/common', () => ({
+  BlockHookSlot: ({ wrapper }: { wrapper: string }) => <div className={wrapper} />,
+}));
 vi.mock('../../../app/components/home', () => ({ ProductsSlider: () => null }));
+
+const render$ = () => render(<ProductPage product={product as never} page={{} as never} />);
+
+const shownSections = (container: HTMLElement) =>
+  Array.from(container.querySelectorAll<HTMLElement>('[data-pdp-section]')).map(
+    (el) => el.dataset.pdpSection
+  );
+
+afterEach(() => {
+  for (const key of Object.keys(themeSettings)) delete themeSettings[key];
+  saved.blocks = [];
+});
+
+describe('ProductPage layout', () => {
+  it('draws the page as sections by default', () => {
+    const { container } = render$();
+    expect(shownSections(container)).toEqual([
+      'gallery',
+      'summary',
+      'purchase',
+      'offers',
+      'reviews',
+      'related',
+    ]);
+    // The editor canvas finds its fixed parts by these hook wrappers.
+    for (const wrapper of ['s-before-product-info', 's-before-reviews', 's-before-related']) {
+      expect(container.querySelector(`.${wrapper}`)).not.toBeNull();
+    }
+    expect(container.querySelector('[data-testid="desktop-sticky"]')).not.toBeNull();
+  });
+
+  it('follows the order the merchant saved and leaves out the sections switched off', () => {
+    saved.blocks = [
+      { path: 'product.purchase', id: 5 },
+      { path: 'product.summary', id: 6 },
+      { path: 'product.related', id: 7 },
+      { path: 'product.reviews', id: 8, is_visible: false },
+    ];
+    const { container } = render$();
+    expect(shownSections(container)).toEqual(['gallery', 'purchase', 'summary', 'offers', 'related']);
+    // A saved section carries its editor id, for the theme editor's canvas.
+    expect(container.querySelector('[data-pdp-section="purchase"]')?.getAttribute('data-live-block')).toBe('5');
+  });
+
+  it('keeps the page as it was with the classic layout', () => {
+    themeSettings.pdp_layout = [{ value: 'classic' }];
+    const { container } = render$();
+    expect(shownSections(container)).toEqual([]);
+    expect(container.querySelector(`#product-${product.id}`)).not.toBeNull();
+    expect(container.querySelector('[data-testid="desktop-sticky"]')).toBeNull();
+  });
+
+  it('has no desktop sticky bar when the merchant turned the sticky bar off', () => {
+    themeSettings.sticky_add_to_cart = false;
+    const { container } = render$();
+    expect(container.querySelector('[data-testid="desktop-sticky"]')).toBeNull();
+  });
+});
 
 describe('ProductPage reviews', () => {
   it('hides the reviews block when there is nothing to show, instead of an empty frame', () => {

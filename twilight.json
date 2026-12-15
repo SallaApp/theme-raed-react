@@ -442,6 +442,35 @@
             "variant": "h6"
         },
         {
+            "id": "pdp_layout",
+            "type": "items",
+            "format": "dropdown-list",
+            "icon": "sicon-layout-01",
+            "label": "تصميم صفحة المنتج",
+            "description": "الأقسام: صفحة المنتج الجديدة، وترتيب أقسامها وإظهارها من محرر الثيم. الكلاسيكي: الصفحة كما كانت.",
+            "source": "Manual",
+            "required": true,
+            "selected": [
+                {
+                    "label": "الأقسام",
+                    "value": "sections",
+                    "key": "pdp-layout-sections"
+                }
+            ],
+            "options": [
+                {
+                    "label": "الأقسام",
+                    "value": "sections",
+                    "key": "pdp-layout-sections"
+                },
+                {
+                    "label": "الكلاسيكي",
+                    "value": "classic",
+                    "key": "pdp-layout-classic"
+                }
+            ]
+        },
+        {
             "type": "boolean",
             "icon": "sicon-toggle-off",
             "label": "إظهار مسار التنقل في صفحة المنتج",

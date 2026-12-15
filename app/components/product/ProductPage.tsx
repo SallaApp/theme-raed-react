@@ -1,63 +1,25 @@
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { SallaQuickOrder } from '@salla.sa/twilight-components-react/quick-order';
 import { SallaOffer } from '@salla.sa/twilight-components-react/offer';
-import { SallaComments } from '@salla.sa/twilight-components-react/comments';
 import { HookSlot } from '@salla.sa/twilight-theme-engine/hooks';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { useProduct } from '@salla.sa/twilight-theme-engine/hooks/useProduct';
-import { useComments } from '@salla.sa/twilight-theme-engine/hooks/useComments';
-import { Breadcrumb, RenderWhenVisible } from '@salla.sa/twilight-theme-engine/common';
+import { Breadcrumb } from '@salla.sa/twilight-theme-engine/common';
 import { PageBlocks } from '@salla.sa/twilight-theme-engine/home';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
+import type { BlockScope } from '@salla.sa/twilight-theme-engine/api/home';
 import type { ProductPageProps } from '@salla.sa/twilight-theme-engine/routes/product';
+import type { Product } from '@salla.sa/twilight-theme-engine/types';
 import { ProductGallery } from './ProductGallery';
 import { ProductDetails } from './ProductDetails';
 import { AddToCartForm } from './AddToCartForm';
 import { BlockHookSlot } from '../common';
-import { ProductsSlider } from '../home';
-
-/** Start the related fetch well before the section enters the viewport (CLS). */
-const BELOW_FOLD_ROOT_MARGIN = '800px 0px';
-
-/**
- * "Similar products" slider. A separate component (not inline in
- * `ProductPage`) so `relatedCount` lives *inside* the product's keyed
- * `<Fragment>` and resets for free on every product → product navigation,
- * instead of needing a `useEffect` to reset it by hand.
- */
-function RelatedProducts({ productId, title }: { productId: number; title: string }) {
-  // `null` until the related-products list resolves; `0` once we know there are
-  // none — then the lazy `<section>` / `.container` wrapper is dropped entirely
-  // rather than left empty in the DOM.
-  const [relatedCount, setRelatedCount] = useState<number | null>(null);
-
-  return (
-    <>
-      <HookSlot name="product:related.start" />
-      {/* Dropped once we know there are no related products, so no empty
-          `<section>` / `.container` is left behind. `estimatedHeight="0"`:
-          `RenderWhenVisible` never clears min-height, and a reserved 320px is
-          taller than the real ~174px mobile slider. Large `rootMargin` mounts
-          early so the fetch + growth happen below the viewport (where they
-          don't count as layout shift); the default 50px margin grew in-view. */}
-      {relatedCount !== 0 && (
-        <RenderWhenVisible rootMargin={BELOW_FOLD_ROOT_MARGIN} estimatedHeight="0px">
-          <div className="container">
-            <ProductsSlider
-              data={{
-                products: { source: 'related', source_value: productId },
-                title,
-                display_all_url: '',
-              }}
-              onResolve={setRelatedCount}
-            />
-          </div>
-        </RenderWhenVisible>
-      )}
-      <HookSlot name="product:related.end" />
-    </>
-  );
-}
+import { DesktopStickyBar } from './sections/DesktopStickyBar';
+import { ProductSectionsLayout } from './sections/ProductSectionsLayout';
+import { ProductReviews } from './sections/ReviewsSection';
+import { RelatedProducts } from './sections/RelatedSection';
+import { usePdpSections } from '../../hooks/usePdpSections';
+import { pdpLayoutOf } from '../../lib/pdpSections';
 
 /**
  * Theme fork of the engine `ProductPage` (wired in from
@@ -72,10 +34,9 @@ function RelatedProducts({ productId, title }: { productId: number; title: strin
  * Upgrade notes: `FORKS.md`.
  */
 export function ProductPage({ product: initialProduct, page }: ProductPageProps) {
-  const { theme, store } = useTwilight();
-  const { t } = useTranslation();
+  const { theme } = useTwilight();
   const { product } = useProduct(initialProduct);
-  const { commentsKey } = useComments();
+  const sectioned = pdpLayoutOf((theme?.settings as { pdp_layout?: unknown } | undefined)?.pdp_layout) === 'sections';
   const blockScope = useMemo(() => ({ product_id: product.id }), [product.id]);
 
   // The Twig storefront bootstraps `salla.config` with `user.can_comment`; the
@@ -105,6 +66,14 @@ export function ProductPage({ product: initialProduct, page }: ProductPageProps)
     }
   });
 
+  // Breadcrumb and the `product:start` hook, at the top of the page's container.
+  const head = (
+    <>
+      {theme?.settings?.product_show_breadcrumbs !== false && <Breadcrumb page={page} />}
+      <HookSlot name="product:start" />
+    </>
+  );
+
   return (
     // Keyed Fragment (not a wrapper <div>): remounts the whole subtree on a
     // product → product navigation so gallery / form state resets, without
@@ -118,10 +87,65 @@ export function ProductPage({ product: initialProduct, page }: ProductPageProps)
         scope={blockScope}
       />
 
-      <div className="container">
-        {theme?.settings?.product_show_breadcrumbs !== false && <Breadcrumb page={page} />}
+      {sectioned ? (
+        <SectionedBody
+          product={product}
+          initialProduct={initialProduct}
+          page={page}
+          scope={blockScope}
+          head={head}
+          stickyAddToCart={theme.settings.sticky_add_to_cart !== false}
+        />
+      ) : (
+        <ClassicBody
+          product={product}
+          initialProduct={initialProduct}
+          scope={blockScope}
+          head={head}
+        />
+      )}
 
-        <HookSlot name="product:start" />
+      <HookSlot name="product:end" />
+    </Fragment>
+  );
+}
+
+interface BodyProps {
+  product: Product;
+  initialProduct: Product;
+  scope: BlockScope;
+  head: ReactNode;
+}
+
+/**
+ * The page as theme editor sections (`pdp_layout`: sections): their order and
+ * fields come from what the merchant saved, over the theme defaults.
+ */
+function SectionedBody({
+  page,
+  head,
+  stickyAddToCart,
+  ...shared
+}: BodyProps & { page: ProductPageProps['page']; stickyAddToCart: boolean }) {
+  const sections = usePdpSections(shared.product.id);
+  // `contents`: a handle on the page for the sticky bar, with no box of its own.
+  const pageRef = useRef<HTMLDivElement>(null);
+  return (
+    <div ref={pageRef} className="contents">
+      <ProductSectionsLayout sections={sections} shared={{ ...shared, page }} head={head} />
+      <DesktopStickyBar product={shared.product} enabled={stickyAddToCart} pageRef={pageRef} />
+    </div>
+  );
+}
+
+/** The page as it was before sections (`pdp_layout`: classic). */
+function ClassicBody({ product, initialProduct, scope, head }: BodyProps) {
+  const { theme } = useTwilight();
+  const { t } = useTranslation();
+  return (
+    <>
+      <div className="container">
+        {head}
 
         <div className="flex flex-col items-start md:flex-row" id={`product-${product.id}`}>
           <ProductGallery product={product} />
@@ -142,7 +166,7 @@ export function ProductPage({ product: initialProduct, page }: ProductPageProps)
             <HookSlot name="product:single.form.end" />
             {/* Twig renders this hook and its merchant blocks after the form */}
             <HookSlot name="product:single.description.end" context={{ product }} />
-            <PageBlocks hook="product:single.description.end" scope={blockScope} />
+            <PageBlocks hook="product:single.description.end" scope={scope} />
 
             <SallaQuickOrder className="mt-5 md:-mb-2 block" />
           </div>
@@ -155,36 +179,16 @@ export function ProductPage({ product: initialProduct, page }: ProductPageProps)
       <BlockHookSlot
         name="product.single.before_customer_reviews"
         wrapper="s-before-reviews"
-        scope={blockScope}
+        scope={scope}
       />
 
-      {store.settings?.rating?.show_on_product && (
-        // `estimatedHeight="0"`: `RenderWhenVisible` hard-codes `min-height` on its
-        // wrapper section and never clears it, so the default 400px leaves an empty
-        // gap when the product has no reviews. Large `rootMargin` only — comments
-        // may be empty, so no reserved height. Comments size themselves once present.
-        // `hideWhenEmpty`: with no comments and no form (a guest on a store where
-        // visitors can't comment), the block hides instead of leaving its padded
-        // empty frame between the product and the footer.
-        <RenderWhenVisible
-          rootMargin={BELOW_FOLD_ROOT_MARGIN}
-          estimatedHeight="0px"
-          className="s-block--full-bg"
-        >
-          <SallaComments
-            key={commentsKey}
-            itemId={product.id}
-            type={'product' as never}
-            hideWhenEmpty
-          />
-        </RenderWhenVisible>
-      )}
+      <ProductReviews productId={product.id} />
 
       {/* App-block hook `product.single.before_product_recommendations` — between the reviews and related */}
       <BlockHookSlot
         name="product.single.before_product_recommendations"
         wrapper="s-before-related"
-        scope={blockScope}
+        scope={scope}
       />
 
       <RelatedProducts productId={product.id} title={t('pages.products.similar_products')} />
@@ -193,10 +197,8 @@ export function ProductPage({ product: initialProduct, page }: ProductPageProps)
       <BlockHookSlot
         name="product.single.after_product_recommendations"
         wrapper="s-after-related"
-        scope={blockScope}
+        scope={scope}
       />
-
-      <HookSlot name="product:end" />
-    </Fragment>
+    </>
   );
 }
