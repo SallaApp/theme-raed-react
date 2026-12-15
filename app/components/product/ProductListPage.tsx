@@ -27,6 +27,7 @@ import { useAppliedFilters } from '@salla.sa/twilight-theme-engine/routes/produc
 import type { ProductListFilters } from '@salla.sa/twilight-theme-engine/api/product';
 import { BlockHookSlot, BottomSheet } from '../common';
 import { useAppSafeAreaTop } from '../../hooks/useAppSafeAreaTop';
+import { useCategoryBreadcrumbPage } from '../../hooks/useCategoryBreadcrumbPage';
 import { useProductCardLayout } from '../../hooks/useProductCardLayout';
 import { useScrollDirection } from '../../hooks/useScrollDirection';
 import { dispatchProductsFetched } from '../../lib/productsFetched';
@@ -479,6 +480,10 @@ export function ProductListPage({
     [navigate, location.pathname, location.searchStr]
   );
 
+  const showBreadcrumbs = theme?.settings?.product_index_show_breadcrumbs !== false;
+  // A sub-category's trail with its parents, as Twig shows it.
+  const breadcrumbPage = useCategoryBreadcrumbPage(page, source, showBreadcrumbs);
+
   const listKey = source.value ?? source.type;
   // Merchant blocks go on category pages only, as in Twig; offers, search and brands get none.
   const blockScope = useMemo(
@@ -499,7 +504,7 @@ export function ProductListPage({
       className="container px-2.5 mb-10"
       data-source={isReorder ? 'reorder' : undefined}
     >
-      {theme?.settings?.product_index_show_breadcrumbs !== false && <Breadcrumb page={page} />}
+      {showBreadcrumbs && <Breadcrumb page={breadcrumbPage} />}
 
       {/* Twig `brands/single.twig` hooks around the brand header, for apps that target them */}
       {isBrand && <HookSlot name="brands:single.details.start" context={{ brand: source.entity }} />}
