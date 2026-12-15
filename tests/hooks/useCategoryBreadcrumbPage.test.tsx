@@ -40,7 +40,11 @@ function setup(source: ProductListLoaderData['source'], enabled = true) {
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   );
-  return renderHook(() => useCategoryBreadcrumbPage(page, source, enabled), { wrapper });
+  const hook = renderHook(() => useCategoryBreadcrumbPage(page, source, enabled), { wrapper });
+  /** Resolves once the tree query has settled with `status`. */
+  const settled = (status: 'success' | 'error') =>
+    waitFor(() => expect(client.getQueryState(['categories', 'list'])?.status).toBe(status));
+  return { ...hook, settled };
 }
 
 beforeEach(() => {
@@ -68,19 +72,17 @@ describe('useCategoryBreadcrumbPage', () => {
 
   it('keeps the loader page when the tree request fails', async () => {
     list.mockRejectedValue(new Error('down'));
-    const { result } = setup(categorySource);
+    const { result, settled } = setup(categorySource);
 
-    await waitFor(() => expect(list).toHaveBeenCalled());
-    await new Promise((r) => setTimeout(r, 0));
+    await settled('error');
     expect(result.current).toBe(page);
   });
 
   it('keeps the loader page for a root category', async () => {
     list.mockResolvedValue([root]);
-    const { result } = setup({ type: 'categories', value: '115352930' });
+    const { result, settled } = setup({ type: 'categories', value: '115352930' });
 
-    await waitFor(() => expect(list).toHaveBeenCalled());
-    await new Promise((r) => setTimeout(r, 0));
+    await settled('success');
     expect(result.current).toBe(page);
   });
 
