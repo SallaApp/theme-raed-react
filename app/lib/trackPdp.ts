@@ -6,7 +6,7 @@ export type PdpEvents = {
   sticky_atc_tapped: {
     product_id: number;
     device: 'desktop' | 'mobile';
-    price: Product['price'];
+    price: Product['sale_price'] | Product['price'];
     currency: string;
   };
 };
