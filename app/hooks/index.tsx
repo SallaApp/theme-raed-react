@@ -3,6 +3,7 @@ import { PageBlocks } from '@salla.sa/twilight-theme-engine/home';
 import type { BlockScope } from '@salla.sa/twilight-theme-engine/api/home';
 import type { Product } from '@salla.sa/twilight-theme-engine/types';
 import { AddProductToast } from '../components/cart';
+import { showsAddProductToast } from '../lib/addProductToast';
 import { DigitalFilesSettings } from '../components/product';
 
 /**
@@ -41,7 +42,7 @@ export function registerThemeHooks() {
     HookName.BODY_END,
     (context: HookContext) => {
       const { twilight } = context;
-      if (twilight?.theme?.settings?.enable_add_product_toast === false) return null;
+      if (!showsAddProductToast(twilight?.theme?.settings)) return null;
       return <AddProductToast />;
     },
     50
