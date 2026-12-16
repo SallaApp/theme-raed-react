@@ -12,12 +12,14 @@ import { PDP_SECTIONS_HOOK, resolvePdpSections, type PdpSection } from '../lib/p
  * them. Sections are store-wide; the product id only scopes the request the way the
  * editor's internal pages expect.
  */
-export function usePdpSections(productId: number | string): PdpSection[] {
+export function usePdpSections(productId: number | string): { sections: PdpSection[]; settled: boolean } {
   const scope = useMemo(() => ({ product_id: productId }), [productId]);
-  const { data } = useQuery({
+  const { data, isFetched } = useQuery({
     ...home.queries.blocks(PDP_SECTIONS_HOOK, scope),
     retry: 1,
     staleTime: 5 * 60 * 1000,
   });
-  return useMemo(() => resolvePdpSections(data ?? []), [data]);
+  const sections = useMemo(() => resolvePdpSections(data ?? []), [data]);
+  // `settled`: the saved sections arrived (or failed), so `sections` is final.
+  return { sections, settled: isFetched };
 }

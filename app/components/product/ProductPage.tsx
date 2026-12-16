@@ -14,6 +14,7 @@ import { ProductGallery } from './ProductGallery';
 import { ProductDetails } from './ProductDetails';
 import { AddToCartForm } from './AddToCartForm';
 import { BlockHookSlot } from '../common';
+import { PDP_SECTION_COMPONENTS } from './sections';
 import { DesktopStickyBar } from './sections/DesktopStickyBar';
 import { ProductSectionsLayout } from './sections/ProductSectionsLayout';
 import { ProductReviews } from './sections/ReviewsSection';
@@ -40,12 +41,14 @@ export function ProductPage({ product: initialProduct, page }: ProductPageProps)
   const sectioned = pdpLayoutOf((theme?.settings as { pdp_layout?: unknown } | undefined)?.pdp_layout) === 'sections';
   const blockScope = useMemo(() => ({ product_id: product.id }), [product.id]);
 
-  const stickyEnabled = theme?.settings?.sticky_add_to_cart !== false;
+  // The sectioned layout reports its own `pdp_viewed`, once its sections are known.
   useEffect(() => {
+    if (sectioned) return;
     trackPdp('pdp_viewed', {
       product_id: product.id,
-      layout: sectioned ? 'sections' : 'classic',
-      sticky_enabled: stickyEnabled,
+      layout: 'classic',
+      sticky_enabled: theme?.settings?.sticky_add_to_cart !== false,
+      sections: [],
     });
     // Once per product: the settings don't change while it is open.
   }, [product.id]);
@@ -138,7 +141,18 @@ function SectionedBody({
   stickyAddToCart,
   ...shared
 }: BodyProps & { page: ProductPageProps['page']; stickyAddToCart: boolean }) {
-  const sections = usePdpSections(shared.product.id);
+  const { sections, settled } = usePdpSections(shared.product.id);
+  const productId = shared.product.id;
+  useEffect(() => {
+    if (!settled) return;
+    trackPdp('pdp_viewed', {
+      product_id: productId,
+      layout: 'sections',
+      sticky_enabled: stickyAddToCart,
+      sections: sections.filter((s) => s.key in PDP_SECTION_COMPONENTS).map((s) => s.key),
+    });
+    // Once per product, when the saved sections arrived.
+  }, [productId, settled]);
   // `contents`: a handle on the page for the sticky bar, with no box of its own.
   const pageRef = useRef<HTMLDivElement>(null);
   return (
@@ -173,7 +187,7 @@ function ClassicBody({ product, initialProduct, scope, head }: BodyProps) {
             <HookSlot name="product:details.end" />
 
             <HookSlot name="product:single.form.start" />
-            <AddToCartForm product={product} stickyAddToCart={theme.settings.sticky_add_to_cart} />
+            <AddToCartForm product={product} stickyAddToCart={theme.settings.sticky_add_to_cart !== false} />
             <HookSlot name="product:single.form.end" />
             {/* Twig renders this hook and its merchant blocks after the form */}
             <HookSlot name="product:single.description.end" context={{ product }} />

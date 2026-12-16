@@ -1,4 +1,4 @@
-import { afterEach, describe, it, expect, vi } from 'vitest';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { render } from '@testing-library/react';
 import { ProductPage } from '../../../app/components/product/ProductPage';
 import { resolvePdpSections } from '../../../app/lib/pdpSections';
@@ -40,7 +40,7 @@ vi.mock('@salla.sa/twilight-theme-engine/providers', () => ({
 }));
 const saved = vi.hoisted(() => ({ blocks: [] as Record<string, unknown>[] }));
 vi.mock('../../../app/hooks/usePdpSections', () => ({
-  usePdpSections: () => resolvePdpSections(saved.blocks as never),
+  usePdpSections: () => ({ sections: resolvePdpSections(saved.blocks as never), settled: true }),
 }));
 vi.mock('../../../app/components/product/sections/DesktopStickyBar', () => ({
   DesktopStickyBar: ({ enabled }: { enabled: boolean }) =>
@@ -60,6 +60,12 @@ const shownSections = (container: HTMLElement) =>
   Array.from(container.querySelectorAll<HTMLElement>('[data-pdp-section]')).map(
     (el) => el.dataset.pdpSection
   );
+
+const dispatch = vi.fn();
+beforeEach(() => {
+  dispatch.mockClear();
+  (window as unknown as { salla: unknown }).salla = { onReady: () => Promise.resolve(), event: { dispatch } };
+});
 
 afterEach(() => {
   for (const key of Object.keys(themeSettings)) delete themeSettings[key];
@@ -103,6 +109,25 @@ describe('ProductPage layout', () => {
     expect(shownSections(container)).toEqual([]);
     expect(container.querySelector(`#product-${product.id}`)).not.toBeNull();
     expect(container.querySelector('[data-testid="desktop-sticky"]')).toBeNull();
+  });
+
+  it('reports the sections it draws in pdp_viewed, and treats an unsaved sticky setting as on', async () => {
+    saved.blocks = [{ path: 'product.reviews', id: 8, is_visible: false }];
+    render$();
+    await vi.waitFor(() => expect(dispatch).toHaveBeenCalledTimes(1));
+    expect(dispatch).toHaveBeenCalledWith('pdp_viewed', {
+      product_id: product.id,
+      layout: 'sections',
+      sticky_enabled: true,
+      sections: ['gallery', 'summary', 'purchase', 'offers', 'related'],
+    });
+  });
+
+  it('reports no sections for the classic layout', async () => {
+    themeSettings.pdp_layout = [{ value: 'classic' }];
+    render$();
+    await vi.waitFor(() => expect(dispatch).toHaveBeenCalledTimes(1));
+    expect(dispatch.mock.calls[0][1]).toMatchObject({ layout: 'classic', sections: [] });
   });
 
   it('has no desktop sticky bar when the merchant turned the sticky bar off', () => {
