@@ -3,6 +3,7 @@ import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { getActiveCurrency } from '@salla.sa/twilight-theme-engine/api/client';
 import type { Product } from '@salla.sa/twilight-theme-engine/types';
 import { PriceAmount } from '../PriceAmount';
+import { trackPdp } from '../../../lib/trackPdp';
 
 /** The page's product form and its add-to-cart button, as `AddToCartForm` draws them. */
 const FORM_SELECTOR = 'form.product-form';
@@ -105,7 +106,15 @@ export function DesktopStickyBar({
           type="button"
           className="btn btn--primary pdp-desktop-sticky__add"
           tabIndex={shown ? 0 : -1}
-          onClick={() => void submitProductForm(pageRef.current)}
+          onClick={() => {
+            trackPdp('sticky_atc_tapped', {
+              product_id: product.id,
+              device: 'desktop',
+              price: product.is_on_sale ? product.sale_price : product.price,
+              currency,
+            });
+            void submitProductForm(pageRef.current);
+          }}
         >
           {product.add_to_cart_label || t('pages.cart.add_to_cart')}
         </button>

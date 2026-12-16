@@ -17,6 +17,7 @@ import { useHydrated } from '../../hooks/useHydrated';
 import { usePriceBump } from '../../hooks/usePriceBump';
 import { ProductOptionsPanel, type PanelOption } from '../common/ProductOptionsPanel';
 import { PriceAmount } from './PriceAmount';
+import { trackPdp } from '../../lib/trackPdp';
 
 /** The web component's `type="submit"` path skips its own loader, so drive the
     inner `<salla-button>` spinner by hand. */
@@ -346,8 +347,21 @@ function StickyProductBar({
   // (`product.scss`). Not on `<html class="hydrated">`, which the Twig starter waited for:
   // only `<salla-quick-buy>` sets it, from inside this hidden bar, so the bar showed late or never.
   const visible = useHydrated();
+  // Phones only: from `md` up the bar sits inline and `DesktopStickyBar` is the sticky one.
+  const trackStickyTap = (e: React.MouseEvent) => {
+    if (!stickyAddToCart || product.is_out_of_stock || isQuickBuyClick(e)) return;
+    if (!(e.target as Element).closest('salla-add-product-button')) return;
+    if (!window.matchMedia?.('(max-width: 767px)').matches) return;
+    trackPdp('sticky_atc_tapped', {
+      product_id: product.id,
+      device: 'mobile',
+      price: product.is_on_sale ? product.sale_price : product.price,
+      currency: getActiveCurrency(product.currency),
+    });
+  };
   return (
     <section
+      onClick={trackStickyTap}
       className={`sticky-product-bar bg-transparent${soldOut ? ' sticky-product-bar--sold-out' : ''}${visible ? ' is-visible' : ''}`}
     >
       {/* Live price on the start side, quantity stepper on the end side

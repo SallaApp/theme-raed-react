@@ -1,0 +1,22 @@
+import type { Product } from '@salla.sa/twilight-theme-engine/types';
+
+/** Product page tracking events, as they go out on the SDK event bus. */
+export type PdpEvents = {
+  pdp_viewed: { product_id: number; layout: 'sections' | 'classic'; sticky_enabled: boolean };
+  sticky_atc_tapped: {
+    product_id: number;
+    device: 'desktop' | 'mobile';
+    price: Product['price'];
+    currency: string;
+  };
+};
+
+/**
+ * Sends a product page event once the SDK is ready. It reaches the warehouse only if
+ * `@salla.sa/analytics` has a handler for the name and the store opted into it.
+ */
+export function trackPdp<E extends keyof PdpEvents>(event: E, payload: PdpEvents[E]): void {
+  if (typeof window === 'undefined') return;
+  const salla = window.salla;
+  void Promise.resolve(salla?.onReady?.()).then(() => salla?.event?.dispatch?.(event, payload));
+}

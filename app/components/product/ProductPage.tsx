@@ -20,6 +20,7 @@ import { ProductReviews } from './sections/ReviewsSection';
 import { RelatedProducts } from './sections/RelatedSection';
 import { usePdpSections } from '../../hooks/usePdpSections';
 import { pdpLayoutOf } from '../../lib/pdpSections';
+import { trackPdp } from '../../lib/trackPdp';
 
 /**
  * Theme fork of the engine `ProductPage` (wired in from
@@ -38,6 +39,16 @@ export function ProductPage({ product: initialProduct, page }: ProductPageProps)
   const { product } = useProduct(initialProduct);
   const sectioned = pdpLayoutOf((theme?.settings as { pdp_layout?: unknown } | undefined)?.pdp_layout) === 'sections';
   const blockScope = useMemo(() => ({ product_id: product.id }), [product.id]);
+
+  const stickyEnabled = theme?.settings?.sticky_add_to_cart !== false;
+  useEffect(() => {
+    trackPdp('pdp_viewed', {
+      product_id: product.id,
+      layout: sectioned ? 'sections' : 'classic',
+      sticky_enabled: stickyEnabled,
+    });
+    // Once per product: the settings don't change while it is open.
+  }, [product.id]);
 
   // The Twig storefront bootstraps `salla.config` with `user.can_comment`; the
   // React SDK init doesn't, so it's `null` and `<salla-comment-form>` (and the
