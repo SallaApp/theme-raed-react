@@ -24,13 +24,35 @@ export function useMainButtonScrolledAway(
 
   useEffect(() => {
     if (!enabled || typeof IntersectionObserver === 'undefined') return;
-    const button = pageRef.current?.querySelector(`${FORM_SELECTOR} ${BUTTON_SELECTOR}`);
-    if (!button) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      setAway(!entry.isIntersecting && entry.boundingClientRect.top < 0);
-    });
-    observer.observe(button);
-    return () => observer.disconnect();
+    const page = pageRef.current;
+    if (!page) return;
+    // The bottom margin counts a button still below the screen as in view, so a jump
+    // from below it to past it is a change too, and reported.
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const { isIntersecting, boundingClientRect } = entries[entries.length - 1];
+        setAway(!isIntersecting && boundingClientRect.top < 0);
+      },
+      { rootMargin: '0px 0px 100000% 0px' }
+    );
+    // The button isn't in the server HTML and can be drawn again later (another
+    // variant, a section moved in the editor), so follow the one the page has now.
+    let button: Element | null = null;
+    const watch = () => {
+      const next = page.querySelector(`${FORM_SELECTOR} ${BUTTON_SELECTOR}`);
+      if (next === button) return;
+      button = next;
+      observer.disconnect();
+      if (button) observer.observe(button);
+      else setAway(false);
+    };
+    watch();
+    const mutations = new MutationObserver(watch);
+    mutations.observe(page, { childList: true, subtree: true });
+    return () => {
+      mutations.disconnect();
+      observer.disconnect();
+    };
   }, [pageRef, enabled]);
 
   return enabled && away;
