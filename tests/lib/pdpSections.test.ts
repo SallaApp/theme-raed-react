@@ -25,8 +25,8 @@ describe('resolvePdpSections', () => {
       { path: 'product.reviews', id: 14 },
     ]);
     const info = keys(sectionsIn(sections, 'info'));
-    // `delivery`, `savings` and `installments` follow `summary`, as they do by default.
-    expect(info).toEqual(['purchase', 'summary', 'delivery', 'savings', 'installments']);
+    // `installments` and `savings` follow `summary`, `delivery` follows `purchase`, as they do by default.
+    expect(info).toEqual(['purchase', 'delivery', 'summary', 'installments', 'savings']);
     expect(keys(sectionsIn(sections, 'full'))).toEqual(['details', 'offers', 'related', 'reviews']);
   });
 

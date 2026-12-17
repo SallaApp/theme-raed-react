@@ -2430,23 +2430,6 @@
             ]
         },
         {
-            "key": "516aa81e-e058-4d06-8b76-509844064564",
-            "title": {
-                "en": "Delivery & Shipping",
-                "ar": "التوصيل والشحن"
-            },
-            "icon": "sicon-shipping-fast",
-            "path": "product.delivery",
-            "fields": [
-                {
-                    "type": "static",
-                    "format": "description",
-                    "id": "static-desc",
-                    "value": "<div>موعد التوصيل وتقدّم الشحن المجاني. يختفي القسم إذا لم تتوفر بيانات. يمكنك إخفاءه أو تغيير ترتيبه بين الأقسام.</div>"
-                }
-            ]
-        },
-        {
             "key": "48c1f43f-2415-4b23-9c21-2a24eca66e75",
             "title": {
                 "en": "Purchase Options",
@@ -2460,6 +2443,23 @@
                     "format": "description",
                     "id": "static-desc",
                     "value": "<div>خيارات المنتج والكمية وزر الإضافة إلى السلة وطرق الدفع السريع. يمكنك إخفاء هذا القسم من صفحة المنتج أو تغيير ترتيبه بين الأقسام.</div>"
+                }
+            ]
+        },
+        {
+            "key": "516aa81e-e058-4d06-8b76-509844064564",
+            "title": {
+                "en": "Delivery & Shipping",
+                "ar": "التوصيل والشحن"
+            },
+            "icon": "sicon-shipping-fast",
+            "path": "product.delivery",
+            "fields": [
+                {
+                    "type": "static",
+                    "format": "description",
+                    "id": "static-desc",
+                    "value": "<div>موعد التوصيل وتقدّم الشحن المجاني. يختفي القسم إذا لم تتوفر بيانات. يمكنك إخفاءه أو تغيير ترتيبه بين الأقسام.</div>"
                 }
             ]
         },
