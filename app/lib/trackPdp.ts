@@ -15,6 +15,9 @@ export type PdpEvents = {
   rating_link_tapped: {
     product_id: number;
   };
+  delivery_info_viewed: {
+    product_id: number;
+  };
 };
 
 /**
