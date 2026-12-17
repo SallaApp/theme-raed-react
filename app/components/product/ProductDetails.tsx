@@ -5,7 +5,7 @@ import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { getActiveCurrency } from '@salla.sa/twilight-theme-engine/api/client';
 import { useWishlist } from '@salla.sa/twilight-theme-engine/hooks/useWishlist';
-import { Link, Image } from '@salla.sa/twilight-theme-engine/common';
+import { Link } from '@salla.sa/twilight-theme-engine/common';
 import { formatSallaPlural } from '@salla.sa/twilight-theme-engine/utils';
 import type { Product } from '@salla.sa/twilight-theme-engine/types';
 import { SallaRatingStars } from '@salla.sa/twilight-components-react/rating-stars';
@@ -15,6 +15,7 @@ import { useHydrated } from '../../hooks/useHydrated';
 import { useMobileViewport } from '../../hooks/useMobileViewport';
 import { youtubeFacades } from '../../lib/descriptionVideos';
 import { canSwitchScope } from '../../lib/storeSwitchers';
+import { trackPdp } from '../../lib/trackPdp';
 import { ProductMetadata } from './ProductMetadata';
 import { WishlistHeartButton } from './WishlistHeartButton';
 import { PriceAmount } from './PriceAmount';
@@ -34,9 +35,8 @@ interface ProductDetailsProps {
  * Differs from the engine version: the data-column blocks (title, SKU row,
  * availability, sold / remaining quantity) render flat: no `bg-white`, no
  * `rounded`, no card padding. The `.product-form` `gap` / element `mb`
- * classes control the vertical rhythm. The brand logo passes `objectFit="contain"`
- * to `<Image>` rather than an `object-contain` class, which the component's own
- * `object-cover` default overrides. Upgrade notes: `FORKS.md`.
+ * classes control the vertical rhythm. The brand is a text link (STD-18810 AC1),
+ * not the engine's logo image. Upgrade notes: `FORKS.md`.
  */
 export function ProductDetails({
   product,
@@ -57,18 +57,13 @@ export function ProductDetails({
       <HookSlot name={HookName.PRODUCT_DESCRIPTION_START} context={productHookContext} />
 
       {product.brand?.name && (
-        <div className="product-brand mb-5 w-12">
-          <Link className="brand-logo" to={product.brand.url || '#'} title={product.brand.name}>
-            <Image
-              className="max-h-full"
-              objectFit="contain"
-              src={product.brand.logo}
-              title={product.brand.name}
-              alt={product.brand.name}
-              aspectRatio="1/1"
-            />
-          </Link>
-        </div>
+        <Link
+          className="product-brand block mb-1 text-sm font-bold text-primary hover:underline"
+          to={product.brand.url || '#'}
+          title={product.brand.name}
+        >
+          {product.brand.name}
+        </Link>
       )}
 
       <div className="mb-2.5 flex items-start justify-between gap-4">
@@ -91,10 +86,17 @@ export function ProductDetails({
         </div>
       </div>
 
-      {product.rating && (
-        <div className="product-details__rating">
+      {product.rating && product.rating.count > 0 && (
+        <a
+          href="#pdp-reviews"
+          className="product-details__rating block mb-2.5 w-fit"
+          data-testid="pdp-rating-link"
+          onClick={() => {
+            trackPdp('rating_link_tapped', { product_id: Number(product.id) });
+          }}
+        >
           <SallaRatingStars value={product.rating.stars} reviews={product.rating.count} />
-        </div>
+        </a>
       )}
 
       {product.is_taxable && (
@@ -214,6 +216,15 @@ function ProductPrice({ product }: { product: Product }) {
   // The API converts the amounts but still labels them in the store's own currency.
   const priceCurrency = getActiveCurrency(product.currency);
 
+  // The API never sends a useful `discount_percentage`; derive both from the prices.
+  const saved =
+    product.is_on_sale && product.regular_price != null && product.sale_price != null
+      ? product.regular_price - product.sale_price
+      : 0;
+  const savedPercent = saved > 0 && product.regular_price
+    ? Math.round((saved / product.regular_price) * 100)
+    : 0;
+
   return (
     <div className="flex whitespace-nowrap gap-4 items-center mb-2.5">
       <div
@@ -226,6 +237,15 @@ function ProductPrice({ product }: { product: Product }) {
           <PriceAmount amount={product.regular_price} currency={priceCurrency} />
         </span>
       </div>
+      {saved > 0 && (
+        <span
+          className="text-red-800 bg-red-50 rounded px-2 py-0.5 text-sm font-bold"
+          data-testid="pdp-save-badge"
+        >
+          {t('pages.products.save')}{' '}
+          <PriceAmount amount={saved} currency={priceCurrency} /> ({savedPercent}%)
+        </span>
+      )}
       <div className={`gap-4 ${product.is_on_sale ? 'hidden' : 'flex'}`}>
         {/* A ternary, not `&&`: a starting price of 0 would print a stray "0". */}
         {product.starting_price ? <span>{t('pages.products.starting_price')}</span> : null}

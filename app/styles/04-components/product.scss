@@ -1188,3 +1188,39 @@ salla-quick-buy apple-pay-button {
   top: 0;
   z-index: 2;
 }
+
+/* ── Sectioned product page (`pdp_layout`: sections) ──────────────────────────
+   Each section draws in a `.pdp-section` frame (ProductSectionsLayout). One with
+   nothing to show leaves its frame empty: no frame, and no divider before it. */
+.pdp-section:empty {
+  display: none;
+}
+
+/* A divider only between two sections that both show something. */
+.pdp-area--info > .pdp-section:not(:empty) ~ .pdp-section:not(:empty) {
+  @apply mt-6 pt-6 border-t border-gray-200 dark:border-white/10;
+}
+
+/* Desktop: a bar pinned to the bottom of the screen once the main add-to-cart
+   button scrolls away (DesktopStickyBar). Phones keep `.sticky-product-bar`. */
+.pdp-desktop-sticky {
+  @apply fixed inset-x-0 bottom-0 z-[3] bg-surface shadow-[0_-2px_9px_0_rgba(0,0,0,0.06)];
+  transform: translateY(100%);
+  visibility: hidden;
+  transition:
+    transform 0.3s ease,
+    visibility 0s linear 0.3s;
+
+  &.is-visible {
+    transform: translateY(0);
+    visibility: visible;
+    transition: transform 0.3s ease;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pdp-desktop-sticky,
+  .pdp-desktop-sticky.is-visible {
+    transition: none;
+  }
+}
