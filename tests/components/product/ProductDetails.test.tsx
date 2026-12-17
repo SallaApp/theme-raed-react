@@ -339,8 +339,8 @@ describe('ProductDetails remaining quantity', () => {
   });
 });
 
-describe('ProductDetails brand logo', () => {
-  it('contains the logo instead of cropping it with the Image default cover', async () => {
+describe('ProductDetails brand', () => {
+  it('shows the brand name as a text link above the title', async () => {
     const { container } = render(
       <ProductDetails
         product={makeProduct({
@@ -349,13 +349,18 @@ describe('ProductDetails brand logo', () => {
       />
     );
 
-    const logo = await waitFor(() => {
-      const img = container.querySelector<HTMLImageElement>('.brand-logo img');
-      expect(img).toBeTruthy();
-      return img!;
+    const link = await waitFor(() => {
+      const el = container.querySelector<HTMLAnchorElement>('a.product-brand');
+      expect(el).toBeTruthy();
+      return el!;
     });
-    expect(logo.classList.contains('object-contain')).toBe(true);
-    expect(logo.classList.contains('object-cover')).toBe(false);
+    expect(link.textContent).toBe('Brand');
+    expect(link.getAttribute('href')).toBe('/brand');
+  });
+
+  it('shows no brand link when the product has no brand name', () => {
+    const { container } = render(<ProductDetails product={makeProduct({ brand: undefined })} />);
+    expect(container.querySelector('.product-brand')).toBeNull();
   });
 });
 
@@ -422,5 +427,65 @@ describe('ProductDetails read more', () => {
 
     expect(button.hasAttribute('inert')).toBe(true);
     expect(document.activeElement).toBe(container.querySelector('#more-content'));
+  });
+});
+
+describe('ProductDetails rating', () => {
+  it('links to the reviews section and fires rating_link_tapped on tap', async () => {
+    const dispatch = vi.fn();
+    (window as unknown as { salla: unknown }).salla = {
+      onReady: () => Promise.resolve(),
+      event: { dispatch },
+    };
+    const { container } = render(
+      <ProductDetails
+        product={makeProduct({ rating: { count: 4, stars: 4.5 } } as Partial<Product>)}
+      />
+    );
+
+    const link = container.querySelector<HTMLAnchorElement>('[data-testid="pdp-rating-link"]');
+    expect(link).toBeTruthy();
+    expect(link?.getAttribute('href')).toBe('#pdp-reviews');
+
+    fireEvent.click(link!);
+    // `trackPdp` dispatches after the SDK's onReady promise resolves.
+    await waitFor(() =>
+      expect(dispatch).toHaveBeenCalledWith('rating_link_tapped', { product_id: 266863684 })
+    );
+  });
+
+  it('shows nothing when there are no reviews', () => {
+    const { container } = render(
+      <ProductDetails product={makeProduct({ rating: { count: 0, stars: 0 } } as Partial<Product>)} />
+    );
+    expect(container.querySelector('[data-testid="pdp-rating-link"]')).toBeNull();
+  });
+});
+
+describe('ProductDetails sale price', () => {
+  it('shows a Save badge with the amount and percentage when discounted', () => {
+    const { container } = render(
+      <ProductDetails
+        product={makeProduct({
+          price: 750,
+          regular_price: 1000,
+          sale_price: 750,
+          is_on_sale: true,
+        } as Partial<Product>)}
+      />
+    );
+
+    const badge = container.querySelector<HTMLElement>('[data-testid="pdp-save-badge"]');
+    expect(badge?.textContent).toContain('pages.products.save');
+    // The amount saved (250) as a formatted price, and the derived percentage.
+    expect(badge?.textContent).toContain('250');
+    expect(badge?.textContent).toContain('25%');
+  });
+
+  it('shows no badge when the product is not on sale', () => {
+    const { container } = render(
+      <ProductDetails product={makeProduct({ price: 500, regular_price: 500, sale_price: 0 })} />
+    );
+    expect(container.querySelector('[data-testid="pdp-save-badge"]')).toBeNull();
   });
 });

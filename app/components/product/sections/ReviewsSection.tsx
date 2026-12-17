@@ -20,6 +20,8 @@ export function ProductReviews({ productId }: { productId: number }) {
       rootMargin={BELOW_FOLD_ROOT_MARGIN}
       estimatedHeight="0px"
       className="s-block--full-bg"
+      // Anchor the summary's rating link scrolls to (STD-18810 AC2).
+      id="pdp-reviews"
     >
       <SallaComments
         key={commentsKey}

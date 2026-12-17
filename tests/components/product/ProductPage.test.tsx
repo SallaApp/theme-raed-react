@@ -28,7 +28,9 @@ vi.mock('@salla.sa/twilight-theme-engine/hooks/useComments', () => ({
 }));
 vi.mock('@salla.sa/twilight-theme-engine/common', () => ({
   Breadcrumb: () => null,
-  RenderWhenVisible: ({ children }: { children: React.ReactNode }) => <section>{children}</section>,
+  RenderWhenVisible: ({ children, id }: { children: React.ReactNode; id?: string }) => (
+    <section id={id}>{children}</section>
+  ),
 }));
 vi.mock('@salla.sa/twilight-theme-engine/home', () => ({ PageBlocks: () => null }));
 const themeSettings: Record<string, unknown> = {};
@@ -145,5 +147,10 @@ describe('ProductPage reviews', () => {
     const comments = container.querySelector('.salla-comments');
     expect(comments?.getAttribute('data-item-id')).toBe(String(product.id));
     expect(comments?.getAttribute('data-hide-when-empty')).toBe('true');
+  });
+
+  it('gives the reviews block the anchor the summary rating link scrolls to', () => {
+    render$();
+    expect(document.querySelector('#pdp-reviews')).not.toBeNull();
   });
 });

@@ -12,6 +12,9 @@ export type PdpEvents = {
     price: Product['sale_price'] | Product['price'];
     currency: string;
   };
+  rating_link_tapped: {
+    product_id: number;
+  };
 };
 
 /**

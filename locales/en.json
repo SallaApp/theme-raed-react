@@ -74,6 +74,8 @@
   "blocks.product.in_stock": "In stock",
   "pages.products.barcode": "Barcode",
   "pages.products.play_video": "Play video",
+  "pages.products.save": "Save",
+  "pages.products.rating_reviews": "rating",
   "blocks.home.testimonials": "Customer reviews",
   "blocks.home.reviews_prev": "Previous",
   "blocks.home.reviews_next": "Next",
