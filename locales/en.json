@@ -102,5 +102,10 @@
   "blocks.order_options.subtitle": "Choose from the available options.",
   "blocks.order_options.continue": "Continue",
   "blocks.order_options.total": "Total",
-  "blocks.order_options.required_message": "Please fill in the required fields"
+  "blocks.order_options.required_message": "Please fill in the required fields",
+  "blocks.home.store_tabs.store": "Store",
+  "blocks.home.store_tabs.discounts": "Discounts",
+  "blocks.home.store_tabs.store_title": "Latest products",
+  "blocks.home.store_tabs.discounts_title": "Discounted products",
+  "blocks.home.store_tabs.no_more": "No more products to show"
 }
