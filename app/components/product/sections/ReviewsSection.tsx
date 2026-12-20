@@ -1,3 +1,5 @@
+import { SallaReviews } from '@salla.sa/twilight-components-react/reviews';
+import { SallaReviewsSummary } from '@salla.sa/twilight-components-react/reviews-summary';
 import { SallaComments } from '@salla.sa/twilight-components-react/comments';
 import { RenderWhenVisible } from '@salla.sa/twilight-theme-engine/common';
 import { useComments } from '@salla.sa/twilight-theme-engine/hooks/useComments';
@@ -33,6 +35,25 @@ export function ProductReviews({ productId }: { productId: number }) {
   );
 }
 
+/** What buyers rated this product: the score's breakdown, then their reviews. */
+function ProductRatings({ product }: { product: PdpSectionProps['product'] }) {
+  const { store } = useTwilight();
+  if (!store.settings?.rating?.show_on_product || !product.rating?.count) return null;
+  return (
+    <RenderWhenVisible rootMargin={BELOW_FOLD_ROOT_MARGIN} estimatedHeight="0px">
+      <div className="container pdp-ratings">
+        <SallaReviewsSummary itemId={product.id} />
+        <SallaReviews
+          source="products"
+          sourceValue={JSON.stringify([product.id])}
+          type="products"
+          limit={6}
+        />
+      </div>
+    </RenderWhenVisible>
+  );
+}
+
 /**
  * Reviews, after the merchant block hook the theme editor's canvas uses to find the
  * "customer reviews" part (`.s-before-reviews`).
@@ -46,6 +67,7 @@ export function ReviewsSection({ product, scope }: PdpSectionProps) {
         wrapper="s-before-reviews"
         scope={scope}
       />
+      <ProductRatings product={product} />
       <ProductReviews productId={product.id} />
     </>
   );

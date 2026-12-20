@@ -56,19 +56,34 @@ export function ProductDetails({
   const productHookContext = { product };
 
   const identifiers = designOrder ? (
-    (sku || barcode) && (
-      <div className="mb-2.5 flex flex-wrap gap-x-6 gap-y-1 text-sm text-gray-500" data-testid="pdp-identifiers">
-        {sku && (
-          <span>
-            {t('pages.products.sku')}: <span className="text-unicode text-gray-800">{sku}</span>
-          </span>
+    (product.category?.name || sku || barcode || product.weight) && (
+      <dl
+        className="mb-2.5 flex flex-wrap gap-x-6 gap-y-1 text-sm text-gray-500"
+        data-testid="pdp-identifiers"
+      >
+        {product.category?.name && (
+          <div className="flex gap-1">
+            <dt>{t('pages.products.category')}:</dt>
+            <dd>
+              <Link className="text-gray-800 underline" to={product.category.url || '#'}>
+                {product.category.name}
+              </Link>
+            </dd>
+          </div>
         )}
-        {barcode && (
-          <span>
-            {t('pages.products.barcode')}: <span className="text-unicode text-gray-800">{barcode}</span>
-          </span>
+        {[
+          ['barcode', barcode],
+          ['sku', sku],
+          ['weight', product.weight],
+        ].map(([key, value]) =>
+          value ? (
+            <div className="flex gap-1" key={key}>
+              <dt>{t(`pages.products.${key}`)}:</dt>
+              <dd className="text-unicode text-gray-800">{value}</dd>
+            </div>
+          ) : null
         )}
-      </div>
+      </dl>
     )
   ) : (
     <>
@@ -96,7 +111,7 @@ export function ProductDetails({
 
   const stock = (
     <>
-      <ProductQuantityInfo product={product} />
+      {designOrder ? <SoldAndLeft product={product} /> : <ProductQuantityInfo product={product} />}
 
       {!designOrder && identifiers}
 
@@ -129,6 +144,8 @@ export function ProductDetails({
           </div>
         </section>
       )}
+
+      {designOrder && <InStock product={product} />}
     </>
   );
 
@@ -136,7 +153,17 @@ export function ProductDetails({
     <>
       <HookSlot name={HookName.PRODUCT_DESCRIPTION_START} context={productHookContext} />
 
-      {product.brand?.name && (
+      {designOrder && product.brand?.logo && (
+        <img
+          className="pdp-brand-logo mb-2 h-8 w-8 rounded object-contain"
+          src={product.brand.logo}
+          alt={product.brand.name ?? ''}
+          width={32}
+          height={32}
+        />
+      )}
+
+      {!designOrder && product.brand?.name && (
         <Link
           className="product-brand block mb-1 text-sm font-bold text-primary hover:underline"
           to={product.brand.url || '#'}
@@ -167,6 +194,19 @@ export function ProductDetails({
       </div>
 
       {designOrder && identifiers}
+
+      {designOrder && product.brand?.name && (
+        <p className="mb-2.5 text-sm text-gray-500">
+          {t('pages.products.brand')}:{' '}
+          <Link
+            className="product-brand font-bold text-gray-800 underline"
+            to={product.brand.url || '#'}
+            title={product.brand.name}
+          >
+            {product.brand.name}
+          </Link>
+        </p>
+      )}
 
       {product.rating && product.rating.count > 0 && (
         <a
@@ -430,5 +470,48 @@ function ProductQuantityInfo({ product }: { product: Product }) {
           </div>
         ))}
     </div>
+  );
+}
+
+/** Units left at or under which the stock reads as limited. */
+const LOW_STOCK = 10;
+
+/** The redesign's sold count and low-stock warning, one line each. */
+function SoldAndLeft({ product }: { product: Product }) {
+  const { t } = useTranslation();
+  const sold = product.sold_quantity ?? 0;
+  const left = product.can_show_remained_quantity ? (product.quantity ?? 0) : 0;
+  const low = left > 0 && left <= LOW_STOCK && !product.is_out_of_stock;
+  if (!(sold > 0) && !low) return null;
+
+  return (
+    <div className="mb-2.5 space-y-1 text-sm" data-testid="pdp-sold">
+      {sold > 0 && (
+        <p className="text-gray-800">
+          <i className="sicon-fire rtl:ml-1.5 ltr:mr-1.5" aria-hidden="true" />
+          {t('pages.products.sold')}{' '}
+          <span>{formatSallaPlural(t('pages.products.sold_times'), sold)}</span>
+        </p>
+      )}
+      {low && (
+        <p className="font-bold text-red-800" data-testid="pdp-low-stock">
+          {t('pages.products.limited_quantity')} {left}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function InStock({ product }: { product: Product }) {
+  const { t } = useTranslation();
+  if (product.is_out_of_stock || !product.is_available) return null;
+  const left = product.can_show_remained_quantity ? (product.quantity ?? 0) : 0;
+
+  return (
+    <p className="mb-3 flex items-center gap-2 text-sm font-medium text-green-700" data-testid="pdp-in-stock">
+      <span className="h-2.5 w-2.5 rounded-full bg-green-600 ring-4 ring-green-100" aria-hidden="true" />
+      {t('blocks.product.in_stock')}
+      {left > 0 && <span>({left})</span>}
+    </p>
   );
 }

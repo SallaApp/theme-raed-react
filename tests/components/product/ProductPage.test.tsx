@@ -7,6 +7,11 @@ const product = { id: 1719486212, name: 'Part' };
 
 vi.mock('@salla.sa/twilight-components-react/quick-order', () => ({ SallaQuickOrder: () => null }));
 vi.mock('@salla.sa/twilight-components-react/offer', () => ({ SallaOffer: () => null }));
+vi.mock('@salla.sa/twilight-components-react/reviews', () => ({ SallaReviews: () => null }));
+vi.mock('@salla.sa/twilight-components-react/reviews-summary', () => ({
+  SallaReviewsSummary: () => null,
+}));
+vi.mock('@salla.sa/twilight-components-react/social-share', () => ({ SallaSocialShare: () => null }));
 vi.mock('@salla.sa/twilight-components-react/comments', () => ({
   SallaComments: ({ itemId, hideWhenEmpty }: { itemId: number; hideWhenEmpty?: boolean }) => (
     <div

@@ -579,7 +579,10 @@ export function AddToCartForm({
         <SallaMultipleBundleProduct bundleSections={JSON.stringify(product)} />
       )}
 
-      <WeightAndSizeGuideSection product={product} />
+      <WeightAndSizeGuideSection
+        // The redesign states the weight with the product's codes, above.
+        product={optionButtons ? { ...product, weight: null } : product}
+      />
 
       <AttachmentsSection
         product={product}

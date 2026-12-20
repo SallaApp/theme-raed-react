@@ -544,3 +544,27 @@ describe('ProductDetails tags', () => {
     expect(classic.container.querySelector('[data-testid="pdp-tags"]')).toBeNull();
   });
 });
+
+describe('ProductDetails redesign facts', () => {
+  const product = () =>
+    makeProduct({
+      category: { id: 1, name: 'Perfumes', url: '/c/1' },
+      brand: { id: 2, name: 'Abaq', url: '/b/2', logo: '/logo.png' },
+      weight: '0.4 kg',
+      sold_quantity: 0,
+      can_show_remained_quantity: true,
+      quantity: 8,
+      is_available: true,
+      is_out_of_stock: false,
+    } as Partial<Product>);
+
+  it('lists category and weight with the codes, the brand, and what is left', () => {
+    const { container, getByTestId } = render(<ProductDetails product={product()} designOrder />);
+    expect(getByTestId('pdp-identifiers').textContent).toContain('Perfumes');
+    expect(getByTestId('pdp-identifiers').textContent).toContain('0.4 kg');
+    expect(container.querySelector('.pdp-brand-logo')).not.toBeNull();
+    expect(getByTestId('pdp-low-stock').textContent).toContain('8');
+    expect(getByTestId('pdp-in-stock').textContent).toContain('(8)');
+  });
+});
+

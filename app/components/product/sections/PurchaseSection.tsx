@@ -1,9 +1,11 @@
+import { SallaSocialShare } from '@salla.sa/twilight-components-react/social-share';
 import { SallaQuickOrder } from '@salla.sa/twilight-components-react/quick-order';
 import { HookSlot } from '@salla.sa/twilight-theme-engine/hooks';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { PageBlocks } from '@salla.sa/twilight-theme-engine/home';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { AddToCartForm } from '../AddToCartForm';
+import { TopReview } from './TopReview';
 import type { PdpSectionProps } from './types';
 
 /** Options, quantity and the buy buttons (the phone's sticky bar is part of the form). */
@@ -23,6 +25,7 @@ export function PurchaseSection({ product, scope }: PdpSectionProps) {
         stickyAddToCart={theme.settings.sticky_add_to_cart !== false}
         optionButtons
       />
+      <TopReview product={product} />
       {securePayment && !product.is_out_of_stock ? (
         <ul className="pdp-trust" data-testid="pdp-trust">
           <li>
@@ -36,6 +39,10 @@ export function PurchaseSection({ product, scope }: PdpSectionProps) {
       <HookSlot name="product:single.description.end" context={{ product }} />
       <PageBlocks hook="product:single.description.end" scope={scope} />
       <SallaQuickOrder className="mt-5 md:-mb-2 block" />
+      <div className="pdp-share" data-testid="pdp-share">
+        <span>{t('pages.products.share_product')}</span>
+        <SallaSocialShare aria-label={t('pages.products.share_product')} />
+      </div>
     </>
   );
 }
