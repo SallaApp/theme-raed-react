@@ -464,7 +464,11 @@ export function AddToCartForm({
   giftingIntro,
   formStartSlot,
   formEndSlot,
-}: AddToCartFormProps) {
+  optionButtons,
+}: AddToCartFormProps & {
+  /** The redesign's options: buttons for up to six values, a dropdown beyond. */
+  optionButtons?: boolean;
+}) {
   const [activeCollapse, setActiveCollapse] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   // Replays the little pulse whenever the figures change (quantity / options).
@@ -565,6 +569,8 @@ export function AddToCartForm({
             ref={optionsRef}
             options={JSON.stringify(product.options)}
             product-id={product.id}
+            // Read once, as the element loads; an older component build keeps the dropdown.
+            {...(optionButtons ? { config: '{"single-option":{"type":"auto"}}' } : {})}
           />
         </ProductOptionsPanel>
       )}

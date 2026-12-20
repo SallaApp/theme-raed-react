@@ -18,7 +18,11 @@ export function PurchaseSection({ product, scope }: PdpSectionProps) {
   return (
     <>
       <HookSlot name="product:single.form.start" />
-      <AddToCartForm product={product} stickyAddToCart={theme.settings.sticky_add_to_cart !== false} />
+      <AddToCartForm
+        product={product}
+        stickyAddToCart={theme.settings.sticky_add_to_cart !== false}
+        optionButtons
+      />
       {securePayment && !product.is_out_of_stock ? (
         <ul className="pdp-trust" data-testid="pdp-trust">
           <li>

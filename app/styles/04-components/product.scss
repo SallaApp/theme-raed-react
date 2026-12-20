@@ -1278,7 +1278,8 @@ salla-quick-buy apple-pay-button {
 @media (min-width: 641px) {
   .pdp-area--info {
     /* Choices sit at the end of their row, in line with the quantity stepper. */
-    .s-product-options-option-content > [class*='-wrapper'] {
+    .s-product-options-option-content > [class*='-wrapper'],
+    .s-product-options-grid-mode {
       justify-content: flex-end;
     }
 
