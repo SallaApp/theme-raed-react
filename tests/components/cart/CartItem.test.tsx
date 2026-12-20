@@ -84,7 +84,7 @@ describe('CartItem quantity', () => {
     option.required = true;
     option.value = value;
     form.appendChild(option);
-    fireEvent.click(screen.getByLabelText('pages.products.quantity +'));
+    fireEvent.click(screen.getByLabelText('common.elements.increase_quantity'));
     act(() => void vi.advanceTimersByTime(400));
   }
 
@@ -159,7 +159,7 @@ describe('CartItem quantity', () => {
     const box = screen.getByLabelText<HTMLInputElement>('pages.products.quantity');
 
     fireEvent.change(box, { target: { value: '' } });
-    fireEvent.click(screen.getByLabelText('pages.products.quantity +'));
+    fireEvent.click(screen.getByLabelText('common.elements.increase_quantity'));
     await act(async () => void vi.advanceTimersByTime(400));
 
     expect(box.value).toBe('4');
@@ -198,6 +198,16 @@ describe('CartItem delete', () => {
   });
 
   const onDelete = () => act(async () => void (await removal.options!.onDelete()));
+
+  // "Quantity +" / "Quantity -" read as "Quantity" with default punctuation, the
+  // same as the box between them.
+  it('names the + and - buttons for what they do, apart from the quantity box', () => {
+    const { container } = render(<CartItem item={item} />);
+    const name = (selector: string) => container.querySelector(selector)?.getAttribute('aria-label');
+    expect(name('.s-quantity-input-increase-button')).toBe('common.elements.increase_quantity');
+    expect(name('.s-quantity-input-decrease-button')).toBe('common.elements.decrease_quantity');
+    expect(name('.s-quantity-input-input')).toBe('pages.products.quantity');
+  });
 
   it('the trash button asks the engine to remove the item', () => {
     render(<CartItem item={item} />);
@@ -242,7 +252,7 @@ describe('CartItem delete', () => {
   it('logged in: "-" at quantity 1 and typing 0 ask the engine to remove', () => {
     userState.isLoggedIn = true;
     render(<CartItem item={item} />);
-    fireEvent.click(screen.getByLabelText('pages.products.quantity -'));
+    fireEvent.click(screen.getByLabelText('common.elements.decrease_quantity'));
     const box = screen.getByLabelText('pages.products.quantity');
     fireEvent.change(box, { target: { value: '0' } });
     fireEvent.blur(box);
@@ -251,7 +261,7 @@ describe('CartItem delete', () => {
 
   it('guests: "-" at quantity 1 stays disabled', () => {
     render(<CartItem item={item} />);
-    const minus = screen.getByLabelText<HTMLButtonElement>('pages.products.quantity -');
+    const minus = screen.getByLabelText<HTMLButtonElement>('common.elements.decrease_quantity');
     expect(minus.disabled).toBe(true);
     fireEvent.click(minus);
     expect(removal.requestRemove).not.toHaveBeenCalled();
