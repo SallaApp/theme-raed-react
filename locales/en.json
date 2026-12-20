@@ -36,6 +36,8 @@
   "pages.thank_you.loyalty_points": "Loyalty points",
   "pages.thank_you.gifts_title": "Gifts you cannot miss 🎉",
   "common.titles.home": "Home",
+  "common.enable_javascript": "To get full functionality of this site you need to enable JavaScript.",
+  "common.enable_javascript_link": "To enable JavaScript on webpage",
   "common.titles.categories": "Categories",
   "common.titles.account": "Account",
   "common.titles.my_account": "My Account",
