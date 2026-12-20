@@ -9,6 +9,20 @@ import { trackPdp } from '../../../lib/trackPdp';
 const FORM_SELECTOR = 'form.product-form';
 const BUTTON_SELECTOR = 'salla-add-product-button';
 
+/** Apple's element, registered by the SDK script that draws the page's own button. */
+declare module 'react' {
+  // eslint-disable-next-line @typescript-eslint/no-namespace
+  namespace JSX {
+    interface IntrinsicElements {
+      'apple-pay-button': DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement> & {
+        buttonstyle?: string;
+        type?: string;
+        class?: string;
+      };
+    }
+  }
+}
+
 type ProductOptionsElement = HTMLElement & { validateAndScroll?: () => Promise<boolean> };
 
 /**
@@ -58,6 +72,36 @@ export function useMainButtonScrolledAway(
   return enabled && away;
 }
 
+/** The page's own express buttons: the SDK draws them inside `salla-add-product-button`. */
+const BUY_NOW_SELECTOR = `${FORM_SELECTOR} .s-add-product-button-buy-now button`;
+const APPLE_PAY_SELECTOR = `${FORM_SELECTOR} apple-pay-button`;
+
+/**
+ * Which express buttons the page offers. The bar mirrors them and presses the
+ * originals, so checkout, validation and tracking stay the widgets' own.
+ */
+function useExpressButtons(pageRef: RefObject<HTMLElement | null>, enabled: boolean) {
+  const [buttons, setButtons] = useState({ buyNow: '', applePay: false });
+
+  useEffect(() => {
+    const page = pageRef.current;
+    if (!enabled || !page) return;
+    const read = () => {
+      const buyNow = page.querySelector(BUY_NOW_SELECTOR)?.textContent?.trim() ?? '';
+      const applePay = Boolean(page.querySelector(APPLE_PAY_SELECTOR));
+      setButtons((now) =>
+        now.buyNow === buyNow && now.applePay === applePay ? now : { buyNow, applePay }
+      );
+    };
+    read();
+    const mutations = new MutationObserver(read);
+    mutations.observe(page, { childList: true, subtree: true });
+    return () => mutations.disconnect();
+  }, [pageRef, enabled]);
+
+  return buttons;
+}
+
 /**
  * Adds the product through the page's own form, so the options, quantity and
  * attachments the visitor picked go with it. A required option left empty stops it:
@@ -89,6 +133,9 @@ export function DesktopStickyBar({
   const { t } = useTranslation();
   const shown = useMainButtonScrolledAway(pageRef, enabled && !product.is_out_of_stock);
   const currency = getActiveCurrency(product.currency);
+  const express = useExpressButtons(pageRef, enabled);
+  const press = (selector: string) =>
+    pageRef.current?.querySelector<HTMLElement>(selector)?.click();
 
   if (!enabled) return null;
 
@@ -140,6 +187,25 @@ export function DesktopStickyBar({
         >
           {product.add_to_cart_label || t('pages.cart.add_to_cart')}
         </button>
+        {express.buyNow && !product.is_out_of_stock ? (
+          <button
+            type="button"
+            className="btn btn--outline-primary pdp-desktop-sticky__buy-now"
+            tabIndex={shown ? 0 : -1}
+            onClick={() => press(BUY_NOW_SELECTOR)}
+          >
+            {express.buyNow}
+          </button>
+        ) : null}
+        {express.applePay && !product.is_out_of_stock ? (
+          <apple-pay-button
+            class="pdp-desktop-sticky__apple-pay"
+            buttonstyle="black"
+            type="buy"
+            tabIndex={shown ? 0 : -1}
+            onClick={() => press(APPLE_PAY_SELECTOR)}
+          />
+        ) : null}
       </div>
     </div>
   );

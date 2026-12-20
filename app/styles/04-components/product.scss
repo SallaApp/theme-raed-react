@@ -1254,6 +1254,77 @@ salla-quick-buy apple-pay-button {
   }
 }
 
+/* Gifting as a compact card, as the other choices around it. */
+.pdp-area--info salla-gifting {
+  display: block;
+
+  .s-list-tile-item {
+    @apply flex items-center gap-3 rounded-xl border border-gray-200 px-4 py-3 dark:border-white/10;
+  }
+
+  h3 {
+    @apply m-0 text-sm font-bold;
+  }
+
+  .s-list-tile-item-subtitle {
+    @apply text-xs text-gray-500;
+  }
+
+  .s-gifting-widget-action.s-button-btn {
+    @apply min-h-0 border-0 bg-transparent p-0 text-sm underline;
+  }
+}
+
+@media (min-width: 641px) {
+  .pdp-area--info {
+    /* Choices sit at the end of their row, in line with the quantity stepper. */
+    .s-product-options-option-content > [class*='-wrapper'] {
+      justify-content: flex-end;
+    }
+
+    /* Quantity, then gifting, then the buy buttons: the bar's box steps aside so
+       the three can be ordered in the form's own column. */
+    .product-form {
+      gap: 1rem;
+    }
+
+    .sticky-product-bar {
+      display: contents;
+    }
+
+    .sticky-product-bar > * {
+      order: 3;
+      margin-top: 0;
+    }
+
+    .sticky-product-bar > .sticky-product-bar__quantity {
+      order: 1;
+      margin-bottom: 0;
+    }
+
+    .product-form > salla-gifting {
+      order: 2;
+      margin-top: 0;
+    }
+
+    /* Anything the form draws after the bar stays after the buttons. */
+    .product-form > salla-gifting ~ * {
+      order: 4;
+    }
+
+    salla-add-product-button {
+      margin-top: 0;
+    }
+  }
+}
+
+.pdp-desktop-sticky__apple-pay {
+  --apple-pay-button-width: 9rem;
+  --apple-pay-button-height: 40px;
+  --apple-pay-button-border-radius: var(--s-radius);
+  cursor: pointer;
+}
+
 /* Desktop: a bar pinned to the bottom of the screen once the main add-to-cart
    button scrolls away (DesktopStickyBar). Phones keep `.sticky-product-bar`. */
 .pdp-desktop-sticky {

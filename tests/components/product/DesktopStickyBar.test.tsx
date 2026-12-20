@@ -108,3 +108,32 @@ describe('submitProductForm', () => {
     expect(submit).not.toHaveBeenCalled();
   });
 });
+
+describe('DesktopStickyBar express buttons', () => {
+  const mount = () =>
+    render(<DesktopStickyBar product={product as never} enabled pageRef={{ current: document.body }} />);
+
+  it('offers neither when the page has none', () => {
+    const { container } = mount();
+    expect(container.querySelector('.pdp-desktop-sticky__buy-now')).toBeNull();
+    expect(container.querySelector('apple-pay-button')).toBeNull();
+  });
+
+  it("mirrors the page's buy now and Apple Pay, and presses the originals", () => {
+    document.body.innerHTML = `<form class="product-form"><salla-add-product-button>
+      <div class="s-add-product-button-buy-now"><button type="button">Buy now</button></div>
+      <apple-pay-button></apple-pay-button></salla-add-product-button></form>`;
+    const buyNow = vi.fn();
+    const applePay = vi.fn();
+    document.querySelector('.s-add-product-button-buy-now button')!.addEventListener('click', buyNow);
+    document.querySelector('form apple-pay-button')!.addEventListener('click', applePay);
+    const { container } = mount();
+
+    const proxy = container.querySelector<HTMLButtonElement>('.pdp-desktop-sticky__buy-now')!;
+    expect(proxy.textContent).toBe('Buy now');
+    act(() => proxy.click());
+    act(() => container.querySelector<HTMLElement>('apple-pay-button')!.click());
+    expect(buyNow).toHaveBeenCalledTimes(1);
+    expect(applePay).toHaveBeenCalledTimes(1);
+  });
+});
