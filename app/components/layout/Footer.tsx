@@ -395,7 +395,6 @@ export function Footer({ inSheet = false }: FooterProps = {}) {
       {!inSheet && <HookSlot name="footer:start" />}
 
       <div
-        aria-label="footer"
         className={`store-footer__inner border-b py-8 lg:py-16 ${
           isDark ? 'bg-[#1D1F1F] border-dashed border-white/10' : 'bg-transparent border-gray-200'
         }`}
