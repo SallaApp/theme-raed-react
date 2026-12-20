@@ -200,7 +200,21 @@ export function ProductDetails({
         <ProductMetadata className="mb-3 md:hidden" />
       )}
 
-      {!!product.tags?.length && showTags && (
+      {!!product.tags?.length && showTags && designOrder && (
+        <div className="mb-3 flex flex-wrap gap-2" data-testid="pdp-tags">
+          {product.tags.map((tag) => (
+            <Link
+              key={tag.name}
+              to={tag.url}
+              className="rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-600 hover:text-primary dark:bg-white/10"
+            >
+              #{tag.name}
+            </Link>
+          ))}
+        </div>
+      )}
+
+      {!!product.tags?.length && showTags && !designOrder && (
         <div className="mb-3">
           {product.tags.map((tag, index, tags) => (
             <Fragment key={tag.name}>

@@ -338,6 +338,7 @@ function StickyProductBar({
   // The storefront API sends the raw `status: 'out'` even when "notify me" is enabled; the
   // button only renders `<salla-product-availability>` for `out-and-notify` (the Twig
   // presenter and the product card map it the same way), so derive it here.
+  const { t } = useTranslation();
   const productStatus =
     product.status === 'out' && product.notify_availability?.channels?.length
       ? 'out-and-notify'
@@ -368,6 +369,10 @@ function StickyProductBar({
           (replaces the standalone price section and the "Quantity" label). */}
       <div className="sticky-product-bar__quantity center-between mb-5">
         <StickyPriceDisplay product={product} priceBump={priceBump} />
+        {/* Shown by the sectioned layout on wide screens, where the price is already above. */}
+        {!product.is_hidden_quantity && product.type !== 'booking' && !product.is_out_of_stock && (
+          <span className="pdp-quantity-label">{t('pages.products.quantity')}</span>
+        )}
         <StickyQuantityField product={product} />
       </div>
 

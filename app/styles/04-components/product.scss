@@ -1201,6 +1201,59 @@ salla-quick-buy apple-pay-button {
   @apply mt-6 pt-6 border-t border-gray-200 dark:border-white/10;
 }
 
+/* The delivery rows belong to the buy buttons above them: no divider between. */
+.pdp-area--info > .pdp-section:not(:empty) ~ .pdp-section--delivery:not(:empty) {
+  @apply mt-4 pt-0 border-t-0;
+}
+
+.pdp-quantity-label {
+  display: none;
+}
+
+/* Wide screens: the price is in the summary, so the row by the stepper reads
+   "Quantity", and the buy buttons share one row. Phones keep the floating bar. */
+@media (min-width: 641px) {
+  .pdp-area--info {
+    .sticky-product-bar__quantity .price-wrapper {
+      display: none;
+    }
+
+    .pdp-quantity-label {
+      display: inline;
+      @apply text-sm font-bold;
+    }
+
+    salla-add-product-button {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .s-add-product-button-main {
+      flex: 1 1 18rem;
+
+      > salla-button {
+        flex: 1 1 auto;
+      }
+
+      > .s-add-product-button-buy-now {
+        flex: 0 0 9rem;
+      }
+    }
+
+    salla-add-product-button > salla-quick-buy {
+      flex: 0 0 9rem;
+      width: 9rem;
+      margin: 0;
+    }
+
+    /* Apple's button carries its own top margin, which would drop it below the row. */
+    salla-add-product-button > salla-quick-buy apple-pay-button {
+      margin-top: 0;
+    }
+  }
+}
+
 /* Desktop: a bar pinned to the bottom of the screen once the main add-to-cart
    button scrolls away (DesktopStickyBar). Phones keep `.sticky-product-bar`. */
 .pdp-desktop-sticky {

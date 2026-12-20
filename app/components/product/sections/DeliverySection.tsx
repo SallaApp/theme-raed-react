@@ -79,13 +79,15 @@ export function DeliverySection({ product }: PdpSectionProps) {
   return (
     <div className="pdp-delivery text-sm" data-testid="pdp-delivery">
       {eta && (
-        <p className="pdp-delivery__eta flex items-center gap-2" data-testid="pdp-delivery-eta">
-          <i className="sicon-shipping-fast text-primary" aria-hidden="true" />
+        <p className="pdp-delivery__eta flex items-center gap-3" data-testid="pdp-delivery-eta">
+          <i className="sicon-calendar shrink-0 text-xl text-gray-800" aria-hidden="true" />
           {eta}
         </p>
       )}
       {free && (
-        <div className={`pdp-delivery__free${eta ? ' mt-3' : ''}`} data-testid="pdp-delivery-free-shipping">
+        <div className={`pdp-delivery__free flex items-start gap-3${eta ? ' mt-3' : ''}`} data-testid="pdp-delivery-free-shipping">
+          <i className="sicon-shipping-fast shrink-0 text-xl text-gray-800" aria-hidden="true" />
+          <div className="flex-1">
           {free.isFree ? (
             <p className="font-bold text-green-700">
               {t('pages.products.free_shipping_over')} <PriceAmount amount={minimum} currency={product.currency} />
@@ -101,6 +103,7 @@ export function DeliverySection({ product }: PdpSectionProps) {
               </div>
             </>
           )}
+          </div>
         </div>
       )}
     </div>

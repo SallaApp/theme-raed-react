@@ -532,3 +532,15 @@ describe('ProductDetails design order', () => {
     expect(before(container.querySelector('[data-testid="pdp-price"]')!, getByText('ABC-1'))).toBe(true);
   });
 });
+
+describe('ProductDetails tags', () => {
+  const product = () => makeProduct({ tags: [{ name: 'oud', url: '/t/oud' }] } as Partial<Product>);
+
+  it('draws tags as chips in the redesign and as links in the classic layout', () => {
+    const redesign = render(<ProductDetails product={product()} designOrder />);
+    expect(redesign.container.querySelector('[data-testid="pdp-tags"]')?.textContent).toBe('#oud');
+    redesign.unmount();
+    const classic = render(<ProductDetails product={product()} />);
+    expect(classic.container.querySelector('[data-testid="pdp-tags"]')).toBeNull();
+  });
+});
