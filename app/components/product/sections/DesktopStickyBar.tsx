@@ -111,7 +111,13 @@ export async function submitProductForm(page: ParentNode | null): Promise<boolea
   const form = page?.querySelector<HTMLFormElement>(FORM_SELECTOR);
   if (!form) return false;
   const options = form.querySelector<ProductOptionsElement>('salla-product-options');
-  if (options?.validateAndScroll && !(await options.validateAndScroll())) return false;
+  if (options?.validateAndScroll && !(await options.validateAndScroll())) {
+    trackPdp('add_to_cart_blocked', {
+      product_id: Number(new FormData(form).get('id')),
+      reason: 'required_option',
+    });
+    return false;
+  }
   form.requestSubmit();
   return true;
 }

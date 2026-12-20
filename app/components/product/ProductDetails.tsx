@@ -234,13 +234,16 @@ export function ProductDetails({
 
       <HookSlot name={HookName.PRODUCT_DESCRIPTION} context={productHookContext} />
 
-      <SallaInstallment
-        price={String(
-          typeof product.base_currency_price === 'object'
-            ? product.base_currency_price.amount
-            : product.base_currency_price
-        )}
-      />
+      {/* The sectioned layout draws installments in their own section. */}
+      {!designOrder && (
+        <SallaInstallment
+          price={String(
+            typeof product.base_currency_price === 'object'
+              ? product.base_currency_price.amount
+              : product.base_currency_price
+          )}
+        />
+      )}
     </>
   );
 }

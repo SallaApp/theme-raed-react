@@ -58,6 +58,39 @@ const handleQuickBuyClick = (e: React.MouseEvent<HTMLFormElement>) => {
   window.setTimeout(() => quickBuyPending.delete(form), 0);
 };
 
+// Forms whose add-to-cart was just pressed: a field that fails validation in the same
+// task is what stopped it. (Typing in a field also validates, and must not count.)
+const addPending = new WeakSet<HTMLFormElement>();
+
+const handleAddClick = (e: React.MouseEvent<HTMLFormElement>) => {
+  if (isQuickBuyClick(e) || !(e.target as Element).closest?.('salla-add-product-button')) return;
+  const form = e.currentTarget;
+  addPending.add(form);
+  window.setTimeout(() => addPending.delete(form), 0);
+};
+
+const handleInvalid = (e: React.FormEvent<HTMLFormElement>) => {
+  const form = e.currentTarget;
+  // Once per press, however many fields are empty.
+  if (!addPending.delete(form)) return;
+  const name = (e.target as HTMLInputElement).name ?? '';
+  trackPdp('add_to_cart_blocked', {
+    product_id: Number(new FormData(form).get('id')),
+    reason: name.startsWith('options[') ? 'required_option' : 'required_field',
+  });
+};
+
+const trackOption = (e: React.FormEvent<HTMLFormElement>) => {
+  const field = e.target as HTMLInputElement;
+  const option = /^options\[(\d+)\]/.exec(field.name ?? '');
+  if (!option) return;
+  trackPdp('option_selected', {
+    product_id: Number(new FormData(e.currentTarget).get('id')),
+    option_id: option[1],
+    value: field.value,
+  });
+};
+
 const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
   e.preventDefault();
   if (quickBuyPending.delete(e.currentTarget)) return;
@@ -71,6 +104,7 @@ const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
 };
 
 const handleChange = (e: React.FormEvent<HTMLFormElement>) => {
+  trackOption(e);
   const form = e.currentTarget;
   // Not reportValidity(): it focuses and scrolls to the first empty required option mid-edit.
   const isComplete = Array.from(form.elements).every(
@@ -507,7 +541,11 @@ export function AddToCartForm({
       className="form product-form mt-6 flex flex-col gap-8"
       encType="multipart/form-data"
       method="post"
-      onClickCapture={handleQuickBuyClick}
+      onClickCapture={(e) => {
+        handleQuickBuyClick(e);
+        handleAddClick(e);
+      }}
+      onInvalidCapture={handleInvalid}
       onSubmit={handleSubmit}
       onChange={handleChange}
     >

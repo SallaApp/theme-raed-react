@@ -1325,6 +1325,30 @@ salla-quick-buy apple-pay-button {
   cursor: pointer;
 }
 
+/* Savings and installment cards, in a row that scrolls sideways. */
+.pdp-cards {
+  @apply flex gap-3 overflow-x-auto pb-1;
+  scrollbar-width: none;
+}
+
+.pdp-card {
+  @apply shrink-0 rounded-xl border border-gray-200 px-4 py-3 text-start dark:border-white/10;
+  width: 13rem;
+}
+
+.pdp-trust {
+  @apply mt-4 flex flex-wrap gap-2 text-xs text-gray-600;
+
+  li {
+    @apply flex items-center gap-2 rounded-lg bg-gray-100 px-3 py-2 dark:bg-white/10;
+  }
+}
+
+/* Add to cart is the page's one filled button. */
+.pdp-area--info salla-quick-order .s-button-element:not(.s-button-wide) {
+  @apply border border-primary bg-transparent text-primary;
+}
+
 /* Desktop: a bar pinned to the bottom of the screen once the main add-to-cart
    button scrolls away (DesktopStickyBar). Phones keep `.sticky-product-bar`. */
 .pdp-desktop-sticky {

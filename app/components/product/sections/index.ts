@@ -1,10 +1,12 @@
 import type { PdpSectionKey } from '../../../lib/pdpSections';
 import { DeliverySection } from './DeliverySection';
 import { GallerySection } from './GallerySection';
+import { InstallmentsSection } from './InstallmentsSection';
 import { OffersSection } from './OffersSection';
 import { PurchaseSection } from './PurchaseSection';
 import { RelatedSection } from './RelatedSection';
 import { ReviewsSection } from './ReviewsSection';
+import { SavingsSection } from './SavingsSection';
 import { SummarySection } from './SummarySection';
 import type { PdpSectionComponent } from './types';
 
@@ -15,6 +17,8 @@ import type { PdpSectionComponent } from './types';
 export const PDP_SECTION_COMPONENTS: Partial<Record<PdpSectionKey, PdpSectionComponent>> = {
   gallery: GallerySection,
   summary: SummarySection,
+  installments: InstallmentsSection,
+  savings: SavingsSection,
   delivery: DeliverySection,
   purchase: PurchaseSection,
   offers: OffersSection,

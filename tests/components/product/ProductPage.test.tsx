@@ -80,6 +80,8 @@ describe('ProductPage layout', () => {
     expect(shownSections(container)).toEqual([
       'gallery',
       'summary',
+      'installments',
+      'savings',
       'purchase',
       'delivery',
       'offers',
@@ -101,7 +103,7 @@ describe('ProductPage layout', () => {
       { path: 'product.reviews', id: 8, is_visible: false },
     ];
     const { container } = render$();
-    expect(shownSections(container)).toEqual(['gallery', 'purchase', 'delivery', 'summary', 'offers', 'related']);
+    expect(shownSections(container)).toEqual(['gallery', 'purchase', 'delivery', 'summary', 'installments', 'savings', 'offers', 'related']);
     // A saved section carries its editor id, for the theme editor's canvas.
     expect(container.querySelector('[data-pdp-section="purchase"]')?.getAttribute('data-live-block')).toBe('5');
   });
@@ -122,7 +124,7 @@ describe('ProductPage layout', () => {
       product_id: product.id,
       layout: 'sections',
       sticky_enabled: true,
-      sections: ['gallery', 'summary', 'purchase', 'delivery', 'offers', 'related'],
+      sections: ['gallery', 'summary', 'installments', 'savings', 'purchase', 'delivery', 'offers', 'related'],
     });
   });
 

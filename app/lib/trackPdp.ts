@@ -18,6 +18,24 @@ export type PdpEvents = {
   delivery_info_viewed: {
     product_id: number;
   };
+  saving_card_tapped: {
+    product_id: number;
+    offer_id: number;
+    offer_type: string;
+  };
+  installment_card_tapped: {
+    product_id: number;
+    provider: string;
+  };
+  option_selected: {
+    product_id: number;
+    option_id: string;
+    value: string;
+  };
+  add_to_cart_blocked: {
+    product_id: number;
+    reason: 'required_option' | 'required_field';
+  };
 };
 
 /**

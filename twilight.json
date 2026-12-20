@@ -2430,6 +2430,40 @@
             ]
         },
         {
+            "key": "7ad171c7-0a49-418d-9247-aec46a1e51fa",
+            "title": {
+                "en": "Installments",
+                "ar": "خيارات التقسيط"
+            },
+            "icon": "sicon-credit-card",
+            "path": "product.installments",
+            "fields": [
+                {
+                    "type": "static",
+                    "format": "description",
+                    "id": "static-desc",
+                    "value": "<div>أقل قسط شهري ومزودو التقسيط المفعّلون. يمكنك إخفاء هذا القسم من صفحة المنتج أو تغيير ترتيبه بين الأقسام.</div>"
+                }
+            ]
+        },
+        {
+            "key": "2921a2a5-fccc-4d29-851b-8b54a8fc0e76",
+            "title": {
+                "en": "Ways to Save",
+                "ar": "طرق التوفير"
+            },
+            "icon": "sicon-special-discount",
+            "path": "product.savings",
+            "fields": [
+                {
+                    "type": "static",
+                    "format": "description",
+                    "id": "static-desc",
+                    "value": "<div>العروض المطبقة على المنتج وما توفره. يمكنك إخفاء هذا القسم من صفحة المنتج أو تغيير ترتيبه بين الأقسام.</div>"
+                }
+            ]
+        },
+        {
             "key": "48c1f43f-2415-4b23-9c21-2a24eca66e75",
             "title": {
                 "en": "Purchase Options",
