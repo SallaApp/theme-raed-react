@@ -162,7 +162,7 @@ function SectionedBody({
         sections={sections}
         shared={{ ...shared, page }}
         head={head}
-        infoEnd={sections.some((section) => section.key === 'purchase') && <PurchaseExtras />}
+        infoEnd={sections.some((section) => section.key === 'purchase') && <PurchaseExtras product={shared.product} />}
       />
       <DesktopStickyBar product={shared.product} enabled={stickyAddToCart} pageRef={pageRef} />
     </div>

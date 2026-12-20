@@ -3,6 +3,7 @@ import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { getActiveCurrency } from '@salla.sa/twilight-theme-engine/api/client';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { PriceAmount } from '../PriceAmount';
+import { useHydrated } from '../../../hooks/useHydrated';
 import { CardsRow } from './CardsRow';
 import { trackPdp } from '../../../lib/trackPdp';
 import type { PdpSectionProps } from './types';
@@ -11,6 +12,20 @@ import type { PdpSectionProps } from './types';
 const PAYMENTS: Record<string, number> = { tabby: 4, tamara: 4, mispay: 4, emkan: 5 };
 
 const money = (value: number) => value.toFixed(2).replace(/\.00$/, '');
+
+/** The provider's logo from Salla's asset CDN, which only the browser's SDK knows. */
+function ProviderLogo({ provider, name }: { provider: string; name: string }) {
+  const hydrated = useHydrated();
+  const salla = hydrated
+    ? (window.salla as unknown as { url?: { assetsCdn?: (path: string) => string } } | undefined)
+    : undefined;
+  const src = salla?.url?.assetsCdn?.(`images/payment/png/${provider}.png`);
+  return src ? (
+    <img className="pdp-card__logo" src={src} alt={name} loading="lazy" />
+  ) : (
+    <span className="text-sm font-bold">{name}</span>
+  );
+}
 
 /**
  * One card per installment provider the store enabled. A provider whose number of
@@ -90,9 +105,7 @@ export function InstallmentsSection({ product }: PdpSectionProps) {
             onClick={() => tap(provider)}
             data-testid="pdp-installment-card"
           >
-            <span className="text-sm font-bold">
-              {t(`pages.products.provider_${provider}`)}
-            </span>
+            <ProviderLogo provider={provider} name={t(`pages.products.provider_${provider}`)} />
             <span className="text-xs text-gray-500">{terms(provider)}</span>
           </button>
         ))}

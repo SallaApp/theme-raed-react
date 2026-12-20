@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { HookSlot } from '@salla.sa/twilight-theme-engine/hooks';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { Link, RenderWhenVisible } from '@salla.sa/twilight-theme-engine/common';
@@ -80,6 +81,40 @@ function BestSellers({ title }: { title: string }) {
   );
 }
 
+/** Ids of the products this browser opened before, as the SDK records them. */
+export function viewedProductIds(storeId: unknown, current: number): number[] {
+  try {
+    const stored = JSON.parse(window.localStorage.getItem(`s-viewed-products-${storeId}`) ?? '[]');
+    return (Array.isArray(stored) ? stored : [])
+      .map(Number)
+      .filter((id) => id > 0 && id !== Number(current))
+      .slice(0, 8);
+  } catch {
+    return [];
+  }
+}
+
+function RecentlyViewed({ productId, title }: { productId: number; title: string }) {
+  const { store } = useTwilight();
+  const [ids, setIds] = useState<number[]>([]);
+  // After mount: the list lives in the browser only.
+  useEffect(() => setIds(viewedProductIds(store?.id, productId)), [store?.id, productId]);
+  if (!ids.length) return null;
+  return (
+    <RenderWhenVisible rootMargin={BELOW_FOLD_ROOT_MARGIN} estimatedHeight="0px">
+      <div className="container" data-testid="pdp-recently-viewed">
+        <ProductsSlider
+          data={{
+            products: { source: 'selected', source_value: ids },
+            title,
+            display_all_url: '',
+          }}
+        />
+      </div>
+    </RenderWhenVisible>
+  );
+}
+
 /**
  * Similar products, between the merchant block hooks the theme editor's canvas uses
  * to find the "products recommendations" part (`.s-before-related`).
@@ -97,6 +132,7 @@ export function RelatedSection({ product, scope }: PdpSectionProps) {
       <AboutBrand brand={product.brand} />
       <RelatedProducts productId={product.id} title={t('pages.products.similar_products')} />
       <BestSellers title={t('pages.products.best_sellers')} />
+      <RecentlyViewed productId={product.id} title={t('pages.products.recently_viewed')} />
       {/* App-block hook `product.single.after_product_recommendations` */}
       <BlockHookSlot
         name="product.single.after_product_recommendations"

@@ -322,3 +322,76 @@
     @apply max-w-2xl;
   }
 }
+
+/* Over the bottom of the image, which is a square at the top of the column. */
+.pdp-media {
+  @apply pointer-events-none absolute inset-x-0 top-0 z-[3] flex items-end justify-between gap-2 p-3;
+  aspect-ratio: 1 / 1;
+
+  button {
+    @apply pointer-events-auto flex items-center gap-1.5 rounded-full bg-black/70 px-3 py-1.5 text-xs font-bold text-white;
+  }
+}
+
+.pdp-accordion {
+  @apply mt-6;
+
+  summary {
+    @apply flex cursor-pointer list-none items-center justify-between border-b border-gray-900 py-3 text-base font-bold dark:border-white/40;
+
+    &::after {
+      content: '+';
+      @apply text-xl font-normal;
+    }
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  &[open] summary::after {
+    content: '−';
+  }
+
+  dl > div {
+    @apply flex justify-between gap-4 py-2.5 text-sm;
+  }
+
+  dt {
+    @apply text-gray-500;
+  }
+
+  dd {
+    @apply m-0 font-medium;
+  }
+}
+
+.pdp-card__logo {
+  @apply h-5 w-auto object-contain;
+}
+
+.pdp-redeem {
+  @apply flex items-center justify-between gap-3 rounded-xl border border-gray-200 p-4 dark:border-white/10;
+
+  button {
+    @apply shrink-0 rounded-full border border-gray-200 px-4 py-2 text-sm font-medium dark:border-white/10;
+  }
+}
+
+/* The fields the shopper fills in, gathered by `<salla-product-options>`. */
+.pdp-area--info .s-product-options-card {
+  @apply mt-4 space-y-4 rounded-2xl border border-gray-200 px-4 py-3 dark:border-white/10;
+
+  summary {
+    @apply cursor-pointer text-sm font-bold;
+  }
+}
+
+/* "Frequently bought together", which the store's hook mounts under the form. */
+.pdp-area--info salla-bought-together .s-bought-together-entry {
+  @apply my-0 rounded-2xl border border-gray-200 bg-transparent p-4 dark:border-white/10;
+
+  .s-button-element {
+    @apply rounded-full;
+  }
+}

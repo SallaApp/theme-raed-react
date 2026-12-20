@@ -6,6 +6,7 @@ import { PageBlocks } from '@salla.sa/twilight-theme-engine/home';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { AddToCartForm } from '../AddToCartForm';
 import { TopReview } from './TopReview';
+import { RedeemCard } from './RedeemCard';
 import type { PdpSectionProps } from './types';
 
 /** Options, quantity and the buy buttons (the phone's sticky bar is part of the form). */
@@ -44,10 +45,11 @@ export function PurchaseSection({ product, scope }: PdpSectionProps) {
 }
 
 /** Quick order and share: the design puts them after the delivery rows. */
-export function PurchaseExtras() {
+export function PurchaseExtras({ product }: { product: PdpSectionProps['product'] }) {
   const { t } = useTranslation();
   return (
     <>
+      <RedeemCard product={product} />
       <SallaQuickOrder className="block" />
       <div className="pdp-share" data-testid="pdp-share">
         <span>{t('pages.products.share_product')}</span>
