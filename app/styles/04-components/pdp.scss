@@ -469,7 +469,7 @@
   @media (min-width: 1024px) {
     &--rated {
       display: grid;
-      grid-template-columns: 18rem minmax(0, 1fr);
+      grid-template-columns: 20rem minmax(0, 1fr);
       align-items: start;
       gap: 3rem;
     }
@@ -477,22 +477,121 @@
 }
 
 .pdp-rating-card {
-  @apply mb-6 flex flex-col gap-3 rounded-xl border border-gray-200 p-4 lg:sticky lg:top-20 lg:mb-0 dark:border-white/10;
+  @apply mb-6 flex flex-col gap-[18px] rounded-2xl border border-gray-200 p-6 lg:sticky lg:top-20 lg:mb-0 dark:border-white/10;
+}
 
-  .s-reviews-summary-layout {
-    @apply flex flex-col gap-3;
-  }
-
-  /* It sits with the written reviews. */
-  .s-reviews-summary-ai-summary {
-    display: none;
-  }
+.pdp-rating-card__top {
+  @apply flex flex-col items-start gap-1.5 text-sm;
 }
 
 .pdp-rating-card__score {
-  @apply text-5xl font-bold leading-none;
+  @apply text-[44px] font-bold leading-[48px];
+}
+
+.pdp-rating-card__bars {
+  @apply m-0 flex list-none flex-col gap-2 p-0;
+
+  li {
+    @apply flex items-center gap-2.5;
+  }
+
+  li > span:first-child {
+    @apply w-10 shrink-0 text-[13px] font-semibold;
+  }
+
+  li > span:last-child {
+    @apply w-9 shrink-0 text-end text-xs text-gray-600;
+  }
+
+  i {
+    @apply block h-full rounded-full bg-green-700;
+  }
+
+  li[data-stars='3'] i {
+    @apply bg-amber-500;
+  }
+
+  li[data-stars='2'] i,
+  li[data-stars='1'] i {
+    @apply bg-red-700;
+  }
+}
+
+.pdp-rating-card__track {
+  @apply h-1.5 flex-1 overflow-hidden rounded-full bg-gray-200 dark:bg-white/10;
+}
+
+.pdp-rating-card__factors {
+  @apply m-0 flex flex-col gap-1.5 border-t border-gray-200 pt-3.5 text-sm font-medium dark:border-white/10;
+
+  > div {
+    @apply flex items-center justify-between gap-2;
+  }
+
+  dd {
+    @apply m-0 flex items-center gap-1;
+
+    i {
+      @apply text-amber-500;
+    }
+  }
 }
 
 .pdp-rating-card__write {
-  @apply rounded-full border border-gray-900 px-4 py-2 text-sm font-bold dark:border-white/40;
+  @apply rounded-full border border-gray-900 px-4 py-2 text-sm font-medium dark:border-white/40;
+}
+
+/* One written review, as the design draws it. */
+.pdp-reviews .s-comments-product {
+  .s-comments-item {
+    @apply mb-5 pb-5;
+  }
+
+  .s-comments-item:not(:last-child) {
+    @apply border-b border-gray-200 dark:border-white/10;
+  }
+
+  .s-comments-item-avatar-img {
+    @apply h-10 w-10;
+  }
+
+  .s-comments-item-user-wrapper {
+    @apply w-full justify-between;
+  }
+
+  .s-comments-item-user-info-name,
+  .s-comments-item-user-info-name-with-margin {
+    @apply m-0 text-sm;
+  }
+
+  .s-comments-item-user-info .s-comments-flex {
+    @apply mt-0.5 text-xs text-gray-600;
+  }
+
+  /* The tick follows the words, black on the design. */
+  .s-comments-item-has-order-check-icon {
+    @apply order-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-gray-900 p-0.5 text-white;
+
+    svg {
+      @apply h-full w-full fill-current;
+    }
+  }
+
+  .s-comments-item-timestamp {
+    @apply text-xs text-gray-600 opacity-100;
+  }
+
+  .s-comments-item-content-container p {
+    @apply text-sm leading-5 text-gray-900 dark:text-gray-100;
+  }
+
+  salla-attachments {
+    img {
+      @apply h-[70px] w-20 rounded-xl border border-gray-200 object-cover dark:border-white/10;
+    }
+  }
+
+  .s-comments-item-like-btn .s-button-btn {
+    @apply mt-2 text-sm font-medium text-gray-900 #{!important};
+  }
 }

@@ -1,11 +1,9 @@
-import { SallaReviewsSummary } from '@salla.sa/twilight-components-react/reviews-summary';
 import { SallaComments } from '@salla.sa/twilight-components-react/comments';
-import { SallaRatingStars } from '@salla.sa/twilight-components-react/rating-stars';
 import { RenderWhenVisible } from '@salla.sa/twilight-theme-engine/common';
-import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { useComments } from '@salla.sa/twilight-theme-engine/hooks/useComments';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { BlockHookSlot } from '../../common';
+import { RatingCard } from './RatingCard';
 import { BELOW_FOLD_ROOT_MARGIN } from './RelatedSection';
 import type { PdpSectionProps } from './types';
 
@@ -33,32 +31,6 @@ export function ProductReviews({ productId }: { productId: number }) {
         hideWhenEmpty
       />
     </RenderWhenVisible>
-  );
-}
-
-/** The score beside the reviews, with the SDK's breakdown when the store shows one. */
-function RatingCard({ product }: { product: PdpSectionProps['product'] }) {
-  const { t } = useTranslation();
-  const { store } = useTwilight();
-  const rating = store.settings?.rating as { show_rating_summary?: boolean } | undefined;
-  const write = () =>
-    document.querySelector<HTMLTextAreaElement>('#pdp-reviews salla-comment-form textarea')?.focus();
-
-  return (
-    <aside className="pdp-rating-card" data-testid="pdp-rating-card">
-      <b className="text-lg">{t('pages.products.overall_rating')}</b>
-      {/* The SDK's summary draws the score itself when the store shows it. */}
-      {!rating?.show_rating_summary && (
-        <>
-          <span className="pdp-rating-card__score">{Number(product.rating!.stars).toFixed(1)}</span>
-          <SallaRatingStars value={product.rating!.stars} reviews={product.rating!.count} />
-        </>
-      )}
-      <SallaReviewsSummary itemId={product.id} />
-      <button type="button" className="pdp-rating-card__write" onClick={write}>
-        {t('pages.products.write_review')}
-      </button>
-    </aside>
   );
 }
 
