@@ -214,24 +214,29 @@ export function DesktopStickyBar({
           </p>
         </div>
         {quantity !== null && !product.is_out_of_stock ? (
-          <div className="pdp-desktop-sticky__quantity" data-testid="pdp-sticky-quantity">
-            <button
-              type="button"
-              tabIndex={shown ? 0 : -1}
-              aria-label={t('pages.products.increase_quantity')}
-              onClick={() => press(`${QUANTITY_SELECTOR} .s-quantity-input-increase-button`)}
-            >
-              +
-            </button>
-            <output>{quantity}</output>
-            <button
-              type="button"
-              tabIndex={shown ? 0 : -1}
-              aria-label={t('pages.products.decrease_quantity')}
-              onClick={() => press(`${QUANTITY_SELECTOR} .s-quantity-input-decrease-button`)}
-            >
-              −
-            </button>
+          // The SDK stepper's own classes, so it looks like the one in the form.
+          <div className="s-quantity-input shrink-0" data-testid="pdp-sticky-quantity">
+            <div className="s-quantity-input-container">
+              <button
+                type="button"
+                className="s-quantity-input-increase-button s-quantity-input-button"
+                tabIndex={shown ? 0 : -1}
+                aria-label={t('pages.products.increase_quantity')}
+                onClick={() => press(`${QUANTITY_SELECTOR} .s-quantity-input-increase-button`)}
+              >
+                <i className="sicon-add" aria-hidden="true" />
+              </button>
+              <output className="s-quantity-input-input">{quantity}</output>
+              <button
+                type="button"
+                className="s-quantity-input-decrease-button s-quantity-input-button"
+                tabIndex={shown ? 0 : -1}
+                aria-label={t('pages.products.decrease_quantity')}
+                onClick={() => press(`${QUANTITY_SELECTOR} .s-quantity-input-decrease-button`)}
+              >
+                <i className="sicon-minus" aria-hidden="true" />
+              </button>
+            </div>
           </div>
         ) : null}
         <button
