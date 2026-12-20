@@ -115,8 +115,11 @@ export const EnhancedSquareBanners = memo(function EnhancedSquareBanners({
           style={{ backgroundImage: `url(${banner.image})` }}
         >
           <article className="banner-entry__text text-with-border">
-            <h3 className="banner__title font-bold mb-1 leading-6">{banner.title}</h3>
-            <p className="banner__description">{banner.description}</p>
+            {/* An image-only banner gets no empty heading, as in the mosaic above. */}
+            {banner.title && (
+              <h3 className="banner__title font-bold mb-1 leading-6">{banner.title}</h3>
+            )}
+            {banner.description && <p className="banner__description">{banner.description}</p>}
           </article>
         </Link>
       ))}
