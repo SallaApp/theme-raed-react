@@ -69,7 +69,7 @@ describe('DeliverySection', () => {
     document.body.appendChild(qty);
     qty.value = '3';
     fireEvent.change(qty);
-    await waitFor(() => expect(screen.getByText('pages.products.free_shipping_on_product')).toBeTruthy());
+    await waitFor(() => expect(screen.getByTestId('pdp-delivery-free-shipping').textContent).toBe('pages.products.free_shipping_over 100'));
     qty.remove();
   });
 

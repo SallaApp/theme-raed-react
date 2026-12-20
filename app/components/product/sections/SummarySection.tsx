@@ -13,7 +13,7 @@ export function SummarySection({ product }: PdpSectionProps) {
   return (
     <>
       <HookSlot name="product:details.start" />
-      <ProductDetails product={product} showTags={theme.settings.show_tags} />
+      <ProductDetails product={product} showTags={theme.settings.show_tags} designOrder />
       <HookSlot name="product:details.end" />
     </>
   );

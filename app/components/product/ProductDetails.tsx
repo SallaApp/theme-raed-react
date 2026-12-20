@@ -27,6 +27,8 @@ interface ProductDetailsProps {
   /** Live barcode of the selected variant; defaults to `product.barcode`. */
   barcode?: string | null;
   showTags?: boolean;
+  /** The redesign's order (sectioned layout): SKU / barcode under the title, stock under the price. */
+  designOrder?: boolean;
 }
 
 /**
@@ -43,6 +45,7 @@ export function ProductDetails({
   sku = product.sku,
   barcode = product.barcode,
   showTags = true,
+  designOrder = false,
 }: ProductDetailsProps) {
   const { t } = useTranslation();
   const { store } = useTwilight();
@@ -51,6 +54,83 @@ export function ProductDetails({
 
   // Context for all product hooks - contains product data
   const productHookContext = { product };
+
+  const identifiers = designOrder ? (
+    (sku || barcode) && (
+      <div className="mb-2.5 flex flex-wrap gap-x-6 gap-y-1 text-sm text-gray-500" data-testid="pdp-identifiers">
+        {sku && (
+          <span>
+            {t('pages.products.sku')}: <span className="text-unicode text-gray-800">{sku}</span>
+          </span>
+        )}
+        {barcode && (
+          <span>
+            {t('pages.products.barcode')}: <span className="text-unicode text-gray-800">{barcode}</span>
+          </span>
+        )}
+      </div>
+    )
+  ) : (
+    <>
+      {sku && (
+        <div className="mb-4 flex justify-between sm:grid sm:grid-cols-3">
+          <div className="flex items-center">
+            <i className="sicon-barcode mx-1"></i>
+            {t('pages.products.sku')}
+          </div>
+          <div className="text-unicode">{sku}</div>
+        </div>
+      )}
+
+      {barcode && (
+        <div className="mb-4 flex justify-between sm:grid sm:grid-cols-3">
+          <div className="flex items-center">
+            <i className="sicon-barcode mx-1"></i>
+            {t('pages.products.barcode')}
+          </div>
+          <div className="text-unicode">{barcode}</div>
+        </div>
+      )}
+    </>
+  );
+
+  const stock = (
+    <>
+      <ProductQuantityInfo product={product} />
+
+      {!designOrder && identifiers}
+
+      {product.show_availability && canSwitchScope(store?.scope) && (
+        <section className="mb-5 last:mb-0">
+          <div className="center-between">
+            <span className="flex items-center text-base">
+              <span className="sicon-location rtl:ml-1 ltr:mr-1"></span>
+              <span className="inline-block">{t('pages.products.availability')}</span>
+            </span>
+            <div className="mt-1 sm:mt-0 sm:col-span-2 text-end">
+              <div className="flex rtl:space-x-reverse space-x-3">
+                {/* A button, not `href="#!"`: it opens the branch picker and leaves the URL
+                    and history alone. `with-arrow` turns the arrow to the right in LTR (`ltr.scss`). */}
+                <button
+                  type="button"
+                  onClick={() =>
+                    window.salla?.event?.dispatch('scopes::open', {
+                      mode: 'availability',
+                      product_id: String(product.id),
+                    })
+                  }
+                  className="group with-arrow text-primary flex items-center justify-center"
+                >
+                  <span>{t('pages.products.select_branch')}</span>
+                  <span className="sicon-keyboard_arrow_left ms-2 transition-transform rtl:group-hover:-translate-x-1 ltr:group-hover:translate-x-1"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+    </>
+  );
 
   return (
     <>
@@ -86,6 +166,8 @@ export function ProductDetails({
         </div>
       </div>
 
+      {designOrder && identifiers}
+
       {product.rating && product.rating.count > 0 && (
         <a
           href="#pdp-reviews"
@@ -105,6 +187,8 @@ export function ProductDetails({
       )}
 
       <ProductPrice product={product} />
+
+      {designOrder && stock}
 
       <ProductDescription product={product} />
 
@@ -132,57 +216,7 @@ export function ProductDetails({
         </div>
       )}
 
-      <ProductQuantityInfo product={product} />
-
-      {sku && (
-        <div className="mb-4 flex justify-between sm:grid sm:grid-cols-3">
-          <div className="flex items-center">
-            <i className="sicon-barcode mx-1"></i>
-            {t('pages.products.sku')}
-          </div>
-          <div className="text-unicode">{sku}</div>
-        </div>
-      )}
-
-      {barcode && (
-        <div className="mb-4 flex justify-between sm:grid sm:grid-cols-3">
-          <div className="flex items-center">
-            <i className="sicon-barcode mx-1"></i>
-            {t('pages.products.barcode')}
-          </div>
-          <div className="text-unicode">{barcode}</div>
-        </div>
-      )}
-
-      {product.show_availability && canSwitchScope(store?.scope) && (
-        <section className="mb-5 last:mb-0">
-          <div className="center-between">
-            <span className="flex items-center text-base">
-              <span className="sicon-location rtl:ml-1 ltr:mr-1"></span>
-              <span className="inline-block">{t('pages.products.availability')}</span>
-            </span>
-            <div className="mt-1 sm:mt-0 sm:col-span-2 text-end">
-              <div className="flex rtl:space-x-reverse space-x-3">
-                {/* A button, not `href="#!"`: it opens the branch picker and leaves the URL
-                    and history alone. `with-arrow` turns the arrow to the right in LTR (`ltr.scss`). */}
-                <button
-                  type="button"
-                  onClick={() =>
-                    window.salla?.event?.dispatch('scopes::open', {
-                      mode: 'availability',
-                      product_id: String(product.id),
-                    })
-                  }
-                  className="group with-arrow text-primary flex items-center justify-center"
-                >
-                  <span>{t('pages.products.select_branch')}</span>
-                  <span className="sicon-keyboard_arrow_left ms-2 transition-transform rtl:group-hover:-translate-x-1 ltr:group-hover:translate-x-1"></span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
+      {!designOrder && stock}
 
       <HookSlot name={HookName.PRODUCT_DESCRIPTION} context={productHookContext} />
 

@@ -514,3 +514,21 @@ describe('ProductDetails sale price', () => {
     expect(container.querySelector('[data-testid="pdp-save-badge"]')).toBeNull();
   });
 });
+
+describe('ProductDetails design order', () => {
+  const product = () => makeProduct({ sku: 'ABC-1', rating: { count: 3, stars: 5 } } as Partial<Product>);
+  const before = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+
+  it('puts the SKU above the rating and price in the redesign', () => {
+    const { container } = render(<ProductDetails product={product()} designOrder />);
+    const ids = container.querySelector('[data-testid="pdp-identifiers"]')!;
+    expect(ids.textContent).toContain('ABC-1');
+    expect(before(ids, container.querySelector('[data-testid="pdp-rating-link"]')!)).toBe(true);
+  });
+
+  it('keeps the SKU below the price in the classic layout', () => {
+    const { container, getByText } = render(<ProductDetails product={product()} />);
+    expect(container.querySelector('[data-testid="pdp-identifiers"]')).toBeNull();
+    expect(before(container.querySelector('[data-testid="pdp-price"]')!, getByText('ABC-1'))).toBe(true);
+  });
+});

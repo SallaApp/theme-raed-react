@@ -87,7 +87,9 @@ export function DeliverySection({ product }: PdpSectionProps) {
       {free && (
         <div className={`pdp-delivery__free${eta ? ' mt-3' : ''}`} data-testid="pdp-delivery-free-shipping">
           {free.isFree ? (
-            <p className="font-bold text-primary">{t('pages.products.free_shipping_on_product')}</p>
+            <p className="font-bold text-green-700">
+              {t('pages.products.free_shipping_over')} <PriceAmount amount={minimum} currency={product.currency} />
+            </p>
           ) : (
             <>
               <p>
