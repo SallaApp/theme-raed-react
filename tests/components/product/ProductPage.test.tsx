@@ -54,7 +54,9 @@ vi.mock('../../../app/components/product/sections/DesktopStickyBar', () => ({
     enabled ? <div data-testid="desktop-sticky" /> : null,
 }));
 vi.mock('../../../app/components/product/ProductGallery', () => ({ ProductGallery: () => null }));
-vi.mock('../../../app/components/product/ProductDetails', () => ({ ProductDetails: () => null }));
+vi.mock('../../../app/components/product/ProductDetails', () => ({
+  ProductDetails: ({ afterPrice }: { afterPrice?: React.ReactNode }) => <>{afterPrice}</>,
+}));
 vi.mock('../../../app/components/product/AddToCartForm', () => ({ AddToCartForm: () => null }));
 vi.mock('../../../app/components/common', () => ({
   BlockHookSlot: ({ wrapper }: { wrapper: string }) => <div className={wrapper} />,

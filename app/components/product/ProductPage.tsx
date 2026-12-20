@@ -17,6 +17,7 @@ import { BlockHookSlot } from '../common';
 import { PDP_SECTION_COMPONENTS } from './sections';
 import { DesktopStickyBar } from './sections/DesktopStickyBar';
 import { ProductSectionsLayout } from './sections/ProductSectionsLayout';
+import { PurchaseExtras } from './sections/PurchaseSection';
 import { ProductReviews } from './sections/ReviewsSection';
 import { RelatedProducts } from './sections/RelatedSection';
 import { usePdpSections } from '../../hooks/usePdpSections';
@@ -157,7 +158,12 @@ function SectionedBody({
   const pageRef = useRef<HTMLDivElement>(null);
   return (
     <div ref={pageRef} className="contents">
-      <ProductSectionsLayout sections={sections} shared={{ ...shared, page }} head={head} />
+      <ProductSectionsLayout
+        sections={sections}
+        shared={{ ...shared, page }}
+        head={head}
+        infoEnd={sections.some((section) => section.key === 'purchase') && <PurchaseExtras />}
+      />
       <DesktopStickyBar product={shared.product} enabled={stickyAddToCart} pageRef={pageRef} />
     </div>
   );

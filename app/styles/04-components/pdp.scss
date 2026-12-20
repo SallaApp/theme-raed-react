@@ -1,0 +1,324 @@
+/* ── Sectioned product page (`pdp_layout`: sections) ──────────────────────────
+   Each section draws in a `.pdp-section` frame (ProductSectionsLayout). One with
+   nothing to show leaves its frame empty: no frame, and no divider before it. */
+.pdp-section:empty {
+  display: none;
+}
+
+.pdp-quantity-label {
+  display: none;
+}
+
+/* Wide screens: the price is in the summary, so the row by the stepper reads
+   "Quantity", and the buy buttons share one row. Phones keep the floating bar. */
+@media (min-width: 641px) {
+  .pdp-area--info {
+    .sticky-product-bar__quantity .price-wrapper {
+      display: none;
+    }
+
+    .pdp-quantity-label {
+      display: inline;
+      @apply text-sm font-bold;
+    }
+
+    salla-add-product-button {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .s-add-product-button-main {
+      flex: 1 1 18rem;
+
+      > salla-button {
+        flex: 1 1 auto;
+      }
+
+      > .s-add-product-button-buy-now {
+        flex: 0 0 9rem;
+      }
+    }
+
+    salla-add-product-button > salla-quick-buy {
+      flex: 0 0 9rem;
+      width: 9rem;
+      margin: 0;
+    }
+
+    /* Apple's button carries its own top margin, which would drop it below the row. */
+    salla-add-product-button > salla-quick-buy apple-pay-button {
+      margin-top: 0;
+    }
+  }
+}
+
+.pdp-desktop-sticky__apple-pay {
+  --apple-pay-button-width: 9rem;
+  --apple-pay-button-height: 40px;
+  --apple-pay-button-border-radius: var(--s-radius);
+  cursor: pointer;
+}
+
+/* Desktop: a bar pinned to the bottom of the screen once the main add-to-cart
+   button scrolls away (DesktopStickyBar). Phones keep `.sticky-product-bar`. */
+.pdp-desktop-sticky {
+  @apply fixed inset-x-0 bottom-0 z-[3] bg-surface shadow-[0_-2px_9px_0_rgba(0,0,0,0.06)];
+  transform: translateY(100%);
+  visibility: hidden;
+  transition:
+    transform 0.3s ease,
+    visibility 0s linear 0.3s;
+
+  &.is-visible {
+    transform: translateY(0);
+    visibility: visible;
+    transition: transform 0.3s ease;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pdp-desktop-sticky,
+  .pdp-desktop-sticky.is-visible {
+    transition: none;
+  }
+}
+
+/* ── Look (sizes and spacing measured from the approved design) ───────────── */
+@media (min-width: 768px) {
+  .pdp-grid .product-gallery {
+    margin-inline-end: 3rem;
+  }
+}
+
+.pdp-area--info {
+  @apply flex flex-col gap-4;
+}
+
+/* Gallery: rounded image, a pill badge, six thumbnails to a row. */
+.pdp-grid {
+  .details-slider .s-slider-container {
+    @apply overflow-hidden rounded-xl;
+  }
+
+  .details-slider .promotion-title {
+    @apply rounded-full px-3 py-1 text-xs font-bold;
+  }
+
+  @media (min-width: 768px) {
+    .s-slider-thumbs .swiper-wrapper {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 0.625rem;
+      transform: none !important;
+    }
+
+    .s-slider-thumbs .swiper-slide {
+      width: auto !important;
+      height: auto !important;
+      margin: 0 !important;
+      @apply aspect-square overflow-hidden rounded-lg;
+    }
+  }
+}
+
+/* Summary */
+.pdp-section--summary {
+  .product-details__title-actions {
+    @apply gap-2;
+
+    .btn--wishlist,
+    salla-social-share .s-social-share-btn {
+      @apply h-9 w-9 min-w-0 rounded-full border border-gray-200 p-0 dark:border-white/10;
+    }
+  }
+
+  h1 {
+    @apply text-2xl leading-8;
+  }
+
+  .product__description {
+    @apply mb-3 text-base leading-6 text-gray-600;
+
+    article {
+      @apply py-0 leading-6;
+    }
+
+    #btn-show-more {
+      @apply mt-1 text-sm font-medium text-gray-900 underline dark:text-white;
+    }
+  }
+
+  .pdp-after-price {
+    @apply mb-4 flex flex-col gap-3;
+  }
+}
+
+/* Savings and installment cards, in a row that scrolls sideways. */
+.pdp-row__head {
+  @apply mb-2 flex items-center justify-between gap-3 text-sm;
+
+  h2 {
+    @apply m-0 flex items-center gap-2 text-sm font-normal;
+  }
+}
+
+.pdp-row__arrows {
+  @apply flex gap-2;
+
+  button {
+    @apply flex h-7 w-7 items-center justify-center rounded-full border border-gray-200 dark:border-white/10;
+  }
+}
+
+.pdp-cards {
+  @apply flex gap-2 overflow-x-auto;
+  scrollbar-width: none;
+}
+
+.pdp-card {
+  @apply flex shrink-0 flex-col items-start gap-0.5 rounded-lg border border-gray-200 px-3 py-2.5 text-start dark:border-white/10;
+  width: 13.625rem;
+
+  .pdp-card__more {
+    @apply text-xs underline;
+  }
+}
+
+/* Options: the name on its own line, rounded choices under it. */
+.pdp-area--info {
+  .s-product-options-option {
+    display: block;
+  }
+
+  .s-product-options-option-label {
+    @apply mb-2.5 block text-sm font-medium;
+  }
+
+  .s-product-options-grid-mode {
+    @apply mb-0 gap-2;
+  }
+
+  .s-product-options-grid-mode input + div,
+  .s-product-options-grid-mode-span {
+    @apply min-h-0 rounded-xl border-gray-200 px-4 py-1.5 text-sm font-medium dark:border-white/10;
+  }
+
+  .s-product-options-grid-mode input:checked + div {
+    border-color: currentColor;
+    background: rgba(var(--color-primary-rgb), 0.12);
+  }
+
+  /* Attachments and the size guide. */
+  .product-form .btn-tab {
+    @apply rounded-full border border-gray-200 px-4 py-2 text-sm dark:border-white/10;
+  }
+
+  /* Quantity: a pill with a filled plus. */
+  salla-quantity-input .s-quantity-input-container {
+    @apply gap-1 rounded-full border border-gray-200 p-1 dark:border-white/10;
+  }
+
+  salla-quantity-input .s-quantity-input-button {
+    @apply h-8 w-8 rounded-full border-0;
+  }
+
+  salla-quantity-input .s-quantity-input-increase-button {
+    @apply bg-primary text-primary-reverse;
+  }
+
+  salla-quantity-input .s-quantity-input-decrease-button {
+    @apply bg-gray-100 dark:bg-white/10;
+  }
+
+  salla-quantity-input .s-quantity-input-input {
+    @apply border-0 bg-transparent;
+  }
+
+  salla-gifting {
+    display: block;
+
+    .s-list-tile-item {
+      @apply flex items-center gap-3 rounded-xl border border-gray-200 px-4 py-3 dark:border-white/10;
+    }
+
+    h3 {
+      @apply m-0 text-sm font-bold;
+    }
+
+    .s-list-tile-item-subtitle {
+      @apply text-xs text-gray-500;
+    }
+
+    .s-gifting-widget-action.s-button-btn {
+      @apply min-h-0 border-0 bg-transparent p-0 text-sm underline;
+    }
+  }
+
+  /* Buy buttons: pills, add to cart the only filled one. */
+  salla-add-product-button .s-button-element,
+  salla-quick-order .s-button-element {
+    @apply rounded-full;
+  }
+
+  apple-pay-button {
+    --apple-pay-button-border-radius: 999px;
+  }
+
+  salla-quick-order .s-button-element:not(.s-button-wide) {
+    @apply border border-primary bg-transparent text-primary;
+  }
+}
+
+/* Under the buttons: quote, reassurance rows, delivery. */
+.pdp-quote {
+  @apply mt-4 block space-y-0.5 rounded-xl border border-gray-200 px-3.5 py-3 dark:border-white/10;
+}
+
+.pdp-trust {
+  @apply mt-4 space-y-3 text-sm;
+
+  li {
+    @apply flex items-center gap-2;
+
+    i {
+      @apply w-6 shrink-0 text-center text-xl;
+    }
+  }
+}
+
+.pdp-section--delivery .pdp-delivery {
+  @apply -mt-1;
+}
+
+/* The last blocks of the column: quick order and share. */
+.pdp-area--info {
+  salla-quick-order .s-quick-order-container {
+    @apply m-0 rounded-xl bg-gray-50 px-4 py-3 dark:bg-white/5 #{!important};
+  }
+
+  salla-quick-order h3 {
+    @apply text-sm font-bold;
+  }
+
+  salla-quick-order p {
+    @apply text-xs text-gray-500;
+  }
+}
+
+.pdp-share {
+  @apply flex items-center justify-between gap-3 text-sm text-gray-600;
+}
+
+/* Below the columns */
+.pdp-ratings {
+  @apply mb-8;
+}
+
+.pdp-brand {
+  @apply my-10 flex flex-col items-center gap-3 text-center;
+
+  p {
+    @apply max-w-2xl;
+  }
+}

@@ -38,7 +38,17 @@ export function PurchaseSection({ product, scope }: PdpSectionProps) {
       {/* Twig renders this hook and its merchant blocks after the form */}
       <HookSlot name="product:single.description.end" context={{ product }} />
       <PageBlocks hook="product:single.description.end" scope={scope} />
-      <SallaQuickOrder className="mt-5 md:-mb-2 block" />
+
+    </>
+  );
+}
+
+/** Quick order and share: the design puts them after the delivery rows. */
+export function PurchaseExtras() {
+  const { t } = useTranslation();
+  return (
+    <>
+      <SallaQuickOrder className="block" />
       <div className="pdp-share" data-testid="pdp-share">
         <span>{t('pages.products.share_product')}</span>
         <SallaSocialShare aria-label={t('pages.products.share_product')} />

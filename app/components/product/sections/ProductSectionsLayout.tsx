@@ -14,10 +14,12 @@ function SectionFrame({
   section,
   shared,
   className,
+  afterPrice,
 }: {
   section: PdpSection;
   shared: SharedProps;
   className?: string;
+  afterPrice?: ReactNode;
 }) {
   const Section = PDP_SECTION_COMPONENTS[section.key];
   if (!Section) return null;
@@ -27,7 +29,7 @@ function SectionFrame({
       data-pdp-section={section.key}
       {...(section.id ? { 'data-live-block': section.id } : {})}
     >
-      <Section {...shared} config={section.config} />
+      <Section {...shared} config={section.config} afterPrice={afterPrice} />
     </div>
   );
 }
@@ -57,6 +59,39 @@ function Area({
       ))}
     </div>
   );
+}
+
+/** Sections the design draws under the price when they follow the summary. */
+const UNDER_PRICE = new Set(['installments', 'savings']);
+
+function InfoSections({
+  sections,
+  shared,
+}: {
+  sections: readonly PdpSection[];
+  shared: SharedProps;
+}) {
+  const summary = sections.findIndex((section) => section.key === 'summary');
+  let end = summary + 1;
+  while (summary >= 0 && UNDER_PRICE.has(sections[end]?.key)) end++;
+  const nested = summary >= 0 ? sections.slice(summary + 1, end) : [];
+
+  return sections
+    .filter((section) => !nested.includes(section))
+    .map((section) => (
+      <SectionFrame
+        key={section.key}
+        section={section}
+        shared={shared}
+        afterPrice={
+          section.key === 'summary' && nested.length
+            ? nested.map((child) => (
+                <SectionFrame key={child.key} section={child} shared={shared} />
+              ))
+            : undefined
+        }
+      />
+    ));
 }
 
 /**
@@ -102,9 +137,7 @@ export function ProductSectionsLayout({
           />
           <div className="main-content pdp-area pdp-area--info md:sticky md:overflow-hidden md:top-24 w-full md:w-2/4 md:pb-16">
             {infoStart}
-            {sectionsIn(sections, 'info').map((section) => (
-              <SectionFrame key={section.key} section={section} shared={shared} />
-            ))}
+            <InfoSections sections={sectionsIn(sections, 'info')} shared={shared} />
             {infoEnd}
           </div>
         </div>

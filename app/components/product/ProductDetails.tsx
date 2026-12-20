@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Fragment, useRef, useState, type MouseEvent } from 'react';
 import { HookSlot } from '@salla.sa/twilight-theme-engine/hooks';
 import { HookName } from '@salla.sa/twilight-theme-engine/types/hooks';
@@ -29,6 +30,8 @@ interface ProductDetailsProps {
   showTags?: boolean;
   /** The redesign's order (sectioned layout): SKU / barcode under the title, stock under the price. */
   designOrder?: boolean;
+  /** Drawn right under the price (redesign only). */
+  afterPrice?: ReactNode;
 }
 
 /**
@@ -46,6 +49,7 @@ export function ProductDetails({
   barcode = product.barcode,
   showTags = true,
   designOrder = false,
+  afterPrice,
 }: ProductDetailsProps) {
   const { t } = useTranslation();
   const { store } = useTwilight();
@@ -115,7 +119,26 @@ export function ProductDetails({
 
       {!designOrder && identifiers}
 
-      {product.show_availability && canSwitchScope(store?.scope) && (
+      {designOrder && product.show_availability && canSwitchScope(store?.scope) && (
+        <p className="mb-2.5 flex items-center gap-2 text-sm" data-testid="pdp-branches">
+          <span className="sicon-location" aria-hidden="true" />
+          {t('pages.products.availability')}
+          <button
+            type="button"
+            className="underline"
+            onClick={() =>
+              window.salla?.event?.dispatch('scopes::open', {
+                mode: 'availability',
+                product_id: String(product.id),
+              })
+            }
+          >
+            {t('pages.products.select_branch')}
+          </button>
+        </p>
+      )}
+
+      {!designOrder && product.show_availability && canSwitchScope(store?.scope) && (
         <section className="mb-5 last:mb-0">
           <div className="center-between">
             <span className="flex items-center text-base">
@@ -227,6 +250,8 @@ export function ProductDetails({
       )}
 
       <ProductPrice product={product} />
+
+      {designOrder && afterPrice && <div className="pdp-after-price">{afterPrice}</div>}
 
       {designOrder && stock}
 

@@ -5,6 +5,8 @@ import type { Product } from '@salla.sa/twilight-theme-engine/types';
 
 /** What every product page section is drawn from. */
 export interface PdpSectionProps {
+  /** Sections drawn right under the summary's price (installments, savings). */
+  afterPrice?: import('react').ReactNode;
   /** The live product: price, stock and SKU follow the selected options. */
   product: Product;
   /** The product as the page loaded it (the header keeps its unit price, as on Twig). */

@@ -3,6 +3,7 @@ import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { getActiveCurrency } from '@salla.sa/twilight-theme-engine/api/client';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { PriceAmount } from '../PriceAmount';
+import { CardsRow } from './CardsRow';
 import { trackPdp } from '../../../lib/trackPdp';
 import type { PdpSectionProps } from './types';
 
@@ -68,12 +69,19 @@ export function InstallmentsSection({ product }: PdpSectionProps) {
 
   return (
     <div className="pdp-installments" data-testid="pdp-installments">
-      <h2 className="mb-3 text-sm font-bold">
-        {t('pages.products.pay_from')}{' '}
-        <PriceAmount amount={money(lowest)} currency={currency} />
-        {t('pages.products.per_month')} · {providers.length} {t('pages.products.payment_options')}
-      </h2>
-      <div className="pdp-cards">
+      <CardsRow
+        icon="sicon-creditcard"
+        title={
+          <>
+            {t('pages.products.pay_from')}{' '}
+            <b>
+              <PriceAmount amount={money(lowest)} currency={currency} />
+              {t('pages.products.per_month')}
+            </b>{' '}
+            · {providers.length} {t('pages.products.payment_options')}
+          </>
+        }
+      >
         {providers.map((provider) => (
           <button
             key={provider}
@@ -82,13 +90,13 @@ export function InstallmentsSection({ product }: PdpSectionProps) {
             onClick={() => tap(provider)}
             data-testid="pdp-installment-card"
           >
-            <span className="block text-sm font-bold">
+            <span className="text-sm font-bold">
               {t(`pages.products.provider_${provider}`)}
             </span>
-            <span className="block text-xs text-gray-500">{terms(provider)}</span>
+            <span className="text-xs text-gray-500">{terms(provider)}</span>
           </button>
         ))}
-      </div>
+      </CardsRow>
     </div>
   );
 }

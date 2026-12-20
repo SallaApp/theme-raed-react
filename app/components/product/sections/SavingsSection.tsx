@@ -3,6 +3,7 @@ import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { getActiveCurrency } from '@salla.sa/twilight-theme-engine/api/client';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { PriceAmount } from '../PriceAmount';
+import { CardsRow } from './CardsRow';
 import { offerSaving, type ProductOffer } from '../../../lib/offerSaving';
 import { trackPdp } from '../../../lib/trackPdp';
 import type { PdpSectionProps } from './types';
@@ -69,10 +70,17 @@ export function SavingsSection({ product }: PdpSectionProps) {
 
   return (
     <div className="pdp-savings" data-testid="pdp-savings">
-      <h2 className="mb-3 text-sm font-bold">
-        {offers.length} {t('pages.products.ways_to_save')}
-      </h2>
-      <div className="pdp-cards">
+      <CardsRow
+        icon="sicon-tag"
+        title={
+          <>
+            <b>
+              {offers.length} {t('pages.products.ways_to_save_short')}
+            </b>{' '}
+            {t('pages.products.on_this_product')}
+          </>
+        }
+      >
         {offers.map((offer) => {
           const saving = offerSaving(offer, price, currency === product.currency);
           return (
@@ -94,7 +102,7 @@ export function SavingsSection({ product }: PdpSectionProps) {
             </button>
           );
         })}
-      </div>
+      </CardsRow>
     </div>
   );
 }
