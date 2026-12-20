@@ -127,8 +127,9 @@
   .product-details__title-actions {
     @apply gap-2;
 
+    /* The class is on the `salla-button` too: a border there draws a second ring. */
     .btn--wishlist,
-    salla-social-share .s-social-share-btn {
+    salla-social-share button.s-social-share-btn {
       @apply h-9 w-9 min-w-0 rounded-full border border-gray-200 p-0 dark:border-white/10;
     }
   }
@@ -394,4 +395,89 @@
   .s-button-element {
     @apply rounded-full;
   }
+}
+
+.pdp-desktop-sticky__quantity {
+  @apply flex items-center gap-1 rounded-full border border-gray-200 p-1 dark:border-white/10;
+
+  button {
+    @apply flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 text-lg dark:bg-white/10;
+  }
+
+  output {
+    @apply min-w-8 text-center font-bold;
+  }
+}
+
+.pdp-desktop-sticky__buy-now {
+  @apply gap-2;
+}
+
+/* Reviews: the rating card beside the written ones, with the form after the list. */
+.pdp-reviews {
+  @apply my-10;
+
+  .s-comments-container {
+    @apply flex flex-col px-0;
+  }
+
+  .s-comments-header {
+    @apply order-1 mt-0;
+  }
+
+  .s-comments-container > div:not([class]),
+  .s-infinite-scroll-wrapper,
+  .s-comments-placeholder {
+    @apply order-2;
+  }
+
+  salla-comment-form {
+    @apply order-3 mt-6 block;
+  }
+
+  .s-comments-placeholder {
+    @apply py-6;
+  }
+
+  /* The card has the score; only the AI summary stays with the list. */
+  salla-comments salla-reviews-summary {
+    @apply order-1 mt-0 block;
+
+    .s-reviews-summary-layout > :not(.s-reviews-summary-ai-summary) {
+      display: none;
+    }
+
+    &:not(:has(.s-reviews-summary-ai-summary)) {
+      display: none;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    &--rated {
+      display: grid;
+      grid-template-columns: 16rem minmax(0, 1fr);
+      align-items: start;
+      gap: 2rem;
+    }
+  }
+}
+
+.pdp-rating-card {
+  @apply mb-6 flex flex-col gap-3 rounded-xl border border-gray-200 p-4 lg:mb-0 dark:border-white/10;
+
+  .s-reviews-summary-ai-summary {
+    display: none;
+  }
+
+  .s-reviews-summary-layout {
+    @apply flex flex-col gap-3;
+  }
+}
+
+.pdp-rating-card__score {
+  @apply text-5xl font-bold leading-none;
+}
+
+.pdp-rating-card__write {
+  @apply rounded-full border border-gray-900 px-4 py-2 text-sm font-bold dark:border-white/40;
 }

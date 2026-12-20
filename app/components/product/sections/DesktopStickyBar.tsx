@@ -76,6 +76,41 @@ export function useMainButtonScrolledAway(
 const BUY_NOW_SELECTOR = `${FORM_SELECTOR} .s-add-product-button-buy-now button`;
 const APPLE_PAY_SELECTOR = `${FORM_SELECTOR} apple-pay-button`;
 
+/** A button's wording without its icon, whose SVG `<title>` would read as text. */
+function labelOf(button: Element | null): string {
+  if (!button) return '';
+  const copy = button.cloneNode(true) as Element;
+  copy.querySelectorAll('svg').forEach((icon) => icon.remove());
+  return copy.textContent?.trim() ?? '';
+}
+
+const QUANTITY_SELECTOR = `${FORM_SELECTOR} salla-quantity-input`;
+
+/** The form's quantity, when it has a stepper: the bar shows it and presses its buttons. */
+function useFormQuantity(pageRef: RefObject<HTMLElement | null>, enabled: boolean) {
+  const [quantity, setQuantity] = useState<string | null>(null);
+
+  useEffect(() => {
+    const page = pageRef.current;
+    if (!enabled || !page) return;
+    const read = () =>
+      setQuantity(page.querySelector<HTMLInputElement>(`${QUANTITY_SELECTOR} input`)?.value ?? null);
+    read();
+    const mutations = new MutationObserver(read);
+    mutations.observe(page, { childList: true, subtree: true });
+    // The stepper reports a new value with these; neither shows up as a mutation.
+    page.addEventListener('change', read);
+    page.addEventListener('input', read);
+    return () => {
+      mutations.disconnect();
+      page.removeEventListener('change', read);
+      page.removeEventListener('input', read);
+    };
+  }, [pageRef, enabled]);
+
+  return quantity;
+}
+
 /**
  * Which express buttons the page offers. The bar mirrors them and presses the
  * originals, so checkout, validation and tracking stay the widgets' own.
@@ -87,7 +122,7 @@ function useExpressButtons(pageRef: RefObject<HTMLElement | null>, enabled: bool
     const page = pageRef.current;
     if (!enabled || !page) return;
     const read = () => {
-      const buyNow = page.querySelector(BUY_NOW_SELECTOR)?.textContent?.trim() ?? '';
+      const buyNow = labelOf(page.querySelector(BUY_NOW_SELECTOR));
       const applePay = Boolean(page.querySelector(APPLE_PAY_SELECTOR));
       setButtons((now) =>
         now.buyNow === buyNow && now.applePay === applePay ? now : { buyNow, applePay }
@@ -140,6 +175,7 @@ export function DesktopStickyBar({
   const shown = useMainButtonScrolledAway(pageRef, enabled && !product.is_out_of_stock);
   const currency = getActiveCurrency(product.currency);
   const express = useExpressButtons(pageRef, enabled);
+  const quantity = useFormQuantity(pageRef, enabled);
   const press = (selector: string) =>
     pageRef.current?.querySelector<HTMLElement>(selector)?.click();
 
@@ -177,6 +213,27 @@ export function DesktopStickyBar({
             ) : null}
           </p>
         </div>
+        {quantity !== null && !product.is_out_of_stock ? (
+          <div className="pdp-desktop-sticky__quantity" data-testid="pdp-sticky-quantity">
+            <button
+              type="button"
+              tabIndex={shown ? 0 : -1}
+              aria-label={t('pages.products.increase_quantity')}
+              onClick={() => press(`${QUANTITY_SELECTOR} .s-quantity-input-increase-button`)}
+            >
+              +
+            </button>
+            <output>{quantity}</output>
+            <button
+              type="button"
+              tabIndex={shown ? 0 : -1}
+              aria-label={t('pages.products.decrease_quantity')}
+              onClick={() => press(`${QUANTITY_SELECTOR} .s-quantity-input-decrease-button`)}
+            >
+              −
+            </button>
+          </div>
+        ) : null}
         <button
           type="button"
           className="btn btn--primary pdp-desktop-sticky__add"
@@ -200,7 +257,8 @@ export function DesktopStickyBar({
             tabIndex={shown ? 0 : -1}
             onClick={() => press(BUY_NOW_SELECTOR)}
           >
-            {express.buyNow}
+            <span>{express.buyNow}</span>
+            <i className="sicon-full-wallet" aria-hidden="true" />
           </button>
         ) : null}
         {express.applePay && !product.is_out_of_stock ? (

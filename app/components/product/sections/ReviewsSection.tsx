@@ -1,7 +1,8 @@
-import { SallaReviews } from '@salla.sa/twilight-components-react/reviews';
 import { SallaReviewsSummary } from '@salla.sa/twilight-components-react/reviews-summary';
 import { SallaComments } from '@salla.sa/twilight-components-react/comments';
+import { SallaRatingStars } from '@salla.sa/twilight-components-react/rating-stars';
 import { RenderWhenVisible } from '@salla.sa/twilight-theme-engine/common';
+import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { useComments } from '@salla.sa/twilight-theme-engine/hooks/useComments';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { BlockHookSlot } from '../../common';
@@ -35,19 +36,54 @@ export function ProductReviews({ productId }: { productId: number }) {
   );
 }
 
-/** What buyers rated this product: the score's breakdown, then their reviews. */
-function ProductRatings({ product }: { product: PdpSectionProps['product'] }) {
+/** The score beside the reviews, with the SDK's breakdown when the store shows one. */
+function RatingCard({ product }: { product: PdpSectionProps['product'] }) {
+  const { t } = useTranslation();
   const { store } = useTwilight();
-  if (!store.settings?.rating?.show_on_product || !product.rating?.count) return null;
+  const rating = store.settings?.rating as { show_rating_summary?: boolean } | undefined;
+  const write = () =>
+    document.querySelector<HTMLTextAreaElement>('#pdp-reviews salla-comment-form textarea')?.focus();
+
   return (
-    <RenderWhenVisible rootMargin={BELOW_FOLD_ROOT_MARGIN} estimatedHeight="0px">
-      <div className="container pdp-ratings">
-        <SallaReviewsSummary itemId={product.id} />
-        <SallaReviews
-          source="products"
-          sourceValue={JSON.stringify([product.id])}
-          type="products"
-          limit={6}
+    <aside className="pdp-rating-card" data-testid="pdp-rating-card">
+      <b className="text-lg">{t('pages.products.overall_rating')}</b>
+      {/* The SDK's summary draws the score itself when the store shows it. */}
+      {!rating?.show_rating_summary && (
+        <>
+          <span className="pdp-rating-card__score">{Number(product.rating!.stars).toFixed(1)}</span>
+          <SallaRatingStars value={product.rating!.stars} reviews={product.rating!.count} />
+        </>
+      )}
+      <SallaReviewsSummary itemId={product.id} />
+      <button type="button" className="pdp-rating-card__write" onClick={write}>
+        {t('pages.products.write_review')}
+      </button>
+    </aside>
+  );
+}
+
+/** The design's two columns: the rating card, then the written reviews. */
+function RatedReviews({ product }: { product: PdpSectionProps['product'] }) {
+  const { store } = useTwilight();
+  const { commentsKey } = useComments();
+  if (!store.settings?.rating?.show_on_product) return null;
+  const rated = Boolean(product.rating?.count);
+  return (
+    <RenderWhenVisible
+      rootMargin={BELOW_FOLD_ROOT_MARGIN}
+      estimatedHeight="0px"
+      className="s-block--full-bg"
+      // Anchor the summary's rating link scrolls to (STD-18810 AC2).
+      id="pdp-reviews"
+    >
+      <div className={`container pdp-reviews${rated ? ' pdp-reviews--rated' : ''}`}>
+        {rated && <RatingCard product={product} />}
+        <SallaComments
+          key={commentsKey}
+          itemId={product.id}
+          type={'product' as never}
+          hideTitle
+          hideWhenEmpty
         />
       </div>
     </RenderWhenVisible>
@@ -67,8 +103,7 @@ export function ReviewsSection({ product, scope }: PdpSectionProps) {
         wrapper="s-before-reviews"
         scope={scope}
       />
-      <ProductRatings product={product} />
-      <ProductReviews productId={product.id} />
+      <RatedReviews product={product} />
     </>
   );
 }

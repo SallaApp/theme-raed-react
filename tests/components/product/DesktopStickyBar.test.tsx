@@ -137,3 +137,25 @@ describe('DesktopStickyBar express buttons', () => {
     expect(applePay).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('DesktopStickyBar mirrors of the form', () => {
+  it('shows the form quantity, presses its stepper, and names buy now without its icon', async () => {
+    document.body.innerHTML = `<form class="product-form">
+      <salla-quantity-input><button type="button" class="s-quantity-input-increase-button"></button><input value="1"></salla-quantity-input>
+      <salla-add-product-button><div class="s-add-product-button-buy-now"><button type="button"><svg><title>full-wallet</title></svg> Buy now</button></div></salla-add-product-button>
+    </form>`;
+    const input = document.querySelector('input') as HTMLInputElement;
+    document.querySelector('.s-quantity-input-increase-button')!.addEventListener('click', () => {
+      input.value = '2';
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    const { container } = render(
+      <DesktopStickyBar product={product as never} enabled pageRef={{ current: document.body }} />
+    );
+    const stepper = container.querySelector('[data-testid="pdp-sticky-quantity"]')!;
+    expect(stepper.querySelector('output')?.textContent).toBe('1');
+    await act(async () => stepper.querySelector('button')!.click());
+    expect(stepper.querySelector('output')?.textContent).toBe('2');
+    expect(container.querySelector('.pdp-desktop-sticky__buy-now')?.textContent).toBe('Buy now');
+  });
+});
