@@ -186,9 +186,10 @@ function CatalogToolbar({
           <button
             type="button"
             className="s-catalog-toolbar__filters-toggle hidden md:inline-flex"
-            aria-pressed={filtersHidden === '1'}
             onClick={onToggleFiltersHidden}
           >
+            {/* The label says what a press does next; no aria-pressed, which would
+                read "Show filters, pressed" while the filters are hidden. */}
             <FilterHorizontalIcon aria-hidden="true" />
             {filtersHidden === '1'
               ? t('blocks.catalog.show_filters', 'Show filters')
