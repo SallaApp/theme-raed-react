@@ -18,7 +18,7 @@ export interface BrandsProps {
 }
 
 export const Brands = memo(function Brands({ data }: BrandsProps) {
-  const { brands, title, show_all: showAll } = data;
+  const { brands, title } = data;
   const { t } = useTranslation();
   // Twig's brands block shows "View All" by the theme's setting; the component sends no `show_all`.
   const { theme } = useTwilight();
@@ -32,7 +32,8 @@ export const Brands = memo(function Brands({ data }: BrandsProps) {
   return (
     <>
       <div className="container">
-        {(title || showAll) && (
+        {/* The row holds the title and "View All": it shows for either one. */}
+        {(title || showMoreButton) && (
           <div className="s-block__title">
             {title && (
               <div className="right-side">
