@@ -595,3 +595,23 @@
     @apply mt-2 text-sm font-medium text-gray-900 #{!important};
   }
 }
+
+/* The column clips what overflows it, and these chips draw their edge as an outline. */
+.pdp-area--info .s-product-options-digital-card-option {
+  outline-offset: -1px;
+}
+
+/* The bar's buttons keep their own width, as on the design: the name takes the rest. */
+.pdp-desktop-sticky {
+  .pdp-desktop-sticky__add,
+  .pdp-desktop-sticky__buy-now {
+    @apply h-11 w-auto flex-none rounded-full px-4 py-0 text-base font-medium;
+  }
+
+  .pdp-desktop-sticky__apple-pay {
+    --apple-pay-button-width: 5rem;
+    --apple-pay-button-height: 44px;
+    --apple-pay-button-border-radius: 9999px;
+    @apply flex-none;
+  }
+}
