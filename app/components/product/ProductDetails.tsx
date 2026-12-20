@@ -95,12 +95,13 @@ export function ProductDetails({
             trackPdp('rating_link_tapped', { product_id: Number(product.id) });
           }}
         >
-          <SallaRatingStars value={product.rating.stars} reviews={product.rating.count} />
+          <span className="inline-flex items-center gap-2">
+            <span className="text-lg font-medium text-gray-600" data-testid="pdp-rating-average">
+              {Number(product.rating.stars).toFixed(1)}
+            </span>
+            <SallaRatingStars value={product.rating.stars} reviews={product.rating.count} />
+          </span>
         </a>
-      )}
-
-      {product.is_taxable && (
-        <small className="color-grey">{t('pages.products.tax_included')}</small>
       )}
 
       <ProductPrice product={product} />
@@ -225,34 +226,39 @@ function ProductPrice({ product }: { product: Product }) {
     ? Math.round((saved / product.regular_price) * 100)
     : 0;
 
+  const current = product.is_on_sale ? product.sale_price : (product.starting_price ?? product.price);
+
   return (
-    <div className="flex whitespace-nowrap gap-4 items-center mb-2.5">
-      <div
-        className={`${product.is_on_sale ? '' : 'hidden'} space-x-2 rtl:space-x-reverse whitespace-nowrap`}
-      >
-        <p className="text-red-800 font-bold text-xl inline-block">
-          <PriceAmount amount={product.sale_price} currency={priceCurrency} />
-        </p>
-        <span className="text-gray-500 line-through">
-          <PriceAmount amount={product.regular_price} currency={priceCurrency} />
-        </span>
-      </div>
-      {saved > 0 && (
-        <span
-          className="text-red-800 bg-red-50 rounded px-2 py-0.5 text-sm font-bold"
-          data-testid="pdp-save-badge"
-        >
-          {t('pages.products.save')}{' '}
-          <PriceAmount amount={saved} currency={priceCurrency} /> ({savedPercent}%)
-        </span>
-      )}
-      <div className={`gap-4 ${product.is_on_sale ? 'hidden' : 'flex'}`}>
+    <div className="mb-2.5" data-testid="pdp-price">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         {/* A ternary, not `&&`: a starting price of 0 would print a stray "0". */}
-        {product.starting_price ? <span>{t('pages.products.starting_price')}</span> : null}
-        <p className="font-bold text-xl inline-block">
-          <PriceAmount amount={product.starting_price ?? product.price} currency={priceCurrency} />
+        {!product.is_on_sale && product.starting_price ? (
+          <span className="text-sm text-gray-500">{t('pages.products.starting_price')}</span>
+        ) : null}
+        <p className="text-2xl font-bold text-gray-800" data-testid="pdp-price-current">
+          <PriceAmount amount={current} currency={priceCurrency} />
         </p>
+        {product.is_on_sale && (
+          <span className="text-gray-500 line-through" data-testid="pdp-price-was">
+            <PriceAmount amount={product.regular_price} currency={priceCurrency} />
+          </span>
+        )}
+        {saved > 0 && (
+          <span
+            className="rounded-full bg-green-100 px-2.5 py-0.5 text-sm font-medium text-green-800"
+            data-testid="pdp-save-badge"
+          >
+            {t('pages.products.save')} <PriceAmount amount={saved} currency={priceCurrency} />
+            {' · '}
+            <bdi dir="ltr">-{savedPercent}%</bdi>
+          </span>
+        )}
       </div>
+      {product.is_taxable && (
+        <small className="mt-1 block text-gray-500" data-testid="pdp-tax-note">
+          {t('pages.products.tax_included')}
+        </small>
+      )}
     </div>
   );
 }

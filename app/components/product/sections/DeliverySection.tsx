@@ -67,7 +67,9 @@ export function DeliverySection({ product }: PdpSectionProps) {
   const quantity = useFormQuantity();
   const unitPrice = Number(product.sale_price ?? product.price) || 0;
   const free = minimum > 0 && needsShipping ? freeShippingProgress(unitPrice, quantity, minimum) : null;
-  const visible = Boolean(delivery || free);
+  // The design's fallback when the store sends no date: a range, for products that ship.
+  const eta = delivery || (needsShipping ? t('pages.products.delivery_estimate_range') : '');
+  const visible = Boolean(eta || free);
 
   useEffect(() => {
     if (visible) trackPdp('delivery_info_viewed', { product_id: Number(product.id) });
@@ -76,14 +78,14 @@ export function DeliverySection({ product }: PdpSectionProps) {
   if (!visible) return null;
   return (
     <div className="pdp-delivery text-sm" data-testid="pdp-delivery">
-      {delivery && (
+      {eta && (
         <p className="pdp-delivery__eta flex items-center gap-2" data-testid="pdp-delivery-eta">
           <i className="sicon-shipping-fast text-primary" aria-hidden="true" />
-          {delivery}
+          {eta}
         </p>
       )}
       {free && (
-        <div className={`pdp-delivery__free${delivery ? ' mt-3' : ''}`} data-testid="pdp-delivery-free-shipping">
+        <div className={`pdp-delivery__free${eta ? ' mt-3' : ''}`} data-testid="pdp-delivery-free-shipping">
           {free.isFree ? (
             <p className="font-bold text-primary">{t('pages.products.free_shipping_on_product')}</p>
           ) : (

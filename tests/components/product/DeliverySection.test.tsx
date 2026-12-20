@@ -36,12 +36,25 @@ describe('freeShippingProgress', () => {
 });
 
 describe('DeliverySection', () => {
-  it('renders nothing without delivery data or a free-shipping minimum', async () => {
+  it('renders nothing for a product that needs no shipping and has no free-shipping minimum', async () => {
     const dispatch = stubCart();
-    const { container } = mount();
+    const { container } = mount({ ...(product as object), is_require_shipping: false } as never);
     await Promise.resolve();
     expect(container.innerHTML).toBe('');
     expect(dispatch).not.toHaveBeenCalled();
+  });
+
+  it('falls back to the business-days range for a shippable product when the store sends no date', async () => {
+    stubCart();
+    mount();
+    expect((await screen.findByTestId('pdp-delivery-eta')).textContent).toBe('pages.products.delivery_estimate_range');
+  });
+
+  it("shows the store's own delivery text instead of the range when it sends one", async () => {
+    stubCart();
+    shipping = { express_delivery_promise: 'Tomorrow' };
+    mount();
+    expect((await screen.findByTestId('pdp-delivery-eta')).textContent).toBe('Tomorrow');
   });
 
   it('shows the add-more message and progress, then flips to free when quantity reaches the minimum', async () => {

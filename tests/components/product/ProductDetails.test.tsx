@@ -431,6 +431,14 @@ describe('ProductDetails read more', () => {
 });
 
 describe('ProductDetails rating', () => {
+  it('shows the average beside the stars, inside the reviews link', () => {
+    const { container } = render(
+      <ProductDetails product={makeProduct({ rating: { count: 128, stars: 4.5 } } as Partial<Product>)} />
+    );
+    const link = container.querySelector('[data-testid="pdp-rating-link"]')!;
+    expect(link.querySelector('[data-testid="pdp-rating-average"]')?.textContent).toBe('4.5');
+  });
+
   it('links to the reviews section and fires rating_link_tapped on tap', async () => {
     const dispatch = vi.fn();
     (window as unknown as { salla: unknown }).salla = {
@@ -480,6 +488,23 @@ describe('ProductDetails sale price', () => {
     // The amount saved (250) as a formatted price, and the derived percentage.
     expect(badge?.textContent).toContain('250');
     expect(badge?.textContent).toContain('25%');
+  });
+
+  it('shows the old price struck through beside a neutral current price, with the % in the badge', () => {
+    const { container } = render(
+      <ProductDetails
+        product={makeProduct({ is_on_sale: true, regular_price: 1000, sale_price: 850, price: 850 } as Partial<Product>)}
+      />
+    );
+    expect(container.querySelector('[data-testid="pdp-price-current"]')?.textContent).toContain('850');
+    expect(container.querySelector('[data-testid="pdp-price-was"]')?.className).toContain('line-through');
+    expect(container.querySelector('[data-testid="pdp-save-badge"]')?.textContent).toContain('-15%');
+  });
+
+  it('puts the VAT note under the price, not above it', () => {
+    const { container } = render(<ProductDetails product={makeProduct({ is_taxable: true } as Partial<Product>)} />);
+    const price = container.querySelector('[data-testid="pdp-price"]')!;
+    expect(price.querySelector('[data-testid="pdp-tax-note"]')).not.toBeNull();
   });
 
   it('shows no badge when the product is not on sale', () => {
