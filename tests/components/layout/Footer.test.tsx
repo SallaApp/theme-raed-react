@@ -1,5 +1,6 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { act, render, screen, waitFor } from '@testing-library/react';
+import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Footer } from '../../../app/components/layout/Footer';
@@ -86,6 +87,45 @@ describe('Footer', () => {
 
     expect(html).toContain('store-footer');
     expect(html).toContain('300000000000003');
+  });
+
+  describe('around New Year', () => {
+    let host: HTMLDivElement;
+    let root: ReturnType<typeof hydrateRoot> | undefined;
+    afterEach(() => {
+      act(() => root?.unmount());
+      root = undefined;
+      host.remove();
+      vi.useRealTimers();
+    });
+
+    // The edge renders in UTC; at 01:00 on Jan 1 in Riyadh it is still Dec 31 there.
+    // A cached page from last year does the same. (Dates far from midnight, so the
+    // machine's own time zone doesn't matter.)
+    it("hydrates when the server's clock is still in last year and the shopper's is not", async () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      const tree = () => (
+        <QueryClientProvider
+          client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+        >
+          <Footer />
+        </QueryClientProvider>
+      );
+      vi.setSystemTime(new Date('2026-07-01T12:00:00Z'));
+      const html = renderToString(tree());
+      expect(html).toContain('2026');
+
+      vi.setSystemTime(new Date('2027-07-01T12:00:00Z'));
+      host = document.createElement('div');
+      host.innerHTML = html;
+      document.body.appendChild(host);
+      const onRecoverableError = vi.fn();
+      await act(async () => {
+        root = hydrateRoot(host, tree(), { onRecoverableError });
+      });
+
+      expect(onRecoverableError).not.toHaveBeenCalled();
+    });
   });
 
   it('shows the old SBC badge, linked to the certificate page, for a KSA store without a seal token', () => {

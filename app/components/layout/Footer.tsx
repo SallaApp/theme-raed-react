@@ -418,7 +418,10 @@ export function Footer({ inSheet = false }: FooterProps = {}) {
                 <Link to="/" className="transition-opacity hover:opacity-75 hover:text-primary">
                   {store.name}
                 </Link>{' '}
-                © {year}
+                {/* The server's clock (UTC, or a cached page's) and the shopper's can be
+                    in different years around New Year; a mismatch here would throw
+                    React #418 and client-render the whole page. */}
+                © <span suppressHydrationWarning>{year}</span>
                 <MadeWithSalla className="ms-2" />
               </>
             }
