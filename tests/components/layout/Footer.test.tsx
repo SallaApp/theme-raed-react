@@ -114,6 +114,17 @@ describe('Footer', () => {
     expect(screen.queryByTestId('store-footer-sbc')).toBeNull();
   });
 
+  it.each(['columns', 'centered'])('hides the entire contact section before launch in %s', (layout) => {
+    state.store = { ...state.store, show_footer_contacts: false };
+    state.theme = { settings: { footer_layout: layout } };
+    const { container } = renderFooter();
+
+    expect(screen.queryByText('Contact us')).toBeNull();
+    expect(screen.queryByTestId('contacts-list')).toBeNull();
+    expect(screen.queryByTestId('contacts-row')).toBeNull();
+    expect(container.querySelector('.store-footer__bottom')).toBeTruthy();
+  });
+
   it('lists the store contacts in their own column, not under the description', () => {
     renderFooter();
     expect(screen.getByText('Contact us')).toBeTruthy();

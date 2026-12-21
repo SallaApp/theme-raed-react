@@ -246,6 +246,7 @@ function FooterContacts({ className }: { className: string }) {
   const { t } = useTranslation();
   // The web component fills its light DOM before React hydrates the footer, a hydration error.
   const isClient = useIsClient();
+  if ('show_footer_contacts' in store && store.show_footer_contacts === false) return null;
   if (!store.contacts?.phone && !store.contacts?.email) return null;
   return (
     <div className={`store-footer__contacts ${className}`}>
@@ -270,6 +271,7 @@ function FooterContactsColumn({ inSheet, dark }: { inSheet: boolean; dark: boole
   const isClient = useIsClient();
   const contacts = store.contacts;
   const hasAny = Object.values(contacts ?? {}).some(Boolean);
+  if ('show_footer_contacts' in store && store.show_footer_contacts === false) return null;
   if (inSheet || !hasAny) return null;
 
   return (
