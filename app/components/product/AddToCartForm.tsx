@@ -103,8 +103,9 @@ const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
   window.salla?.form.onSubmit('cart.addItem', e);
 };
 
-const handleChange = (e: React.FormEvent<HTMLFormElement>) => {
-  trackOption(e);
+// `redesign`: the sections layout. The classic form reports and draws nothing new.
+const handleChange = (e: React.FormEvent<HTMLFormElement>, redesign: boolean) => {
+  if (redesign) trackOption(e);
   const form = e.currentTarget;
   // Not reportValidity(): it focuses and scrolls to the first empty required option mid-edit.
   const isComplete = Array.from(form.elements).every(
@@ -350,11 +351,14 @@ function StickyProductBar({
   stickyAddToCart,
   priceBump,
   hasPreorder,
+  redesign = false,
 }: {
   product: Product;
   stickyAddToCart?: boolean;
   priceBump: number;
   hasPreorder: boolean;
+  /** The sections layout: it tracks the phone bar's taps and labels the quantity row. */
+  redesign?: boolean;
 }) {
   const { store } = useTwilight();
   // The storefront API doesn't send `can_quick_buy` for a product, so gating on it
@@ -384,7 +388,7 @@ function StickyProductBar({
   const visible = useHydrated();
   // Phones only: from `md` up the bar sits inline and `DesktopStickyBar` is the sticky one.
   const trackStickyTap = (e: React.MouseEvent) => {
-    if (!stickyAddToCart || product.is_out_of_stock || isQuickBuyClick(e)) return;
+    if (!redesign || !stickyAddToCart || product.is_out_of_stock || isQuickBuyClick(e)) return;
     if (!(e.target as Element).closest('salla-add-product-button')) return;
     if (!window.matchMedia?.('(max-width: 767px)').matches) return;
     trackPdp('sticky_atc_tapped', {
@@ -404,7 +408,7 @@ function StickyProductBar({
       <div className="sticky-product-bar__quantity center-between mb-5">
         <StickyPriceDisplay product={product} priceBump={priceBump} />
         {/* Shown by the sectioned layout on wide screens, where the price is already above. */}
-        {!product.is_hidden_quantity && product.type !== 'booking' && !product.is_out_of_stock && (
+        {redesign && !product.is_hidden_quantity && product.type !== 'booking' && !product.is_out_of_stock && (
           <span className="pdp-quantity-label">{t('pages.products.quantity')}</span>
         )}
         <StickyQuantityField product={product} />
@@ -548,11 +552,11 @@ export function AddToCartForm({
       method="post"
       onClickCapture={(e) => {
         handleQuickBuyClick(e);
-        handleAddClick(e);
+        if (optionButtons) handleAddClick(e);
       }}
-      onInvalidCapture={handleInvalid}
+      onInvalidCapture={optionButtons ? handleInvalid : undefined}
       onSubmit={handleSubmit}
-      onChange={handleChange}
+      onChange={(e) => handleChange(e, Boolean(optionButtons))}
     >
       <input type="hidden" name="id" value={product.id} />
 
@@ -611,6 +615,7 @@ export function AddToCartForm({
         stickyAddToCart={stickyAddToCart}
         priceBump={priceBump}
         hasPreorder={hasPreorder}
+        redesign={Boolean(optionButtons)}
       />
 
       {product.giftable && (

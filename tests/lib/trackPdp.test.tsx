@@ -68,9 +68,11 @@ describe('sticky_atc_tapped', () => {
     );
   });
 
-  const tapFormButton = (isPhone: boolean, sticky: boolean) => {
+  const tapFormButton = (isPhone: boolean, sticky: boolean, redesign = true) => {
     phone(isPhone);
-    const { container } = render(<AddToCartForm product={product} stickyAddToCart={sticky} />);
+    const { container } = render(
+      <AddToCartForm product={product} stickyAddToCart={sticky} optionButtons={redesign} />
+    );
     stubSdk();
     const button = container.querySelector('salla-add-product-button');
     expect(button).not.toBeNull();
@@ -88,11 +90,27 @@ describe('sticky_atc_tapped', () => {
   });
 
   it.each([
-    ['on desktop, where the form button is inline', false, true],
-    ['when the sticky bar is off', true, false],
-  ])('is not sent %s', async (_name, isPhone, sticky) => {
-    tapFormButton(isPhone, sticky);
+    ['on desktop, where the form button is inline', false, true, true],
+    ['when the sticky bar is off', true, false, true],
+    ['in the classic layout', true, true, false],
+  ])('is not sent %s', async (_name, isPhone, sticky, redesign) => {
+    tapFormButton(isPhone, sticky, redesign);
     await flush();
     expect(dispatch).not.toHaveBeenCalledWith('sticky_atc_tapped', expect.anything());
+  });
+});
+
+describe('the add to cart form in the classic layout', () => {
+  const draw = (redesign: boolean) => {
+    stubSdk();
+    return render(<AddToCartForm product={product} optionButtons={redesign} />).container;
+  };
+
+  it('draws the quantity label in the sections layout', () => {
+    expect(draw(true).querySelector('.pdp-quantity-label')).not.toBeNull();
+  });
+
+  it('draws no quantity label, as before', () => {
+    expect(draw(false).querySelector('.pdp-quantity-label')).toBeNull();
   });
 });

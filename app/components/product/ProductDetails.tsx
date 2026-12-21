@@ -6,7 +6,7 @@ import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { getActiveCurrency } from '@salla.sa/twilight-theme-engine/api/client';
 import { useWishlist } from '@salla.sa/twilight-theme-engine/hooks/useWishlist';
-import { Link } from '@salla.sa/twilight-theme-engine/common';
+import { Link, Image } from '@salla.sa/twilight-theme-engine/common';
 import { formatSallaPlural } from '@salla.sa/twilight-theme-engine/utils';
 import type { Product } from '@salla.sa/twilight-theme-engine/types';
 import { SallaRatingStars } from '@salla.sa/twilight-components-react/rating-stars';
@@ -187,13 +187,18 @@ export function ProductDetails({
       )}
 
       {!designOrder && product.brand?.name && (
-        <Link
-          className="product-brand block mb-1 text-sm font-bold text-primary hover:underline"
-          to={product.brand.url || '#'}
-          title={product.brand.name}
-        >
-          {product.brand.name}
-        </Link>
+        <div className="product-brand mb-5 w-12">
+          <Link className="brand-logo" to={product.brand.url || '#'} title={product.brand.name}>
+            <Image
+              className="max-h-full"
+              objectFit="contain"
+              src={product.brand.logo}
+              title={product.brand.name}
+              alt={product.brand.name}
+              aspectRatio="1/1"
+            />
+          </Link>
+        </div>
       )}
 
       <div className="mb-2.5 flex items-start justify-between gap-4">
@@ -231,7 +236,17 @@ export function ProductDetails({
         </p>
       )}
 
-      {product.rating && product.rating.count > 0 && (
+      {!designOrder && product.rating && (
+        <div className="product-details__rating">
+          <SallaRatingStars value={product.rating.stars} reviews={product.rating.count} />
+        </div>
+      )}
+
+      {!designOrder && product.is_taxable && (
+        <small className="color-grey">{t('pages.products.tax_included')}</small>
+      )}
+
+      {designOrder && product.rating && product.rating.count > 0 && (
         <a
           href="#pdp-reviews"
           className="product-details__rating block mb-2.5 w-fit"
@@ -249,7 +264,7 @@ export function ProductDetails({
         </a>
       )}
 
-      <ProductPrice product={product} />
+      {designOrder ? <DesignPrice product={product} /> : <ProductPrice product={product} />}
 
       {designOrder && afterPrice && <div className="pdp-after-price">{afterPrice}</div>}
 
@@ -328,7 +343,37 @@ function TitleWishlistButton({ productId }: { productId: number }) {
   );
 }
 
+/** The price as the page always drew it (classic layout). */
 function ProductPrice({ product }: { product: Product }) {
+  const { t } = useTranslation();
+  // The API converts the amounts but still labels them in the store's own currency.
+  const priceCurrency = getActiveCurrency(product.currency);
+
+  return (
+    <div className="flex whitespace-nowrap gap-4 items-center mb-2.5">
+      <div
+        className={`${product.is_on_sale ? '' : 'hidden'} space-x-2 rtl:space-x-reverse whitespace-nowrap`}
+      >
+        <p className="text-red-800 font-bold text-xl inline-block">
+          <PriceAmount amount={product.sale_price} currency={priceCurrency} />
+        </p>
+        <span className="text-gray-500 line-through">
+          <PriceAmount amount={product.regular_price} currency={priceCurrency} />
+        </span>
+      </div>
+      <div className={`gap-4 ${product.is_on_sale ? 'hidden' : 'flex'}`}>
+        {/* A ternary, not `&&`: a starting price of 0 would print a stray "0". */}
+        {product.starting_price ? <span>{t('pages.products.starting_price')}</span> : null}
+        <p className="font-bold text-xl inline-block">
+          <PriceAmount amount={product.starting_price ?? product.price} currency={priceCurrency} />
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/** The price as the redesign draws it (sections layout): the saving and the tax note with it. */
+function DesignPrice({ product }: { product: Product }) {
   const { t } = useTranslation();
   // The API converts the amounts but still labels them in the store's own currency.
   const priceCurrency = getActiveCurrency(product.currency);
