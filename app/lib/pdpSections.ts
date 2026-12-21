@@ -60,6 +60,11 @@ export interface PdpSection {
   id?: string;
   /** The section's own fields, as the theme editor saved them. Empty for a default. */
   config: Record<string, unknown>;
+  /**
+   * The merchant switched it off: it draws nothing, but keeps its place in the list, so
+   * the page's hooks (which sit at fixed places) stay where they are.
+   */
+  hidden?: true;
 }
 
 const isSectionKey = (value: string): value is PdpSectionKey =>
@@ -99,7 +104,8 @@ function configOf(block: HomeComponentData): Record<string, unknown> {
  * The sections to draw, in page order, from what the merchant saved (`saved`, the
  * blocks at {@link PDP_SECTIONS_HOOK}) over the theme defaults.
  *
- * - A saved section keeps its saved place and fields; one switched off is left out.
+ * - A saved section keeps its saved place and fields; one switched off stays in the
+ *   list, marked `hidden`, and draws nothing.
  * - A section the merchant never saved keeps its default place: right after the
  *   section that comes before it by default (or first, when none does).
  * - A block that is no section of this theme, or a second copy of one, is skipped.
@@ -128,23 +134,34 @@ export function resolvePdpSections(saved: readonly HomeComponentData[] = []): Pd
 
   return order.flatMap((key): PdpSection[] => {
     const block = byKey.get(key);
-    if (block && isHidden(block)) return [];
     return [
       {
         key,
         area: PDP_SECTION_AREAS[key],
         id: block ? editorIdOf(block) : undefined,
         config: block ? configOf(block) : {},
+        ...(block && isHidden(block) ? { hidden: true as const } : {}),
       },
     ];
   });
 }
 
-/** The sections of one area, in order. */
+/** The sections of one area, in order, the switched off ones included. */
 export const sectionsIn = (sections: readonly PdpSection[], area: PdpArea) =>
   sections.filter((section) => section.area === area);
 
-/** The `pdp_layout` theme setting: the sectioned page, or the page as it was. */
+/** The sections to draw: the ones the merchant left on. */
+export const shownSections = (sections: readonly PdpSection[]) =>
+  sections.filter((section) => !section.hidden);
+
+/**
+ * The section whose default place a section sits in, per area: the default order
+ * fixes the places, the saved order only decides which section fills each.
+ */
+export const defaultSlotsIn = (area: PdpArea): PdpSectionKey[] =>
+  DEFAULT_PDP_SECTIONS.filter((key) => PDP_SECTION_AREAS[key] === area);
+
+/** The `pdp_layout` theme setting: the page as it was (the default), or the sectioned page. */
 export type PdpLayout = 'sections' | 'classic';
 
 /** Reads `pdp_layout` the way a dropdown setting arrives: a string or `[{ value }]`. */
@@ -152,5 +169,5 @@ export function pdpLayoutOf(setting: unknown): PdpLayout {
   const value = Array.isArray(setting)
     ? (setting[0] as { value?: unknown } | undefined)?.value
     : setting;
-  return value === 'classic' ? 'classic' : 'sections';
+  return value === 'sections' ? 'sections' : 'classic';
 }

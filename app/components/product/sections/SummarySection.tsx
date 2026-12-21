@@ -1,4 +1,3 @@
-import { HookSlot } from '@salla.sa/twilight-theme-engine/hooks';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { ProductDetails } from '../ProductDetails';
 import type { PdpSectionProps } from './types';
@@ -12,14 +11,12 @@ export function SummarySection({ product, afterPrice }: PdpSectionProps) {
   const { theme } = useTwilight();
   return (
     <>
-      <HookSlot name="product:details.start" />
       <ProductDetails
         product={product}
         showTags={theme.settings.show_tags}
         designOrder
         afterPrice={afterPrice}
       />
-      <HookSlot name="product:details.end" />
     </>
   );
 }

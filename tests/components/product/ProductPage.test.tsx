@@ -22,7 +22,9 @@ vi.mock('@salla.sa/twilight-components-react/comments', () => ({
     />
   ),
 }));
-vi.mock('@salla.sa/twilight-theme-engine/hooks', () => ({ HookSlot: () => null }));
+vi.mock('@salla.sa/twilight-theme-engine/hooks', () => ({
+  HookSlot: ({ name }: { name: string }) => <div data-hook-slot={name} />,
+}));
 vi.mock('@salla.sa/twilight-theme-engine/i18n', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
@@ -66,6 +68,12 @@ vi.mock('../../../app/components/home', () => ({ ProductsSlider: () => null }));
 
 const render$ = () => render(<ProductPage product={product as never} page={{} as never} />);
 
+/** Every hook the page draws, in page order. */
+const hooksIn = (container: HTMLElement) =>
+  Array.from(container.querySelectorAll<HTMLElement>('[data-hook-slot], .s-before-reviews, .s-before-related, .s-after-related')).map(
+    (el) => el.dataset.hookSlot ?? el.className
+  );
+
 const shownSections = (container: HTMLElement) =>
   Array.from(container.querySelectorAll<HTMLElement>('[data-pdp-section]')).map(
     (el) => el.dataset.pdpSection
@@ -83,7 +91,15 @@ afterEach(() => {
 });
 
 describe('ProductPage layout', () => {
-  it('draws the page as sections by default', () => {
+  it('keeps the page as it was by default', () => {
+    // No `pdp_layout` saved: a store that never chose gets the classic page.
+    const { container } = render$();
+    expect(shownSections(container)).toEqual([]);
+    expect(container.querySelector(`#product-${product.id}`)).not.toBeNull();
+  });
+
+  it('draws the page as sections when the setting says so', () => {
+    themeSettings.pdp_layout = [{ value: 'sections' }];
     const { container } = render$();
     expect(shownSections(container)).toEqual([
       'gallery',
@@ -104,6 +120,7 @@ describe('ProductPage layout', () => {
   });
 
   it('follows the order the merchant saved and leaves out the sections switched off', () => {
+    themeSettings.pdp_layout = 'sections';
     saved.blocks = [
       { path: 'product.purchase', id: 5 },
       { path: 'product.summary', id: 6 },
@@ -116,6 +133,50 @@ describe('ProductPage layout', () => {
     expect(container.querySelector('[data-pdp-section="purchase"]')?.getAttribute('data-live-block')).toBe('5');
   });
 
+  const defaultHooks = [
+    'product:details.start',
+    'product:details.end',
+    'product:single.form.start',
+    'product:single.form.end',
+    'product:single.description.end',
+    's-before-reviews',
+    's-before-related',
+    's-after-related',
+  ];
+
+  it('draws the hooks at their places, whichever sections are shown or moved', () => {
+    themeSettings.pdp_layout = 'sections';
+    const hooks = (blocks: Record<string, unknown>[]) => {
+      saved.blocks = blocks;
+      const { container, unmount } = render$();
+      const found = hooksIn(container).filter((name) => defaultHooks.includes(name));
+      unmount();
+      return found;
+    };
+    const byDefault = hooks([]);
+    expect(byDefault).toEqual(defaultHooks);
+
+    // Hidden sections leave their hooks where they were.
+    expect(
+      hooks([
+        { path: 'product.summary', is_visible: false },
+        { path: 'product.purchase', is_visible: false },
+        { path: 'product.reviews', is_visible: false },
+        { path: 'product.related', is_visible: false },
+      ])
+    ).toEqual(defaultHooks);
+
+    // So do moved ones.
+    expect(
+      hooks([
+        { path: 'product.purchase', id: 1 },
+        { path: 'product.summary', id: 2 },
+        { path: 'product.related', id: 3 },
+        { path: 'product.reviews', id: 4 },
+      ])
+    ).toEqual(defaultHooks);
+  });
+
   it('keeps the page as it was with the classic layout', () => {
     themeSettings.pdp_layout = [{ value: 'classic' }];
     const { container } = render$();
@@ -125,6 +186,7 @@ describe('ProductPage layout', () => {
   });
 
   it('reports the sections it draws in pdp_viewed, and treats an unsaved sticky setting as on', async () => {
+    themeSettings.pdp_layout = 'sections';
     saved.blocks = [{ path: 'product.reviews', id: 8, is_visible: false }];
     render$();
     await vi.waitFor(() => expect(dispatch).toHaveBeenCalledTimes(1));
@@ -144,6 +206,7 @@ describe('ProductPage layout', () => {
   });
 
   it('has no desktop sticky bar when the merchant turned the sticky bar off', () => {
+    themeSettings.pdp_layout = 'sections';
     themeSettings.sticky_add_to_cart = false;
     const { container } = render$();
     expect(container.querySelector('[data-testid="desktop-sticky"]')).toBeNull();

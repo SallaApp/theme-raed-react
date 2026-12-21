@@ -2,7 +2,6 @@ import { SallaComments } from '@salla.sa/twilight-components-react/comments';
 import { RenderWhenVisible } from '@salla.sa/twilight-theme-engine/common';
 import { useComments } from '@salla.sa/twilight-theme-engine/hooks/useComments';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
-import { BlockHookSlot } from '../../common';
 import { RatingCard } from './RatingCard';
 import { BELOW_FOLD_ROOT_MARGIN } from './RelatedSection';
 import type { PdpSectionProps } from './types';
@@ -63,19 +62,10 @@ function RatedReviews({ product }: { product: PdpSectionProps['product'] }) {
 }
 
 /**
- * Reviews, after the merchant block hook the theme editor's canvas uses to find the
- * "customer reviews" part (`.s-before-reviews`).
+ * Reviews. The merchant block hook before them (`.s-before-reviews`, which the theme
+ * editor's canvas uses to find the "customer reviews" part) is drawn by the layout, at
+ * the place the reviews have by default, so it stays when this section is hidden.
  */
-export function ReviewsSection({ product, scope }: PdpSectionProps) {
-  return (
-    <>
-      {/* App-block hook `product.single.before_customer_reviews` */}
-      <BlockHookSlot
-        name="product.single.before_customer_reviews"
-        wrapper="s-before-reviews"
-        scope={scope}
-      />
-      <RatedReviews product={product} />
-    </>
-  );
+export function ReviewsSection({ product }: PdpSectionProps) {
+  return <RatedReviews product={product} />;
 }

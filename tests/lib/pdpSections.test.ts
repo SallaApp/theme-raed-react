@@ -5,6 +5,7 @@ import {
   resolvePdpSections,
   sectionKeyOf,
   sectionsIn,
+  shownSections,
 } from '../../app/lib/pdpSections';
 
 const keys = (sections: { key: string }[]) => sections.map((section) => section.key);
@@ -30,14 +31,15 @@ describe('resolvePdpSections', () => {
     expect(keys(sectionsIn(sections, 'full'))).toEqual(['details', 'offers', 'related', 'reviews']);
   });
 
-  it('leaves out a section the merchant switched off', () => {
+  it('keeps a section the merchant switched off in its place, marked hidden', () => {
     const sections = resolvePdpSections([
       { path: 'product.offers', is_visible: false },
       { path: 'product.reviews', is_visible: '0' },
     ]);
-    expect(keys(sections)).not.toContain('offers');
-    expect(keys(sections)).not.toContain('reviews');
-    expect(keys(sections)).toContain('related');
+    expect(keys(sections)).toEqual([...DEFAULT_PDP_SECTIONS]);
+    expect(sections.filter((section) => section.hidden).map((section) => section.key)).toEqual(['offers', 'reviews']);
+    expect(keys(shownSections(sections))).not.toContain('offers');
+    expect(keys(shownSections(sections))).toContain('related');
   });
 
   it('passes a saved section its fields and editor id, without what names the block', () => {
@@ -73,12 +75,15 @@ describe('sectionKeyOf', () => {
 });
 
 describe('pdpLayoutOf', () => {
-  it('defaults to the sectioned page', () => {
-    expect(pdpLayoutOf(undefined)).toBe('sections');
-    expect(pdpLayoutOf('sections')).toBe('sections');
+  it('defaults to the page as it was', () => {
+    expect(pdpLayoutOf(undefined)).toBe('classic');
+    expect(pdpLayoutOf('')).toBe('classic');
+    expect(pdpLayoutOf('anything else')).toBe('classic');
   });
 
-  it('reads the classic page as a string or a dropdown selection', () => {
+  it('reads the sectioned page as a string or a dropdown selection', () => {
+    expect(pdpLayoutOf('sections')).toBe('sections');
+    expect(pdpLayoutOf([{ value: 'sections' }])).toBe('sections');
     expect(pdpLayoutOf('classic')).toBe('classic');
     expect(pdpLayoutOf([{ value: 'classic' }])).toBe('classic');
   });

@@ -3,7 +3,6 @@ import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { HookSlot } from '@salla.sa/twilight-theme-engine/hooks';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { Link, RenderWhenVisible } from '@salla.sa/twilight-theme-engine/common';
-import { BlockHookSlot } from '../../common';
 import { ProductsSlider } from '../../home';
 import type { PdpSectionProps } from './types';
 
@@ -116,29 +115,19 @@ function RecentlyViewed({ productId, title }: { productId: number; title: string
 }
 
 /**
- * Similar products, between the merchant block hooks the theme editor's canvas uses
- * to find the "products recommendations" part (`.s-before-related`).
+ * Similar products. The merchant block hooks around them (`.s-before-related` and
+ * `.s-after-related`, which the theme editor's canvas uses to find the "products
+ * recommendations" part) are drawn by the layout, at the places these have by default,
+ * so they stay when this section is hidden.
  */
-export function RelatedSection({ product, scope }: PdpSectionProps) {
+export function RelatedSection({ product }: PdpSectionProps) {
   const { t } = useTranslation();
   return (
     <>
-      {/* App-block hook `product.single.before_product_recommendations` */}
-      <BlockHookSlot
-        name="product.single.before_product_recommendations"
-        wrapper="s-before-related"
-        scope={scope}
-      />
       <AboutBrand brand={product.brand} />
       <RelatedProducts productId={product.id} title={t('pages.products.similar_products')} />
       <BestSellers title={t('pages.products.best_sellers')} />
       <RecentlyViewed productId={product.id} title={t('pages.products.recently_viewed')} />
-      {/* App-block hook `product.single.after_product_recommendations` */}
-      <BlockHookSlot
-        name="product.single.after_product_recommendations"
-        wrapper="s-after-related"
-        scope={scope}
-      />
     </>
   );
 }

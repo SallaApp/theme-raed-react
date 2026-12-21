@@ -21,7 +21,7 @@ import { PurchaseExtras } from './sections/PurchaseSection';
 import { ProductReviews } from './sections/ReviewsSection';
 import { RelatedProducts } from './sections/RelatedSection';
 import { usePdpSections } from '../../hooks/usePdpSections';
-import { pdpLayoutOf } from '../../lib/pdpSections';
+import { pdpLayoutOf, shownSections } from '../../lib/pdpSections';
 import { trackPdp } from '../../lib/trackPdp';
 
 /**
@@ -150,7 +150,9 @@ function SectionedBody({
       product_id: productId,
       layout: 'sections',
       sticky_enabled: stickyAddToCart,
-      sections: sections.filter((s) => s.key in PDP_SECTION_COMPONENTS).map((s) => s.key),
+      sections: shownSections(sections)
+        .filter((s) => s.key in PDP_SECTION_COMPONENTS)
+        .map((s) => s.key),
     });
     // Once per product, when the saved sections arrived.
   }, [productId, settled]);
@@ -162,7 +164,7 @@ function SectionedBody({
         sections={sections}
         shared={{ ...shared, page }}
         head={head}
-        infoEnd={sections.some((section) => section.key === 'purchase') && <PurchaseExtras product={shared.product} />}
+        infoEnd={sections.some((section) => section.key === 'purchase' && !section.hidden) && <PurchaseExtras product={shared.product} />}
       />
       <DesktopStickyBar product={shared.product} enabled={stickyAddToCart} pageRef={pageRef} />
     </div>
