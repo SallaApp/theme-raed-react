@@ -502,13 +502,37 @@ describe('PhotosSlider', () => {
       expect(ratio()).toBe(expected);
     });
 
+    it('hides the stage until the shape is known, so it never widens in view', () => {
+      const { stage, size, frames, run } = serve();
+      run();
+      expect(stage.style.visibility).toBe('hidden');
+
+      Object.assign(size, { width: 1200, height: 600 });
+      frames.run();
+      expect(stage.style.visibility).toBe('');
+    });
+
+    it('shows the stage after two seconds of a slow image, and still takes its shape', () => {
+      const now = vi.spyOn(Date, 'now').mockReturnValue(0);
+      const { stage, size, frames, run, ratio } = serve();
+      run();
+      now.mockReturnValue(2001);
+      frames.run();
+      expect(stage.style.visibility).toBe('');
+
+      Object.assign(size, { width: 1200, height: 600 });
+      frames.run();
+      expect(ratio()).toBe('2');
+    });
+
     it('stops on a broken image', () => {
-      const { img, frames, run, ratio } = serve();
+      const { stage, img, frames, run, ratio } = serve();
       run();
       fireEvent.error(img);
       frames.run();
       expect(frames.pending()).toBe(0);
       expect(ratio()).toBe('');
+      expect(stage.style.visibility).toBe('');
     });
 
     it('gives up after a few seconds', () => {

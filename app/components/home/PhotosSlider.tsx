@@ -32,18 +32,23 @@ const MAX_RATIO = 3.5;
  * whole image moves everything under the banner seconds later. It reads the size from the
  * first real banner as soon as the browser has the image header, then stops; it also gives
  * up on a broken image or after a while. Its stage is the element right before it.
+ * On a short screen the shape sets the width too, so the stage stays hidden until the shape
+ * is known, or it would widen in plain view. Nothing is lost: the browser has no picture to
+ * paint before then. A slow image doesn't keep it hidden for long.
  * No merchant data goes into it.
  */
 const RATIO_SCRIPT = `(function(script){
 var stage=script&&script.previousElementSibling;
 var img=stage&&stage.querySelector('.s-photos-slider__slide:not([aria-hidden="true"]) img');
 if(!img)return;
-var end=Date.now()+8000,failed=false;
+var start=Date.now(),failed=false;
 img.addEventListener('error',function(){failed=true});
+stage.style.visibility='hidden';
 (function measure(){
-var w=img.naturalWidth,h=img.naturalHeight;
-if(w&&h){stage.style.setProperty('--stage-ratio',Math.max(${MIN_RATIO},Math.min(${MAX_RATIO},w/h)));return}
-if(!failed&&Date.now()<end)requestAnimationFrame(measure);
+var w=img.naturalWidth,h=img.naturalHeight,known=w&&h,waited=Date.now()-start;
+if(known)stage.style.setProperty('--stage-ratio',Math.max(${MIN_RATIO},Math.min(${MAX_RATIO},w/h)));
+if(known||failed||waited>2000)stage.style.visibility='';
+if(!known&&!failed&&waited<8000)requestAnimationFrame(measure);
 })();
 })(document.currentScript)`;
 

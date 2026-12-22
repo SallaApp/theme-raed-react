@@ -633,6 +633,16 @@
 }
 
 /*
+  The page renderer reserves a guessed height for each block until React starts. The server
+  already sends these two blocks' real content, whose height is right well before that, so
+  giving the guess up at hydration would pull up everything below them.
+*/
+.s-block--fixed-banner:has(.banner--fixed),
+.s-block--photos-slider:has(.s-photos-stage) {
+  min-height: 0 !important; /* over the renderer's inline style */
+}
+
+/*
   Photos slider — one centred banner with its neighbours on both sides, endless
   in both directions. Markup: app/components/home/PhotosSlider.tsx
 
