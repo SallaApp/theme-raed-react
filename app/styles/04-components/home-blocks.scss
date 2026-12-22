@@ -1442,6 +1442,12 @@ salla-reviews:not(:has(.s-reviews-swiper-slide)) {
     @apply text-lg font-bold text-gray-900 lg:text-2xl;
   }
 
+  /* A loading card is as tall as a loaded one's title, price and button, so the
+     blocks below don't jump when the products arrive. */
+  &[aria-busy='true'] .s-product-card-content {
+    min-height: 13.5rem;
+  }
+
   /* Phones show two cards and a peek of the third; tablets three; desktop four whole. */
   &__slide {
     flex: 0 0 calc(43% - 0.5rem);

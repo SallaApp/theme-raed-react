@@ -197,3 +197,11 @@
     }
   }
 }
+
+/* The desktop filters column is hidden on phones, but its loading placeholder
+   ignores that class: it would sit above the products, then vanish. */
+@media (max-width: 767px) {
+  .s-catalog-grid .s-skeleton-filters {
+    display: none;
+  }
+}
