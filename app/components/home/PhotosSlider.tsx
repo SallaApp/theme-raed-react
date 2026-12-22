@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { CSSProperties, RefObject } from 'react';
 import { Link, Image } from '@salla.sa/twilight-theme-engine/common';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
@@ -27,12 +27,35 @@ export interface PhotosSliderProps {
 const MIN_RATIO = 1.2;
 const MAX_RATIO = 3.5;
 
+/**
+ * Sets the stage's shape while the page is still loading: waiting for hydration and the
+ * whole image moves everything under the banner seconds later. It reads the size from the
+ * first real banner as soon as the browser has the image header, then stops; it also gives
+ * up on a broken image or after a while. Its stage is the element right before it.
+ * No merchant data goes into it.
+ */
+const RATIO_SCRIPT = `(function(script){
+var stage=script&&script.previousElementSibling;
+var img=stage&&stage.querySelector('.s-photos-slider__slide:not([aria-hidden="true"]) img');
+if(!img)return;
+var end=Date.now()+8000,failed=false;
+img.addEventListener('error',function(){failed=true});
+(function measure(){
+var w=img.naturalWidth,h=img.naturalHeight;
+if(w&&h){stage.style.setProperty('--stage-ratio',Math.max(${MIN_RATIO},Math.min(${MAX_RATIO},w/h)));return}
+if(!failed&&Date.now()<end)requestAnimationFrame(measure);
+})();
+})(document.currentScript)`;
+
 const SRCSET_WIDTHS = [640, 960, 1280, 1920] as const;
 const SIZES = '(min-width: 1308px) 1260px, calc(100vw - 3rem)';
 
 /** A copy on either side of the real slides, for the loop: never read out or tabbed to. */
 const COPY_PROPS = { tabIndex: -1, 'aria-hidden': true } as const;
 
+/**
+ * The same measurement for in-app navigation, where inline scripts don't run.
+ */
 function useBannerRatio(root: RefObject<HTMLElement | null>, firstImage: string | undefined) {
   const [ratio, setRatio] = useState<number>();
 
@@ -42,17 +65,37 @@ function useBannerRatio(root: RefObject<HTMLElement | null>, firstImage: string 
       '.s-photos-slider__slide:not([aria-hidden="true"]) img'
     );
     if (!img) return;
+    let frame = 0;
     const measure = () => {
-      if (!img.naturalWidth || !img.naturalHeight) return;
+      if (!img.naturalWidth || !img.naturalHeight) return false;
       const shape = img.naturalWidth / img.naturalHeight;
       setRatio(Math.max(MIN_RATIO, Math.min(MAX_RATIO, shape)));
+      return true;
     };
-    if (img.complete) measure();
+    // The size is known well before the image has finished downloading.
+    const watch = () => {
+      if (!measure() && !img.complete) frame = requestAnimationFrame(watch);
+    };
+    watch();
     img.addEventListener('load', measure);
-    return () => img.removeEventListener('load', measure);
+    return () => {
+      cancelAnimationFrame(frame);
+      img.removeEventListener('load', measure);
+    };
   }, [root, firstImage]);
 
   return ratio;
+}
+
+const subscribeNever = () => () => {};
+
+/** True in the server render and while hydrating it, false for anything rendered later. */
+function useServerMarkup() {
+  return useSyncExternalStore(
+    subscribeNever,
+    () => false,
+    () => true
+  );
 }
 
 function useOffscreen(root: RefObject<HTMLElement | null>) {
@@ -176,6 +219,7 @@ export const PhotosSlider = memo(function PhotosSlider({ data }: PhotosSliderPro
   const root = useRef<HTMLDivElement>(null);
   const ratio = useBannerRatio(root, items[0]?.image);
   const offscreen = useOffscreen(root);
+  const serverMarkup = useServerMarkup();
 
   if (!count) return null;
 
@@ -196,44 +240,50 @@ export const PhotosSlider = memo(function PhotosSlider({ data }: PhotosSliderPro
     ));
 
   return (
-    <div
-      ref={root}
-      className={[
-        's-photos-stage',
-        !multiple && 'is-single',
-        multiple && !looped && 'is-static',
-        offscreen && 'is-offscreen',
-      ]
-        .filter(Boolean)
-        .join(' ')}
-      style={ratio ? ({ '--stage-ratio': ratio } as CSSProperties) : undefined}
-    >
-      <div className="s-photos-stage__viewport">
-        <div
-          className={`s-photos-stage__track hide-scroll${dragging ? ' is-dragging' : ''}`}
-          {...trackProps}
-        >
-          {/* The server has no scroll position to give, so it pulls the last banner in
-              beside the first: the same picture the looped row shows once it can scroll. */}
-          {looped && copies('before', items)}
-          {multiple && !looped && copies('before', items.slice(-1), count - 1)}
-          {items.map((item, index) => (
-            <StageSlide
-              // Positions in a static settings list, whose items may repeat or have no id.
-              // react-doctor-disable-next-line react-doctor/no-array-index-as-key
-              key={`real:${index}`}
-              item={item}
-              index={index}
-              current={index === active}
-            />
-          ))}
-          {looped && copies('after', items)}
-        </div>
+    <>
+      <div
+        ref={root}
+        className={[
+          's-photos-stage',
+          !multiple && 'is-single',
+          multiple && !looped && 'is-static',
+          offscreen && 'is-offscreen',
+        ]
+          .filter(Boolean)
+          .join(' ')}
+        style={ratio ? ({ '--stage-ratio': ratio } as CSSProperties) : undefined}
+        // RATIO_SCRIPT may have set the style before React starts.
+        suppressHydrationWarning
+      >
+        <div className="s-photos-stage__viewport">
+          <div
+            className={`s-photos-stage__track hide-scroll${dragging ? ' is-dragging' : ''}`}
+            {...trackProps}
+          >
+            {/* The server has no scroll position to give, so it pulls the last banner in
+                beside the first: the same picture the looped row shows once it can scroll. */}
+            {looped && copies('before', items)}
+            {multiple && !looped && copies('before', items.slice(-1), count - 1)}
+            {items.map((item, index) => (
+              <StageSlide
+                // Positions in a static settings list, whose items may repeat or have no id.
+                // react-doctor-disable-next-line react-doctor/no-array-index-as-key
+                key={`real:${index}`}
+                item={item}
+                index={index}
+                current={index === active}
+              />
+            ))}
+            {looped && copies('after', items)}
+          </div>
 
-        {multiple && (
-          <StageNav items={items} active={active} autoPlay={autoPlay} onStep={step} onPick={goTo} />
-        )}
+          {multiple && (
+            <StageNav items={items} active={active} autoPlay={autoPlay} onStep={step} onPick={goTo} />
+          )}
+        </div>
       </div>
-    </div>
+      {/* Never rendered client-side only: React doesn't run such a script and warns. */}
+      {serverMarkup && <script dangerouslySetInnerHTML={{ __html: RATIO_SCRIPT }} />}
+    </>
   );
 });

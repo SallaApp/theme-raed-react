@@ -2,6 +2,7 @@ export { Brands } from './Brands';
 export { CustomTestimonials } from './CustomTestimonials';
 export { EnhancedSlider } from './EnhancedSlider';
 export { FeaturedProducts, featuredProductsConfig } from './FeaturedProducts';
+export { FixedBanner } from './FixedBanner';
 export { FixedProducts } from './FixedProducts';
 export { LatestProducts } from './LatestProducts';
 export { MainLinks } from './MainLinks';

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, fireEvent, cleanup, act } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
+import { hydrateRoot } from 'react-dom/client';
 import { PhotosSlider } from '../../../app/components/home/PhotosSlider';
 
 vi.mock('@salla.sa/twilight-theme-engine/i18n', () => ({
@@ -43,6 +44,25 @@ const items = [
 
 let scrollTo: ReturnType<typeof vi.fn>;
 
+/** Animation frames that run only when asked to. */
+function stubFrames() {
+  const queue = new Map<number, FrameRequestCallback>();
+  let id = 0;
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+    queue.set(++id, callback);
+    return id;
+  });
+  vi.stubGlobal('cancelAnimationFrame', (frame: number) => queue.delete(frame));
+  return {
+    pending: () => queue.size,
+    run: () => {
+      const due = [...queue.values()];
+      queue.clear();
+      due.forEach((callback) => callback(0));
+    },
+  };
+}
+
 beforeEach(() => {
   scrollTo = vi.fn();
   Element.prototype.scrollTo = scrollTo as unknown as typeof Element.prototype.scrollTo;
@@ -55,6 +75,7 @@ afterEach(() => {
   cleanup();
   vi.useRealTimers();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 const realSlides = (container: HTMLElement) =>
@@ -383,4 +404,121 @@ describe('PhotosSlider', () => {
       expect(loaded(0, 0)).toBe('');
     });
   });
+
+  it('takes the shape as soon as the size is known, before the banner has finished loading', () => {
+    vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(false);
+    const width = vi.spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get').mockReturnValue(0);
+    vi.spyOn(HTMLImageElement.prototype, 'naturalHeight', 'get').mockReturnValue(600);
+    const frames = stubFrames();
+    const { container } = render(<PhotosSlider data={{ items }} />);
+    const stage = container.querySelector('.s-photos-stage') as HTMLElement;
+    expect(stage.style.getPropertyValue('--stage-ratio')).toBe('');
+
+    width.mockReturnValue(1200);
+    act(() => frames.run());
+    expect(stage.style.getPropertyValue('--stage-ratio')).toBe('2');
+  });
+
+  it('stops watching for the size when it unmounts', () => {
+    vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(false);
+    const frames = stubFrames();
+    const { unmount } = render(<PhotosSlider data={{ items }} />);
+    expect(frames.pending()).toBe(1);
+    unmount();
+    expect(frames.pending()).toBe(0);
+  });
+
+  it('leaves no script behind when rendered in the browser, where it would not run', () => {
+    const { container } = render(<PhotosSlider data={{ items }} />);
+    expect(container.querySelector('script')).toBeNull();
+  });
+
+  it('keeps the ratio the script set through hydration and re-renders', async () => {
+    const host = document.createElement('div');
+    host.innerHTML = renderToString(<PhotosSlider data={{ items }} />);
+    document.body.appendChild(host);
+    const stage = host.querySelector('.s-photos-stage') as HTMLElement;
+    stage.style.setProperty('--stage-ratio', '2.4');
+    const errors = vi.spyOn(console, 'error');
+    const onRecoverableError = vi.fn();
+
+    let root!: ReturnType<typeof hydrateRoot>;
+    await act(async () => {
+      root = hydrateRoot(host, <PhotosSlider data={{ items }} />, { onRecoverableError });
+    });
+    act(() => root.render(<PhotosSlider data={{ items, auto_play: false }} />));
+
+    expect(host.querySelector('.s-photos-stage')).toBe(stage);
+    expect(stage.style.getPropertyValue('--stage-ratio')).toBe('2.4');
+    expect(onRecoverableError).not.toHaveBeenCalled();
+    expect(errors).not.toHaveBeenCalled();
+    act(() => root.unmount());
+    host.remove();
+  });
+
+  describe('the script in the server HTML', () => {
+    /** The server's markup, with its script run by hand: `innerHTML` doesn't run one. */
+    function serve() {
+      const host = document.createElement('div');
+      host.innerHTML = renderToString(<PhotosSlider data={{ items }} />);
+      const script = host.querySelector('script') as HTMLScriptElement;
+      const stage = host.querySelector('.s-photos-stage') as HTMLElement;
+      const img = realSlides(host)[0].querySelector('img') as HTMLImageElement;
+      const size = { width: 0, height: 0 };
+      Object.defineProperty(img, 'naturalWidth', { get: () => size.width });
+      Object.defineProperty(img, 'naturalHeight', { get: () => size.height });
+      const frames = stubFrames();
+      const run = () =>
+        new Function('document', script.textContent!)({ currentScript: script });
+      const ratio = () => stage.style.getPropertyValue('--stage-ratio');
+      return { script, stage, img, size, frames, run, ratio };
+    }
+
+    it('sits right after the stage and carries no merchant data', () => {
+      const { script, stage } = serve();
+      expect(script.previousElementSibling).toBe(stage);
+      expect(script.textContent).not.toContain('photo1');
+    });
+
+    it('sets the shape once the size is known, then stops', () => {
+      const { size, frames, run, ratio } = serve();
+      run();
+      expect(ratio()).toBe('');
+      expect(frames.pending()).toBe(1);
+
+      Object.assign(size, { width: 1200, height: 600 });
+      frames.run();
+      expect(ratio()).toBe('2');
+      expect(frames.pending()).toBe(0);
+    });
+
+    it.each([
+      [2000, 100, '3.5'],
+      [300, 900, '1.2'],
+    ])('crops a %sx%s banner to a sensible shape', (width, height, expected) => {
+      const { size, run, ratio } = serve();
+      Object.assign(size, { width, height });
+      run();
+      expect(ratio()).toBe(expected);
+    });
+
+    it('stops on a broken image', () => {
+      const { img, frames, run, ratio } = serve();
+      run();
+      fireEvent.error(img);
+      frames.run();
+      expect(frames.pending()).toBe(0);
+      expect(ratio()).toBe('');
+    });
+
+    it('gives up after a few seconds', () => {
+      const now = vi.spyOn(Date, 'now').mockReturnValue(0);
+      const { frames, run } = serve();
+      run();
+      now.mockReturnValue(8001);
+      frames.run();
+      expect(frames.pending()).toBe(0);
+    });
+  });
 });
+
