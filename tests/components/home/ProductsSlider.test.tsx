@@ -40,7 +40,7 @@ vi.mock('@salla.sa/twilight-theme-engine/common', () => ({
 }));
 
 vi.mock('@salla.sa/twilight-components-react', () => ({
-  ProductsListSkeleton: () => <div data-testid="list-skeleton" />,
+  ProductCardSkeleton: () => <div data-testid="card-skeleton" />,
 }));
 
 vi.mock('../../../app/components/product', () => ({
@@ -119,12 +119,17 @@ describe('ProductsSlider', () => {
     expect(listMock).toHaveBeenCalledWith(expect.objectContaining({ perPage: 8 }));
   });
 
-  it('shows the skeleton until the products resolve', () => {
+  it('shows card placeholders in the slides until the products resolve', () => {
     listMock.mockReturnValue(new Promise(() => {}));
-    const { getByTestId } = renderWithClient(
+    const { getAllByTestId } = renderWithClient(
       <ProductsSlider data={{ products: { source: 'related', source_value: 1 } }} />
     );
-    expect(getByTestId('list-skeleton')).toBeTruthy();
+    const skeletons = getAllByTestId('card-skeleton');
+    expect(skeletons).toHaveLength(4);
+    for (const skeleton of skeletons) {
+      expect(skeleton.parentElement?.className).toBe('s-products-carousel__slide');
+      expect(skeleton.closest('.scroll-carousel__track')).toBeTruthy();
+    }
   });
 
   it('removes the whole block (title included) when the source resolves empty', async () => {

@@ -285,7 +285,7 @@ function CatalogGrid({
   const location = useLocation();
 
   return (
-    <div className={filtersVisible ? 'md:grid md:grid-cols-[288px_1fr] gap-8' : ''}>
+    <div className={filtersVisible ? 's-catalog-grid md:grid md:grid-cols-[288px_1fr] gap-8' : ''}>
       {filtersVisible && (
         <SallaFilters
           id="filters-menu"
@@ -346,6 +346,8 @@ function CatalogGrid({
                     key={prod.id}
                     product={prod}
                     index={idx}
+                    // The first row is in view on load: its images are the largest paint.
+                    imagePriority={idx < 2}
                     layout={view === 'list' ? 'horizontal' : 'vertical'}
                   />
                 ))

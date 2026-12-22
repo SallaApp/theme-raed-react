@@ -3,11 +3,14 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { product, type ProductsListSource } from '@salla.sa/twilight-theme-engine/api/product';
 import { Link } from '@salla.sa/twilight-theme-engine/common';
-import { ProductsListSkeleton } from '@salla.sa/twilight-components-react';
+import { ProductCardSkeleton } from '@salla.sa/twilight-components-react';
 import { ScrollCarousel } from '../common';
 import { ProductCard } from '../product';
 import { blockLimit } from '../../lib/blockLimit';
 import { showsDisplayAll } from '../../lib/displayAll';
+
+/** Enough placeholders to fill the widest row. */
+const SKELETON_SLIDES = 4;
 
 export interface ProductsSliderProps {
   data: {
@@ -120,26 +123,27 @@ export function ProductsSlider({ data, onResolve }: ProductsSliderProps) {
     <ProductsHeading title={title} displayAllUrl={displayAllUrl} />
   );
 
+  // While loading, the placeholders sit in the same row as the cards, so the block
+  // keeps its height when the products arrive.
   return (
-    <div className="s-products-carousel s-products-carousel--vertical">
-      {!isSuccess ? (
-        <>
-          {heading && <div className="scroll-carousel__head">{heading}</div>}
-          <ProductsListSkeleton />
-        </>
-      ) : (
-        <ScrollCarousel
-          heading={heading}
-          prevLabel={t('blocks.home.reviews_prev', 'Previous')}
-          nextLabel={t('blocks.home.reviews_next', 'Next')}
-        >
-          {(items ?? []).map((item) => (
-            <div key={item.id} className="s-products-carousel__slide">
-              <ProductCard product={item} layout="vertical" />
-            </div>
-          ))}
-        </ScrollCarousel>
-      )}
+    <div className="s-products-carousel s-products-carousel--vertical" aria-busy={!isSuccess}>
+      <ScrollCarousel
+        heading={heading}
+        prevLabel={t('blocks.home.reviews_prev', 'Previous')}
+        nextLabel={t('blocks.home.reviews_next', 'Next')}
+      >
+        {isSuccess
+          ? (items ?? []).map((item) => (
+              <div key={item.id} className="s-products-carousel__slide">
+                <ProductCard product={item} layout="vertical" />
+              </div>
+            ))
+          : Array.from({ length: SKELETON_SLIDES }, (_, index) => (
+              <div key={index} className="s-products-carousel__slide">
+                <ProductCardSkeleton />
+              </div>
+            ))}
+      </ScrollCarousel>
     </div>
   );
 }
