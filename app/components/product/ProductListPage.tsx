@@ -1,4 +1,6 @@
 import { useState, useRef, useEffect, useMemo, useCallback, type ReactNode } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useRouterState } from '@tanstack/react-router';
 import { HookSlot } from '@salla.sa/twilight-theme-engine/hooks';
 import { useStore } from '@salla.sa/twilight-theme-engine/hooks/useStore';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
@@ -74,23 +76,40 @@ function usePref<T extends string>(
   return [value, set];
 }
 
-/** `ItemsList`'s `loader` for infinite scroll - the route already loaded the
- * first page, so this fetches subsequent ones from `pagination.next`, which
- * `parseNextPageToken` reads as either a bare cursor token or (sources
- * without true cursor pagination, e.g. `offers`) a full next-page URL. */
+type CatalogTail = { items: Product[]; next: string | null };
+
+/** ItemsList owns appended pages only while mounted. Seed them on the first
+ * render of Back, before the router restores scroll against the list height. */
 function useCatalogLoader(
   source: ProductListLoaderData['source'],
   selectedSort: string,
+  products: Product[],
   next: string | null | undefined,
-  filters: ProductListFilters | null
-): ItemsLoaderFn<Product> {
-  const nextCursorRef = useRef<string | null>(next ?? null);
+  filters: ProductListFilters | null,
+  view: View
+) {
+  const client = useQueryClient();
+  const entry = useRouterState({ select: (s) => s.location.state.__TSR_key });
+  // Only reuse a tail for the same history entry and unchanged first page.
+  // Keep first-page prices and availability fresh from the route loader.
+  const key =
+    entry && source.type === 'categories' && next
+      ? JSON.stringify([
+          entry, source.value, selectedSort, filters, view, next, products.map((p) => p.id),
+        ])
+      : null;
+  const saved = useMemo(
+    () => (key ? client.getQueryData<CatalogTail>(['raed-catalog', key]) : undefined),
+    [client, key]
+  );
+  const tail = useRef<CatalogTail>(saved ?? { items: [], next: next ?? null });
   useEffect(() => {
-    nextCursorRef.current = next ?? null;
-  }, [next]);
+    tail.current = saved ?? { items: [], next: next ?? null };
+  }, [key, saved, next]);
 
-  return useCallback(async () => {
-    const { cursor, page } = parseNextPageToken(nextCursorRef.current);
+  const loader = useCallback<ItemsLoaderFn<Product>>(async () => {
+    const previous = tail.current;
+    const { cursor, page } = parseNextPageToken(previous.next);
     const result = await product.list({
       source: source.type,
       sourceValue: source.value,
@@ -99,10 +118,23 @@ function useCatalogLoader(
       sort: selectedSort,
       ...(filters && { filterable: true, filters }),
     });
-    nextCursorRef.current = result.next;
+    // A response for an earlier filter or sort must not advance the new list.
+    if (tail.current === previous) {
+      tail.current = {
+        items: key ? previous.items.concat(result.items) : [],
+        next: result.next,
+      };
+      if (key) client.setQueryData(['raed-catalog', key], tail.current);
+    }
     dispatchProductsFetched(result, source);
     return result;
-  }, [source, selectedSort, filters]);
+  }, [client, key, source, selectedSort, filters]);
+
+  return {
+    loader,
+    items: saved ? products.concat(saved.items) : products,
+    next: saved ? saved.next : next,
+  };
 }
 
 /** The mobile title bar's height (`.mobile-page-title`, `h-12`); the toolbar pins below it. */
@@ -493,7 +525,14 @@ export function ProductListPage({
       source.type === 'categories' && source.value ? { category_id: source.value } : undefined,
     [source.type, source.value]
   );
-  const loader = useCatalogLoader(source, selectedSort, shownNext, appliedFilters);
+  const catalog = useCatalogLoader(
+    source,
+    selectedSort,
+    shownProducts,
+    shownNext,
+    appliedFilters,
+    view
+  );
 
   const listLayoutClass =
     view === 'list' ? 's-products-list-horizontal-cards' : 's-products-list-vertical-cards';
@@ -552,9 +591,9 @@ export function ProductListPage({
         isBrand={isBrand}
         selectedSort={selectedSort}
         view={view}
-        products={shownProducts}
-        pagination={{ next: shownNext ?? null }}
-        loader={loader}
+        products={catalog.items}
+        pagination={{ next: catalog.next ?? null }}
+        loader={catalog.loader}
         listLayoutClass={listLayoutClass}
         wideGridClass={wideGridClass}
       />

@@ -1,6 +1,14 @@
 import { describe, it, expect, vi } from 'vitest';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import { ProductListPage } from '../../../app/components/product/ProductListPage';
+
+const navigation = vi.hoisted(() => ({ entry: 'category' }));
+vi.mock('@tanstack/react-router', () => ({
+  useRouterState: ({ select }: { select: (state: unknown) => unknown }) =>
+    select({ location: { state: { __TSR_key: navigation.entry } } }),
+}));
+vi.mock('../../../app/lib/productsFetched', () => ({ dispatchProductsFetched: vi.fn() }));
 
 vi.mock('@salla.sa/twilight-theme-engine/hooks', () => ({ HookSlot: () => null }));
 vi.mock('@salla.sa/twilight-theme-engine/hooks/useStore', () => ({
@@ -27,18 +35,26 @@ vi.mock('@salla.sa/twilight-theme-engine/common', () => ({
 vi.mock('@salla.sa/twilight-components-react/filters', () => ({ SallaFilters: () => null }));
 vi.mock('@salla.sa/twilight-components-react', () => ({
   ItemsList: ({
+    loader,
+    mode,
     items,
     children,
   }: {
+    loader: () => Promise<unknown>;
+    mode: string;
     items: unknown[];
     children: (items: unknown[]) => React.ReactNode;
-  }) => <div>{children(items)}</div>,
+  }) => {
+    catalog.load = loader;
+    return <div data-testid="items" data-mode={mode}>{children(items)}</div>;
+  },
   ReviewItemSkeleton: () => null,
 }));
 vi.mock('@salla.sa/twilight-theme-engine/home', () => ({ useReorderButtons: () => {} }));
+const catalog = vi.hoisted(() => ({ list: vi.fn(), load: async (): Promise<unknown> => null }));
 vi.mock('@salla.sa/twilight-theme-engine/api/product', () => ({
-  product: { list: vi.fn() },
-  parseNextPageToken: () => ({}),
+  product: { list: catalog.list },
+  parseNextPageToken: (cursor: string) => ({ cursor }),
 }));
 vi.mock('@salla.sa/twilight-theme-engine/routes/product-listing', () => ({
   useAppliedFilters: () => ({
@@ -80,9 +96,17 @@ const props = {
   filters: [],
 } as unknown as Parameters<typeof ProductListPage>[0];
 
+function renderCatalog(client = new QueryClient(), data = props) {
+  return render(
+    <QueryClientProvider client={client}>
+      <ProductListPage {...data} />
+    </QueryClientProvider>
+  );
+}
+
 describe('ProductListPage', () => {
   it('loads the images of the first row eagerly, and no others', () => {
-    const { getAllByTestId } = render(<ProductListPage {...props} />);
+    const { getAllByTestId } = renderCatalog();
     expect(getAllByTestId('product-list-card').map((card) => card.dataset.priority)).toEqual([
       'true',
       'true',
@@ -91,7 +115,47 @@ describe('ProductListPage', () => {
   });
 
   it('marks the grid that holds the filters column, for the phone placeholder rule', () => {
-    const { container } = render(<ProductListPage {...props} />);
+    const { container } = renderCatalog();
     expect(container.querySelector('.s-catalog-grid')).toBeTruthy();
+  });
+
+  it('restores extra cards on the first render of Back and continues from the saved cursor', async () => {
+    const client = new QueryClient();
+    const data = { ...props, pagination: { next: 'second' } };
+    const page = renderCatalog(client, data);
+    catalog.list.mockResolvedValueOnce({ items: [{ id: 4 }], next: 'third' });
+    await catalog.load();
+    page.unmount();
+
+    const back = renderCatalog(client, data);
+    expect(back.getAllByTestId('product-list-card')).toHaveLength(4);
+    catalog.list.mockResolvedValueOnce({ items: [{ id: 5 }], next: null });
+    await catalog.load();
+    expect(catalog.list).toHaveBeenLastCalledWith(expect.objectContaining({ cursor: 'third' }));
+    back.unmount();
+
+    const end = renderCatalog(client, data);
+    expect(end.getAllByTestId('product-list-card')).toHaveLength(5);
+    expect(end.getByTestId('items').dataset.mode).toBe('static');
+  });
+
+  it('keeps a new visit and a changed first page independent of earlier loads', async () => {
+    const client = new QueryClient();
+    const data = { ...props, pagination: { next: 'second' } };
+    const page = renderCatalog(client, data);
+    catalog.list.mockResolvedValueOnce({ items: [{ id: 4 }], next: 'third' });
+    await catalog.load();
+    page.unmount();
+
+    navigation.entry = 'new-visit';
+    const fresh = renderCatalog(client, data);
+    expect(fresh.getAllByTestId('product-list-card')).toHaveLength(3);
+    fresh.unmount();
+    navigation.entry = 'category';
+    const sorted = renderCatalog(client, { ...data, query: { ...data.query, sort: 'price' } });
+    expect(sorted.getAllByTestId('product-list-card')).toHaveLength(3);
+    sorted.unmount();
+    const changed = renderCatalog(client, { ...data, products: [...data.products].reverse() });
+    expect(changed.getAllByTestId('product-list-card')).toHaveLength(3);
   });
 });
