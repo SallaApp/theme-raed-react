@@ -643,6 +643,17 @@
 }
 
 /*
+  The space a fixed banner takes before its image arrives. Its markup says 4:1, but most
+  phone banners are far taller, so a late image pushed the page down. `auto` hands over to
+  the image's own shape as soon as the browser knows it.
+*/
+@media (max-width: 767px) {
+  .s-block--fixed-banner .banner--fixed img {
+    aspect-ratio: auto 1.7;
+  }
+}
+
+/*
   Photos slider — one centred banner with its neighbours on both sides, endless
   in both directions. Markup: app/components/home/PhotosSlider.tsx
 

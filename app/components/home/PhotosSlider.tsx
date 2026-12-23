@@ -32,9 +32,10 @@ const MAX_RATIO = 3.5;
  * whole image moves everything under the banner seconds later. It reads the size from the
  * first real banner as soon as the browser has the image header, then stops; it also gives
  * up on a broken image or after a while. Its stage is the element right before it.
- * On a short screen the shape sets the width too, so the stage stays hidden until the shape
- * is known, or it would widen in plain view. Nothing is lost: the browser has no picture to
- * paint before then. A slow image doesn't keep it hidden for long.
+ * On a wide, short screen the shape sets the width too, so from 768px up the stage stays
+ * hidden until the shape is known, or it would widen in plain view. Nothing is lost: the
+ * browser has no picture to paint before then. A slow image doesn't keep it hidden for long.
+ * On an upright phone the shape never changes the width, so narrower screens skip that.
  * No merchant data goes into it.
  */
 const RATIO_SCRIPT = `(function(script){
@@ -43,7 +44,7 @@ var img=stage&&stage.querySelector('.s-photos-slider__slide:not([aria-hidden="tr
 if(!img)return;
 var start=Date.now(),failed=false;
 img.addEventListener('error',function(){failed=true});
-stage.style.visibility='hidden';
+if(matchMedia('(min-width:768px)').matches)stage.style.visibility='hidden';
 (function measure(){
 var w=img.naturalWidth,h=img.naturalHeight,known=w&&h,waited=Date.now()-start;
 if(known)stage.style.setProperty('--stage-ratio',Math.max(${MIN_RATIO},Math.min(${MAX_RATIO},w/h)));

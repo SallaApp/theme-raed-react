@@ -474,6 +474,11 @@ describe('PhotosSlider', () => {
       return { script, stage, img, size, frames, run, ratio };
     }
 
+    const onWideScreen = () =>
+      vi.spyOn(window, 'matchMedia').mockImplementation(
+        (query) => ({ matches: query === '(min-width:768px)', media: query }) as MediaQueryList
+      );
+
     it('sits right after the stage and carries no merchant data', () => {
       const { script, stage } = serve();
       expect(script.previousElementSibling).toBe(stage);
@@ -502,7 +507,8 @@ describe('PhotosSlider', () => {
       expect(ratio()).toBe(expected);
     });
 
-    it('hides the stage until the shape is known, so it never widens in view', () => {
+    it('hides the stage on a wide screen until the shape is known, so it never widens in view', () => {
+      onWideScreen();
       const { stage, size, frames, run } = serve();
       run();
       expect(stage.style.visibility).toBe('hidden');
@@ -512,7 +518,19 @@ describe('PhotosSlider', () => {
       expect(stage.style.visibility).toBe('');
     });
 
+    it('never hides the stage on a phone, where the shape does not change its width', () => {
+      const { stage, size, frames, run, ratio } = serve();
+      run();
+      expect(stage.style.visibility).toBe('');
+
+      Object.assign(size, { width: 1200, height: 600 });
+      frames.run();
+      expect(ratio()).toBe('2');
+      expect(stage.style.visibility).toBe('');
+    });
+
     it('shows the stage after two seconds of a slow image, and still takes its shape', () => {
+      onWideScreen();
       const now = vi.spyOn(Date, 'now').mockReturnValue(0);
       const { stage, size, frames, run, ratio } = serve();
       run();
@@ -526,6 +544,7 @@ describe('PhotosSlider', () => {
     });
 
     it('stops on a broken image', () => {
+      onWideScreen();
       const { stage, img, frames, run, ratio } = serve();
       run();
       fireEvent.error(img);
