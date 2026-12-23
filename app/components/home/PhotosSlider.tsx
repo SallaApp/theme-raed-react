@@ -4,6 +4,7 @@ import { Link, Image } from '@salla.sa/twilight-theme-engine/common';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { ArrowLeftIcon, ArrowRightIcon } from '../icons';
 import { useLoopCarousel } from '../../hooks/useLoopCarousel';
+import type { ImageSize } from '../../lib/imageSizes';
 
 interface PhotoItem {
   id?: string | number;
@@ -15,6 +16,8 @@ interface PhotoItem {
 export interface PhotosSliderProps {
   data: {
     items?: PhotoItem[];
+    /** The first banner's real size, when the home loader knows it (`lib/bannerSizes.ts`). */
+    first_size?: ImageSize;
     position?: number;
     is_repeated?: boolean;
     /** The automatic move to the next banner. On unless switched off. */
@@ -27,8 +30,11 @@ export interface PhotosSliderProps {
 const MIN_RATIO = 1.2;
 const MAX_RATIO = 3.5;
 
+const toStageRatio = (width: number, height: number) =>
+  Math.max(MIN_RATIO, Math.min(MAX_RATIO, width / height));
+
 /**
- * Sets the stage's shape while the page is still loading: waiting for hydration and the
+ * For a first banner of unknown size: sets the stage's shape while the page is still loading: waiting for hydration and the
  * whole image moves everything under the banner seconds later. It reads the size from the
  * first real banner as soon as the browser has the image header, then stops; it also gives
  * up on a broken image or after a while. Its stage is the element right before it.
@@ -62,11 +68,16 @@ const COPY_PROPS = { tabIndex: -1, 'aria-hidden': true } as const;
 /**
  * The same measurement for in-app navigation, where inline scripts don't run.
  */
-function useBannerRatio(root: RefObject<HTMLElement | null>, firstImage: string | undefined) {
+function useBannerRatio(
+  root: RefObject<HTMLElement | null>,
+  firstImage: string | undefined,
+  known: ImageSize | undefined
+) {
   const [ratio, setRatio] = useState<number>();
 
-  // Banners carry no dimensions, so the first one's own shape sets the stage's.
+  // The store's banners carry no dimensions, so the first one's own shape sets the stage's.
   useEffect(() => {
+    if (known) return;
     const img = root.current?.querySelector<HTMLImageElement>(
       '.s-photos-slider__slide:not([aria-hidden="true"]) img'
     );
@@ -74,8 +85,7 @@ function useBannerRatio(root: RefObject<HTMLElement | null>, firstImage: string 
     let frame = 0;
     const measure = () => {
       if (!img.naturalWidth || !img.naturalHeight) return false;
-      const shape = img.naturalWidth / img.naturalHeight;
-      setRatio(Math.max(MIN_RATIO, Math.min(MAX_RATIO, shape)));
+      setRatio(toStageRatio(img.naturalWidth, img.naturalHeight));
       return true;
     };
     // The size is known well before the image has finished downloading.
@@ -88,9 +98,9 @@ function useBannerRatio(root: RefObject<HTMLElement | null>, firstImage: string 
       cancelAnimationFrame(frame);
       img.removeEventListener('load', measure);
     };
-  }, [root, firstImage]);
+  }, [root, firstImage, known]);
 
-  return ratio;
+  return known ? toStageRatio(known.width, known.height) : ratio;
 }
 
 const subscribeNever = () => () => {};
@@ -223,7 +233,7 @@ export const PhotosSlider = memo(function PhotosSlider({ data }: PhotosSliderPro
     useLoopCarousel(count);
 
   const root = useRef<HTMLDivElement>(null);
-  const ratio = useBannerRatio(root, items[0]?.image);
+  const ratio = useBannerRatio(root, items[0]?.image, data.first_size);
   const offscreen = useOffscreen(root);
   const serverMarkup = useServerMarkup();
 
@@ -289,7 +299,7 @@ export const PhotosSlider = memo(function PhotosSlider({ data }: PhotosSliderPro
         </div>
       </div>
       {/* Never rendered client-side only: React doesn't run such a script and warns. */}
-      {serverMarkup && <script dangerouslySetInnerHTML={{ __html: RATIO_SCRIPT }} />}
+      {serverMarkup && !data.first_size && <script dangerouslySetInnerHTML={{ __html: RATIO_SCRIPT }} />}
     </>
   );
 });

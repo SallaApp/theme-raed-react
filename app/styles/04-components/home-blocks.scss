@@ -644,12 +644,13 @@
 
 /*
   The space a fixed banner takes before its image arrives. Its markup says 4:1, but most
-  phone banners are far taller, so a late image pushed the page down. `auto` hands over to
-  the image's own shape as soon as the browser knows it.
+  phone banners are far taller, so a late image pushed the page down. FixedBanner.tsx sets
+  the phone image's real ratio when the server knows it. `auto` hands over to the image's own
+  shape as soon as the browser knows it.
 */
 @media (max-width: 767px) {
   .s-block--fixed-banner .banner--fixed img {
-    aspect-ratio: auto 1.7;
+    aspect-ratio: auto var(--banner-phone-ratio, 1.7);
   }
 }
 
