@@ -13,6 +13,10 @@ export default defineConfig({
       'virtual:twilight/theme-translations': fileURLToPath(
         new URL('./tests/stubs/theme-translations.ts', import.meta.url)
       ),
+      // Only TanStack Start's plugin serves this; the engine's router module imports it.
+      'tanstack-start-manifest:v': fileURLToPath(
+        new URL('./tests/stubs/start-manifest.ts', import.meta.url)
+      ),
     },
   },
   test: {
