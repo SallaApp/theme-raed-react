@@ -405,6 +405,31 @@ describe('PhotosSlider', () => {
     });
   });
 
+  describe('with the first banner’s size from the server', () => {
+    const html = (width: number, height: number) =>
+      renderToString(<PhotosSlider data={{ items, first_size: { width, height } }} />);
+
+    it('has the shape in the HTML, with no script to measure it', () => {
+      expect(html(1200, 600)).toContain('--stage-ratio:2"');
+      expect(html(1200, 600)).not.toContain('<script');
+    });
+
+    it('crops a sliver or a tower as it does a measured one', () => {
+      expect(html(2000, 100)).toContain('--stage-ratio:3.5');
+      expect(html(300, 900)).toContain('--stage-ratio:1.2');
+    });
+
+    it('keeps it in the browser, where the resized copy may round differently', () => {
+      vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(true);
+      vi.spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get').mockReturnValue(1201);
+      vi.spyOn(HTMLImageElement.prototype, 'naturalHeight', 'get').mockReturnValue(600);
+      const data = { items, first_size: { width: 1200, height: 600 } };
+      const { container } = render(<PhotosSlider data={data} />);
+      const stage = container.querySelector('.s-photos-stage') as HTMLElement;
+      expect(stage.style.getPropertyValue('--stage-ratio')).toBe('2');
+    });
+  });
+
   it('takes the shape as soon as the size is known, before the banner has finished loading', () => {
     vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(false);
     const width = vi.spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get').mockReturnValue(0);

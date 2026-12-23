@@ -76,6 +76,24 @@ describe('FixedBanner', () => {
     expect(img.style.objectFit).toBe('contain');
   });
 
+  it('holds the image’s real shape when the server knows it', () => {
+    const { img } = banner({ image: { url, size: { width: 1826, height: 297 } } });
+    expect(img.getAttribute('width')).toBe('1200');
+    expect(img.getAttribute('height')).toBe('195');
+    expect(img.getAttribute('src')).toContain('width=1200/');
+    expect(Number(img.style.getPropertyValue('--banner-phone-ratio'))).toBeCloseTo(1826 / 297);
+  });
+
+  it('gives phones the small image’s shape, never the large one’s', () => {
+    const size = { width: 1440, height: 774 };
+    const phoneRatio = (small_size?: { width: number; height: number }) =>
+      banner({ image: { url, small_url: smallUrl, size, small_size } }).img.style.getPropertyValue(
+        '--banner-phone-ratio'
+      );
+    expect(Number(phoneRatio({ width: 750, height: 900 }))).toBeCloseTo(750 / 900);
+    expect(phoneRatio()).toBe('');
+  });
+
   it('leaves an image that is not on the CDN as it is', () => {
     const { img, source } = banner({
       image: { url: 'https://example.com/a.jpg', small_url: 'https://example.com/b.jpg' },
