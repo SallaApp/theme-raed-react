@@ -2,13 +2,12 @@ import { SallaSocialShare } from '@salla.sa/twilight-components-react/social-sha
 import { SallaQuickOrder } from '@salla.sa/twilight-components-react/quick-order';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
+import { ProductRewardCard, ProductTopReview } from '@salla.sa/twilight-theme-engine/product';
+import type { Product } from '@salla.sa/twilight-theme-engine/types';
 import { AddToCartForm } from '../AddToCartForm';
-import { TopReview } from './TopReview';
-import { RedeemCard } from './RedeemCard';
-import type { PdpSectionProps } from './types';
 
 /** Options, quantity and the buy buttons (the phone's sticky bar is part of the form). */
-export function PurchaseSection({ product }: PdpSectionProps) {
+export function PurchaseSection({ product }: { product: Product }) {
   const { theme, store } = useTwilight();
   const { t } = useTranslation();
   // Only claims the store's data backs: there is none for returns or authenticity,
@@ -23,7 +22,7 @@ export function PurchaseSection({ product }: PdpSectionProps) {
         stickyAddToCart={theme.settings.sticky_add_to_cart !== false}
         optionButtons
       />
-      <TopReview product={product} />
+      <ProductTopReview product={product} href="#pdp-reviews" />
       {securePayment && !product.is_out_of_stock ? (
         <ul className="pdp-trust" data-testid="pdp-trust">
           <li>
@@ -37,11 +36,11 @@ export function PurchaseSection({ product }: PdpSectionProps) {
 }
 
 /** Quick order and share: the design puts them after the delivery rows. */
-export function PurchaseExtras({ product }: { product: PdpSectionProps['product'] }) {
+export function PurchaseExtras({ product }: { product: Product }) {
   const { t } = useTranslation();
   return (
     <>
-      <RedeemCard product={product} />
+      <ProductRewardCard product={product} />
       <SallaQuickOrder className="block" />
       <div className="pdp-share" data-testid="pdp-share">
         <span>{t('pages.products.share_product')}</span>

@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
-import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
+import { useState } from 'react';
 import { HookSlot } from '@salla.sa/twilight-theme-engine/hooks';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
-import { Link, RenderWhenVisible } from '@salla.sa/twilight-theme-engine/common';
+import { RenderWhenVisible } from '@salla.sa/twilight-theme-engine/common';
+import { ProductBrandCard, useRecentlyViewedIds } from '@salla.sa/twilight-theme-engine/product';
+import type { Product } from '@salla.sa/twilight-theme-engine/types';
 import { ProductsSlider } from '../../home';
-import type { PdpSectionProps } from './types';
 
 /** Start below-the-fold fetches well before the section enters the viewport (CLS). */
 export const BELOW_FOLD_ROOT_MARGIN = '800px 0px';
@@ -45,25 +45,6 @@ export function RelatedProducts({ productId, title }: { productId: number; title
   );
 }
 
-/** The brand's story and page, when it has a description. */
-function AboutBrand({ brand }: { brand: PdpSectionProps['product']['brand'] }) {
-  if (!brand?.name || !brand.description) return null;
-  return (
-    <div className="container pdp-brand" data-testid="pdp-about-brand">
-      {brand.logo && (
-        <img className="h-16 w-16 rounded-lg object-contain" src={brand.logo} alt="" loading="lazy" />
-      )}
-      <h2 className="text-lg font-bold">{brand.name}</h2>
-      <p className="text-sm text-gray-500">{brand.description.replace(/<[^>]*>/g, ' ')}</p>
-      {brand.url && (
-        <Link className="btn btn--outline-primary" to={brand.url}>
-          {brand.name}
-        </Link>
-      )}
-    </div>
-  );
-}
-
 /** The store's best selling products. */
 function BestSellers({ title }: { title: string }) {
   const [count, setCount] = useState<number | null>(null);
@@ -80,24 +61,8 @@ function BestSellers({ title }: { title: string }) {
   );
 }
 
-/** Ids of the products this browser opened before, as the SDK records them. */
-export function viewedProductIds(storeId: unknown, current: number): number[] {
-  try {
-    const stored = JSON.parse(window.localStorage.getItem(`s-viewed-products-${storeId}`) ?? '[]');
-    return (Array.isArray(stored) ? stored : [])
-      .map(Number)
-      .filter((id) => id > 0 && id !== Number(current))
-      .slice(0, 8);
-  } catch {
-    return [];
-  }
-}
-
 function RecentlyViewed({ productId, title }: { productId: number; title: string }) {
-  const { store } = useTwilight();
-  const [ids, setIds] = useState<number[]>([]);
-  // After mount: the list lives in the browser only.
-  useEffect(() => setIds(viewedProductIds(store?.id, productId)), [store?.id, productId]);
+  const ids = useRecentlyViewedIds(productId);
   if (!ids.length) return null;
   return (
     <RenderWhenVisible rootMargin={BELOW_FOLD_ROOT_MARGIN} estimatedHeight="0px">
@@ -115,11 +80,11 @@ function RecentlyViewed({ productId, title }: { productId: number; title: string
 }
 
 /** The brand, similar products, best sellers and the recently viewed ones. */
-export function RelatedSection({ product }: PdpSectionProps) {
+export function RelatedSection({ product }: { product: Product }) {
   const { t } = useTranslation();
   return (
     <>
-      <AboutBrand brand={product.brand} />
+      <ProductBrandCard brand={product.brand} />
       <RelatedProducts productId={product.id} title={t('pages.products.similar_products')} />
       <BestSellers title={t('pages.products.best_sellers')} />
       <RecentlyViewed productId={product.id} title={t('pages.products.recently_viewed')} />

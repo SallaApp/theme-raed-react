@@ -47,9 +47,19 @@ vi.mock('@salla.sa/twilight-theme-engine/providers', () => ({
     store: { settings: { rating: { show_on_product: true } } },
   }),
 }));
-vi.mock('../../../app/components/product/sections/DesktopStickyBar', () => ({
-  DesktopStickyBar: ({ enabled }: { enabled: boolean }) =>
+vi.mock('@salla.sa/twilight-theme-engine/product', () => ({
+  ProductStickyBar: ({ enabled }: { enabled: boolean }) =>
     enabled ? <div data-testid="desktop-sticky" /> : null,
+  trackProductEvent: (event: string, payload: unknown) =>
+    void Promise.resolve().then(() => window.salla?.event?.dispatch?.(event, payload)),
+  ProductBrandCard: () => null,
+  ProductDelivery: () => null,
+  ProductInstallments: () => null,
+  ProductRatingCard: () => null,
+  ProductRewardCard: () => null,
+  ProductSavings: () => null,
+  ProductTopReview: () => null,
+  useRecentlyViewedIds: () => [],
 }));
 vi.mock('../../../app/components/product/ProductGallery', () => ({ ProductGallery: () => null }));
 vi.mock('../../../app/components/product/ProductDetails', () => ({

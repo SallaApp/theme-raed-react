@@ -16,7 +16,7 @@ import { useHydrated } from '../../hooks/useHydrated';
 import { useMobileViewport } from '../../hooks/useMobileViewport';
 import { youtubeFacades } from '../../lib/descriptionVideos';
 import { canSwitchScope } from '../../lib/storeSwitchers';
-import { trackPdp } from '../../lib/trackPdp';
+import { trackProductEvent } from '@salla.sa/twilight-theme-engine/product';
 import { ProductMetadata } from './ProductMetadata';
 import { WishlistHeartButton } from './WishlistHeartButton';
 import { PriceAmount } from './PriceAmount';
@@ -252,7 +252,7 @@ export function ProductDetails({
           className="product-details__rating block mb-2.5 w-fit"
           data-testid="pdp-rating-link"
           onClick={() => {
-            trackPdp('rating_link_tapped', { product_id: Number(product.id) });
+            trackProductEvent('rating_link_tapped', { product_id: Number(product.id) });
           }}
         >
           <span className="inline-flex items-center gap-2">

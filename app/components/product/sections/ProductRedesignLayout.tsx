@@ -5,15 +5,18 @@ import { PageBlocks } from '@salla.sa/twilight-theme-engine/home';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import type { BlockScope } from '@salla.sa/twilight-theme-engine/api/home';
 import type { Product } from '@salla.sa/twilight-theme-engine/types';
+import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
+import {
+  ProductDelivery,
+  ProductInstallments,
+  ProductSavings,
+} from '@salla.sa/twilight-theme-engine/product';
 import { BlockHookSlot } from '../../common';
 import { ProductDetails } from '../ProductDetails';
 import { ProductGallery } from '../ProductGallery';
-import { DeliverySection } from './DeliverySection';
-import { InstallmentsSection } from './InstallmentsSection';
 import { PurchaseExtras, PurchaseSection } from './PurchaseSection';
 import { RelatedSection } from './RelatedSection';
 import { ReviewsSection } from './ReviewsSection';
-import { SavingsSection } from './SavingsSection';
 
 /**
  * One block of the page in its frame. The frame carries the block's name for the
@@ -37,6 +40,12 @@ function Frame({
     </div>
   );
 }
+
+/** A savings card leads to the offers below. */
+const showOffers = () =>
+  document
+    .querySelector('.pdp-section--offers:not(:empty)')
+    ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
 /** Theme hooks between blocks. `contents`: no box of its own, so it adds no gap. */
 function Hooks({ children }: { children: ReactNode }) {
@@ -62,6 +71,7 @@ export function ProductRedesignLayout({
   pageRef?: Ref<HTMLDivElement>;
 }) {
   const { theme } = useTwilight();
+  const { t } = useTranslation();
   return (
     <div ref={pageRef} className="contents">
       <div className="container">
@@ -87,10 +97,10 @@ export function ProductRedesignLayout({
                 afterPrice={
                   <>
                     <Frame name="installments">
-                      <InstallmentsSection product={product} />
+                      <ProductInstallments product={product} />
                     </Frame>
                     <Frame name="savings">
-                      <SavingsSection product={product} />
+                      <ProductSavings product={product} onSelect={showOffers} />
                     </Frame>
                   </>
                 }
@@ -110,7 +120,11 @@ export function ProductRedesignLayout({
               <PageBlocks hook="product:single.description.end" scope={scope} />
             </Hooks>
             <Frame name="delivery">
-              <DeliverySection product={product} />
+              <ProductDelivery
+                product={product}
+                // The design's range, for a product that ships when the store sends no date.
+                fallbackEstimate={t('pages.products.delivery_estimate_range')}
+              />
             </Frame>
             <PurchaseExtras product={product} />
           </div>

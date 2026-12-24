@@ -1,8 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import type { Product } from '@salla.sa/twilight-theme-engine/types';
-import { AddToCartForm } from '../../app/components/product/AddToCartForm';
-import { DesktopStickyBar } from '../../app/components/product/sections/DesktopStickyBar';
+import { AddToCartForm } from '../../../app/components/product/AddToCartForm';
 
 vi.mock('@salla.sa/twilight-theme-engine/i18n', () => ({
   useTranslation: () => ({ locale: 'en', t: (key: string) => key }),
@@ -52,22 +51,6 @@ afterEach(() => {
 });
 
 describe('sticky_atc_tapped', () => {
-  it('is sent by the desktop bar with the sale price', async () => {
-    stubSdk();
-    const { getByRole } = render(
-      <DesktopStickyBar product={product} enabled pageRef={{ current: null }} />
-    );
-    fireEvent.click(getByRole('button', { hidden: true }));
-    await waitFor(() =>
-      expect(dispatch).toHaveBeenCalledWith('sticky_atc_tapped', {
-        product_id: 7,
-        device: 'desktop',
-        price: 400,
-        currency: expect.any(String),
-      })
-    );
-  });
-
   const tapFormButton = (isPhone: boolean, sticky: boolean, redesign = true) => {
     phone(isPhone);
     const { container } = render(
@@ -106,7 +89,7 @@ describe('the add to cart form in the classic layout', () => {
     return render(<AddToCartForm product={product} optionButtons={redesign} />).container;
   };
 
-  it('draws the quantity label in the sections layout', () => {
+  it('draws the quantity label in the new design', () => {
     expect(draw(true).querySelector('.pdp-quantity-label')).not.toBeNull();
   });
 

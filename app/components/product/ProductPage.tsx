@@ -10,16 +10,15 @@ import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import type { BlockScope } from '@salla.sa/twilight-theme-engine/api/home';
 import type { ProductPageProps } from '@salla.sa/twilight-theme-engine/routes/product';
 import type { Product } from '@salla.sa/twilight-theme-engine/types';
+import { ProductStickyBar, trackProductEvent } from '@salla.sa/twilight-theme-engine/product';
 import { ProductGallery } from './ProductGallery';
 import { ProductDetails } from './ProductDetails';
 import { AddToCartForm } from './AddToCartForm';
 import { BlockHookSlot } from '../common';
-import { DesktopStickyBar } from './sections/DesktopStickyBar';
 import { ProductRedesignLayout } from './sections/ProductRedesignLayout';
 import { ProductReviews } from './sections/ReviewsSection';
 import { RelatedProducts } from './sections/RelatedSection';
 import { pdpLayoutOf } from '../../lib/pdpLayout';
-import { trackPdp } from '../../lib/trackPdp';
 
 /**
  * Theme fork of the engine `ProductPage` (wired in from
@@ -41,7 +40,7 @@ export function ProductPage({ product: initialProduct, page }: ProductPageProps)
   const blockScope = useMemo(() => ({ product_id: product.id }), [product.id]);
 
   useEffect(() => {
-    trackPdp('pdp_viewed', { product_id: product.id, layout, sticky_enabled: stickyAddToCart });
+    trackProductEvent('pdp_viewed', { product_id: product.id, layout, sticky_enabled: stickyAddToCart });
     // Once per product: the settings don't change while it is open.
   }, [product.id]);
 
@@ -121,7 +120,7 @@ function RedesignedBody({ stickyAddToCart, ...props }: BodyProps & { stickyAddTo
   return (
     <>
       <ProductRedesignLayout {...props} pageRef={pageRef} />
-      <DesktopStickyBar product={props.product} enabled={stickyAddToCart} pageRef={pageRef} />
+      <ProductStickyBar product={props.product} enabled={stickyAddToCart} pageRef={pageRef} />
     </>
   );
 }

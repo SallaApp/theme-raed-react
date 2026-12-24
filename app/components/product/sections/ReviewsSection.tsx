@@ -2,9 +2,9 @@ import { SallaComments } from '@salla.sa/twilight-components-react/comments';
 import { RenderWhenVisible } from '@salla.sa/twilight-theme-engine/common';
 import { useComments } from '@salla.sa/twilight-theme-engine/hooks/useComments';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
-import { RatingCard } from './RatingCard';
+import { ProductRatingCard } from '@salla.sa/twilight-theme-engine/product';
+import type { Product } from '@salla.sa/twilight-theme-engine/types';
 import { BELOW_FOLD_ROOT_MARGIN } from './RelatedSection';
-import type { PdpSectionProps } from './types';
 
 /** The product's reviews, when the store shows ratings on the product page. */
 export function ProductReviews({ productId }: { productId: number }) {
@@ -34,7 +34,7 @@ export function ProductReviews({ productId }: { productId: number }) {
 }
 
 /** The design's two columns: the rating card, then the written reviews. */
-function RatedReviews({ product }: { product: PdpSectionProps['product'] }) {
+function RatedReviews({ product }: { product: Product }) {
   const { store } = useTwilight();
   const { commentsKey } = useComments();
   if (!store.settings?.rating?.show_on_product) return null;
@@ -48,7 +48,7 @@ function RatedReviews({ product }: { product: PdpSectionProps['product'] }) {
       id="pdp-reviews"
     >
       <div className={`container pdp-reviews${rated ? ' pdp-reviews--rated' : ''}`}>
-        {rated && <RatingCard product={product} />}
+        {rated && <ProductRatingCard product={product} />}
         <SallaComments
           key={commentsKey}
           itemId={product.id}
@@ -62,6 +62,6 @@ function RatedReviews({ product }: { product: PdpSectionProps['product'] }) {
 }
 
 /** The reviews of the new design. */
-export function ReviewsSection({ product }: PdpSectionProps) {
+export function ReviewsSection({ product }: { product: Product }) {
   return <RatedReviews product={product} />;
 }

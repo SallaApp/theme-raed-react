@@ -480,7 +480,7 @@ describe('ProductDetails rating', () => {
     expect(link?.getAttribute('href')).toBe('#pdp-reviews');
 
     fireEvent.click(link!);
-    // `trackPdp` dispatches after the SDK's onReady promise resolves.
+    // `trackProductEvent` dispatches after the SDK's onReady promise resolves.
     await waitFor(() =>
       expect(dispatch).toHaveBeenCalledWith('rating_link_tapped', { product_id: 266863684 })
     );

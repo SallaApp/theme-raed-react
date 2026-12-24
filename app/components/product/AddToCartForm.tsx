@@ -17,7 +17,7 @@ import { useHydrated } from '../../hooks/useHydrated';
 import { usePriceBump } from '../../hooks/usePriceBump';
 import { ProductOptionsPanel, type PanelOption } from '../common/ProductOptionsPanel';
 import { PriceAmount } from './PriceAmount';
-import { trackPdp } from '../../lib/trackPdp';
+import { trackProductEvent } from '@salla.sa/twilight-theme-engine/product';
 
 /** The web component's `type="submit"` path skips its own loader, so drive the
     inner `<salla-button>` spinner by hand. */
@@ -74,7 +74,7 @@ const handleInvalid = (e: React.FormEvent<HTMLFormElement>) => {
   // Once per press, however many fields are empty.
   if (!addPending.delete(form)) return;
   const name = (e.target as HTMLInputElement).name ?? '';
-  trackPdp('add_to_cart_blocked', {
+  trackProductEvent('add_to_cart_blocked', {
     product_id: Number(new FormData(form).get('id')),
     reason: name.startsWith('options[') ? 'required_option' : 'required_field',
   });
@@ -84,7 +84,7 @@ const trackOption = (e: React.FormEvent<HTMLFormElement>) => {
   const field = e.target as HTMLInputElement;
   const option = /^options\[(\d+)\]/.exec(field.name ?? '');
   if (!option) return;
-  trackPdp('option_selected', {
+  trackProductEvent('option_selected', {
     product_id: Number(new FormData(e.currentTarget).get('id')),
     option_id: option[1],
     value: field.value,
@@ -391,7 +391,7 @@ function StickyProductBar({
     if (!redesign || !stickyAddToCart || product.is_out_of_stock || isQuickBuyClick(e)) return;
     if (!(e.target as Element).closest('salla-add-product-button')) return;
     if (!window.matchMedia?.('(max-width: 767px)').matches) return;
-    trackPdp('sticky_atc_tapped', {
+    trackProductEvent('sticky_atc_tapped', {
       product_id: product.id,
       device: 'mobile',
       price: product.is_on_sale ? product.sale_price : product.price,
