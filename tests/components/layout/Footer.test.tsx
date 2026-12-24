@@ -150,6 +150,14 @@ describe('Footer', () => {
     expect(screen.getByTestId('contacts-row')).toBeTruthy();
   });
 
+  // The outer <footer> is the landmark. An aria-label on a role-less div is not
+  // allowed (axe aria-prohibited-attr), and this one was English on Arabic pages too.
+  it('names nothing inside the footer landmark with an untranslated label', () => {
+    const { container } = renderFooter();
+    expect(container.querySelector('footer')).not.toBeNull();
+    expect(container.querySelector('.store-footer__inner')!.hasAttribute('aria-label')).toBe(false);
+  });
+
   it('hides on mobile by default, its widgets being in the account sheet', () => {
     const { container } = renderFooter();
     expect(container.querySelector('footer')?.className).not.toContain('store-footer--on-mobile');
