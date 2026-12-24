@@ -60,6 +60,7 @@ function CartQuantity({
   /** When set, "-" at 1 asks to remove the item instead of being disabled. */
   onRemoveRequest?: () => void;
 }) {
+  const { t } = useTranslation();
   const [qty, setQty] = useState(value);
   // What the box shows while it holds no quantity yet (cleared, or a lone 0) —
   // `null` once it does. Nothing is sent for it, and leaving the box restores `qty`.
@@ -108,7 +109,9 @@ function CartQuantity({
         <button
           type="button"
           className="s-quantity-input-increase-button s-quantity-input-button"
-          aria-label={`${label} +`}
+          // Named as `<salla-quantity-input>` names them: "Quantity +" / "Quantity -"
+          // read as "Quantity" (the box's own name), screen readers skip the sign.
+          aria-label={t('common.elements.increase_quantity', 'Increase quantity')}
           disabled={disabled || (!!max && qty >= max)}
           onClick={() => commit(qty + 1)}
         >
@@ -144,7 +147,7 @@ function CartQuantity({
         <button
           type="button"
           className="s-quantity-input-decrease-button s-quantity-input-button"
-          aria-label={`${label} -`}
+          aria-label={t('common.elements.decrease_quantity', 'Decrease quantity')}
           disabled={disabled || (qty <= 1 && !onRemoveRequest)}
           onClick={() => (qty <= 1 ? onRemoveRequest?.() : commit(qty - 1))}
         >
