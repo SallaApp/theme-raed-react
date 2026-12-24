@@ -91,6 +91,16 @@ describe('EnhancedSquareBanners', () => {
     expect(title?.textContent).toBe('Banner 1');
   });
 
+  it('leaves no empty heading or paragraph on a banner with no text', () => {
+    const { container } = render(<EnhancedSquareBanners data={{ banners: mockBanners }} />);
+    const imageOnly = container.querySelectorAll('.banner-entry')[2];
+    expect(imageOnly.querySelector('h3')).toBeNull();
+    expect(imageOnly.querySelector('p')).toBeNull();
+    expect(container.querySelectorAll('.banner-entry')[0].querySelector('h3')?.textContent).toBe(
+      'Banner 1'
+    );
+  });
+
   it('uses h-lg-banner class for 3 or fewer banners', () => {
     const { container } = render(<EnhancedSquareBanners data={{ banners: mockBanners }} />);
     const banner = container.querySelector('.banner-entry');
