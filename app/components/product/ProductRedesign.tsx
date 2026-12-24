@@ -94,8 +94,10 @@ export function ProductRedesign({ product, page }: ProductPageProps) {
           >
             <div ref={galleryRef} className="pdp-gallery relative w-full shrink-0 md:w-2/4">
               <ProductMediaShortcuts product={product} galleryRef={galleryRef} />
-              <ProductGallery product={product} />
-              <ProductOverview product={product} />
+              <ProductGallery
+                product={product}
+                afterSlider={<ProductOverview product={product} />}
+              />
             </div>
 
             <div

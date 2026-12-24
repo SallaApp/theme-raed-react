@@ -81,7 +81,7 @@
 }
 
 /* ── Look (sizes and spacing measured from the approved design) ───────────── */
-/* The gallery column holds the media buttons, the gallery and the overview. */
+/* The gallery column: the media buttons sit over the top of the gallery. */
 .pdp-gallery {
   @apply pb-8 md:pb-16;
 
