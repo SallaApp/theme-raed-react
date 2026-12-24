@@ -3,6 +3,12 @@ import { describe, it, expect, vi } from 'vitest';
 import { render } from '@testing-library/react';
 import { PageSingle, type PageWithType } from '../../../app/components/page/PageSingle';
 
+const useStore = vi.hoisted(() =>
+  vi.fn(() => ({ settings: { rating: { page_feedback_enabled: true } } }))
+);
+
+vi.mock('@salla.sa/twilight-theme-engine/hooks/useStore', () => ({ useStore }));
+
 vi.mock('@salla.sa/twilight-theme-engine/hooks/useComments', () => ({
   useComments: () => ({ commentsKey: 0, refresh: vi.fn() }),
 }));
@@ -98,6 +104,16 @@ describe('PageSingle', () => {
     it('omits the content block when the page has no content', () => {
       const { container } = render(<PageSingle page={makePage({ content: undefined })} />);
       expect(container.querySelector('.content-entry')).toBeNull();
+    });
+
+    it('keeps the article without mounting comments when page questions are disabled', () => {
+      useStore.mockReturnValueOnce({ settings: { rating: { page_feedback_enabled: false } } });
+      commentMounts.length = 0;
+      const { container } = render(<PageSingle page={makePage()} />);
+
+      expect(container.querySelector('.content-entry')?.textContent).toBe('Hello world');
+      expect(container.querySelector('.salla-comments')).toBeNull();
+      expect(commentMounts).toEqual([]);
     });
 
     it('omits comments when the page has no id', () => {
