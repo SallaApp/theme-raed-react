@@ -9,6 +9,7 @@ import {
 } from '@salla.sa/twilight-theme-engine/tanstack';
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools';
 import themeTranslations from 'virtual:twilight/theme-translations';
+import { FALLBACK_LOCALE } from '@salla.sa/twilight-theme-engine/i18n';
 import devSchema from 'virtual:twilight/schema';
 import { ThemeLayout } from '../components/layout/ThemeLayout';
 import {
@@ -103,6 +104,15 @@ function readThemeSettings(ctx: ReturnType<typeof getTwilightContext>): object |
   return dev ? { ...settings, ...dev } : settings;
 }
 
+/**
+ * Text from the theme's own locale files (`locales/{ar,en}.json`), for markup
+ * rendered here, above `TwilightProvider` and so without `useTranslation`.
+ */
+function rootText(locale: string | undefined, key: string, fallback: string): string {
+  const translations = themeTranslations as Record<string, Record<string, string> | undefined>;
+  return translations[`${locale || FALLBACK_LOCALE}.trans`]?.[key] ?? fallback;
+}
+
 function RootComponent() {
   const ctx = getTwilightContext();
   const settings = readThemeSettings(ctx);
@@ -128,9 +138,13 @@ function RootComponent() {
       </head>
       <body suppressHydrationWarning>
         <noscript>
-          To get full functionality of this site you need to enable JavaScript.
+          {rootText(
+            ctx.locale,
+            'common.enable_javascript',
+            'To get full functionality of this site you need to enable JavaScript.'
+          )}{' '}
           <a href="https://www.enable-javascript.com/" rel="noreferrer" target="_blank">
-            To enable JavaScript on webpage
+            {rootText(ctx.locale, 'common.enable_javascript_link', 'To enable JavaScript on webpage')}
           </a>
           .
         </noscript>

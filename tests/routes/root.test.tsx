@@ -8,6 +8,7 @@ import type { ThemeStylesheetProps } from '@salla.sa/twilight-theme-engine/tanst
 import { HOME_ROUTE_ID, PRODUCT_ROUTE_ID } from '../../app/lib/routeIds';
 
 const rendered = vi.hoisted(() => ({ stylesheet: null as ThemeStylesheetProps | null }));
+const context = vi.hoisted(() => ({ locale: 'ar', dir: 'rtl' }));
 
 // Stand-in for the engine's `rootHead`: the home SEO title as Organization name,
 // the way `organizationSchema` writes it.
@@ -40,8 +41,8 @@ vi.mock('@salla.sa/twilight-theme-engine/tanstack', () => ({
     return { ...merged, options: merged };
   },
   getTwilightContext: () => ({
-    locale: 'ar',
-    dir: 'rtl',
+    locale: context.locale,
+    dir: context.dir,
     settings: { store: { name: 'SVS STORE' } },
   }),
   ThemeStylesheet: (props: ThemeStylesheetProps) => {
@@ -50,12 +51,40 @@ vi.mock('@salla.sa/twilight-theme-engine/tanstack', () => ({
   },
   ThemeHeadContent: () => null,
 }));
-vi.mock('virtual:twilight/theme-translations', () => ({ default: {} }));
 vi.mock('virtual:twilight/schema', () => ({ default: {} }));
 vi.mock('../../app/components/layout/ThemeLayout', () => ({ ThemeLayout: () => null }));
 vi.mock('../../app/styles/app.css?url', () => ({ default: '/app.css' }));
 vi.mock('../../app/styles/critical.scss?inline', () => ({ default: '.home{color:red}' }));
 vi.mock('../../app/styles/critical-product.scss?inline', () => ({ default: '.pdp{color:blue}' }));
+
+describe('root shell', () => {
+  async function noscript(locale: string, dir: string) {
+    context.locale = locale;
+    context.dir = dir;
+    try {
+      const { Route } = await import('../../app/routes/__root');
+      const Shell = (Route as unknown as { shellComponent: ComponentType }).shellComponent;
+      const html = renderToString(<Shell />);
+      return html.slice(html.indexOf('<noscript>'), html.indexOf('</noscript>'));
+    } finally {
+      context.locale = 'ar';
+      context.dir = 'rtl';
+    }
+  }
+
+  it('tells an Arabic shopper with JavaScript off how to turn it on, in Arabic', async () => {
+    const text = await noscript('ar', 'rtl');
+    expect(text).toContain('يجب تفعيل JavaScript في متصفحك');
+    expect(text).toContain('طريقة تفعيل JavaScript في المتصفح');
+    expect(text).not.toContain('To get full functionality');
+  });
+
+  it('keeps the English message on English pages', async () => {
+    const text = await noscript('en', 'ltr');
+    expect(text).toContain('To get full functionality of this site you need to enable JavaScript.');
+    expect(text).toContain('To enable JavaScript on webpage');
+  });
+});
 
 describe('root head', () => {
   it('paints the home and product pages from their own critical CSS', async () => {
