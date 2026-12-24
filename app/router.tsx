@@ -14,7 +14,6 @@ import {
   EnhancedSlider,
   FeaturedProducts,
   featuredProductsConfig,
-  FixedBanner,
   FixedProducts,
   LatestProducts,
   MainLinks,
@@ -75,8 +74,6 @@ registerHomeComponents({
   // The block's other two layouts, each its own block.
   'featured-products-special-offer': FeaturedProductsSpecialOffer,
   'featured-products-special-product': FeaturedProductsWithSpecialProduct,
-  // Fork of the engine block: CDN-resized images, loaded eagerly near the top.
-  'fixed-banner': FixedBanner,
   // Fork of the engine block so its grid renders the theme's ProductCard wrapper.
   'fixed-products': FixedProducts,
   // Fork of the engine's no-blocks fallback, for the same reason.

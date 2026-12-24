@@ -4,7 +4,11 @@ import { Link, Image } from '@salla.sa/twilight-theme-engine/common';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { ArrowLeftIcon, ArrowRightIcon } from '../icons';
 import { useLoopCarousel } from '../../hooks/useLoopCarousel';
-import type { ImageSize } from '../../lib/imageSizes';
+
+interface ImageSize {
+  width: number;
+  height: number;
+}
 
 interface PhotoItem {
   id?: string | number;
@@ -16,7 +20,7 @@ interface PhotoItem {
 export interface PhotosSliderProps {
   data: {
     items?: PhotoItem[];
-    /** The first banner's real size, when the home loader knows it (`lib/bannerSizes.ts`). */
+    /** The first banner's real size, from an engine whose home loader looks it up. */
     first_size?: ImageSize;
     position?: number;
     is_repeated?: boolean;
@@ -34,9 +38,9 @@ const toStageRatio = (width: number, height: number) =>
   Math.max(MIN_RATIO, Math.min(MAX_RATIO, width / height));
 
 /**
- * For a first banner of unknown size: sets the stage's shape while the page is still loading: waiting for hydration and the
- * whole image moves everything under the banner seconds later. It reads the size from the
- * first real banner as soon as the browser has the image header, then stops; it also gives
+ * For a first banner of unknown size: sets the stage's shape while the page is still loading.
+ * Waiting for hydration and the whole image would move everything under the banner seconds
+ * later. It reads the size from the first real banner as soon as the browser has the image header, then stops; it also gives
  * up on a broken image or after a while. Its stage is the element right before it.
  * On a wide, short screen the shape sets the width too, so from 768px up the stage stays
  * hidden until the shape is known, or it would widen in plain view. Nothing is lost: the
@@ -75,7 +79,7 @@ function useBannerRatio(
 ) {
   const [ratio, setRatio] = useState<number>();
 
-  // The store's banners carry no dimensions, so the first one's own shape sets the stage's.
+  // Without a known size, the first banner's own shape sets the stage's.
   useEffect(() => {
     if (known) return;
     const img = root.current?.querySelector<HTMLImageElement>(

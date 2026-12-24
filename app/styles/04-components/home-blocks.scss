@@ -634,24 +634,11 @@
 
 /*
   The page renderer reserves a guessed height for each block until React starts. The server
-  already sends these two blocks' real content, whose height is right well before that, so
-  giving the guess up at hydration would pull up everything below them.
+  already sends the slider's real content, whose height is right well before that, so
+  giving the guess up at hydration would pull up everything below it.
 */
-.s-block--fixed-banner:has(.banner--fixed),
 .s-block--photos-slider:has(.s-photos-stage) {
   min-height: 0 !important; /* over the renderer's inline style */
-}
-
-/*
-  The space a fixed banner takes before its image arrives. Its markup says 4:1, but most
-  phone banners are far taller, so a late image pushed the page down. FixedBanner.tsx sets
-  the phone image's real ratio when the server knows it. `auto` hands over to the image's own
-  shape as soon as the browser knows it.
-*/
-@media (max-width: 767px) {
-  .s-block--fixed-banner .banner--fixed img {
-    aspect-ratio: auto var(--banner-phone-ratio, 1.7);
-  }
 }
 
 /*
