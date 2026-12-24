@@ -29,8 +29,6 @@ const THUMB_IMAGE_SIZE = 160;
 
 export interface ProductGalleryProps {
   product: Product;
-  /** The redesign's extras: media shortcuts on the image and an overview under it. */
-  redesign?: boolean;
 }
 
 type GalleryMedia = { url: string; type: 'image' | 'video' | '3d-image' };
@@ -90,7 +88,7 @@ function sliderObjectFit(raw: unknown): ObjectFit {
  *
  * Upgrade notes: `FORKS.md`.
  */
-export function ProductGallery({ product, redesign = false }: ProductGalleryProps) {
+export function ProductGallery({ product }: ProductGalleryProps) {
   const { t } = useTranslation();
   const wishlist = useWishlist();
   const { theme } = useTwilight();
@@ -162,7 +160,7 @@ export function ProductGallery({ product, redesign = false }: ProductGalleryProp
     // too, visually shifting the whole gallery down 96px while the content
     // after it (ProductDetails' title / tags) still flowed right where the
     // gallery would have sat unshifted — the two rendered on top of each other.
-    <div className={galleryClassName(product, images[0], redesign)}>
+    <div className={galleryClassName(product, images[0])}>
       {/* Mobile: a floating bar over the top of the image — back on one side,
           wishlist + share on the other. Hidden until hydrated, then slides
           down into place instead of popping in wherever the page happens to
@@ -198,18 +196,6 @@ export function ProductGallery({ product, redesign = false }: ProductGalleryProp
           />
         </div>
       </div>
-
-      {redesign && (
-        <MediaShortcuts
-          images={images}
-          onPick={(index) => {
-            const slider = sliderRef.current as unknown as {
-              slideTo?: (index: number) => unknown;
-            } | null;
-            void slider?.slideTo?.(index);
-          }}
-        />
-      )}
 
       <SallaSlider
         ref={sliderRef}
@@ -297,8 +283,6 @@ export function ProductGallery({ product, redesign = false }: ProductGalleryProp
           `<SallaMetadata>` instances (each its own async spec fetch, its own
           MutationObserver, its own click listener) for the rest of the page's
           life on every load. */}
-      {redesign && <ProductOverview product={product} />}
-
       {product.has_metadata && (!hydrated || !isMobile) && (
         <ProductMetadata className="mt-8 hidden md:block" />
       )}
@@ -306,17 +290,12 @@ export function ProductGallery({ product, redesign = false }: ProductGalleryProp
   );
 }
 
-function galleryClassName(
-  product: Product,
-  first: ProductImage | undefined,
-  redesign: boolean
-): string {
+function galleryClassName(product: Product, first: ProductImage | undefined): string {
   return [
     'product-gallery',
     first?.three_d_image_url && 'product-gallery--model',
     'sidebar relative md:top-24 w-full md:!w-2/4 rtl:ml-8 ltr:mr-8 pb-8 md:pb-16 overflow-hidden shrink-0',
-    // A column with facts under the image is too tall to pin.
-    !product.has_metadata && !redesign && 'md:sticky',
+    !product.has_metadata && 'md:sticky',
   ]
     .filter(Boolean)
     .join(' ');
@@ -434,62 +413,5 @@ function ThumbSlide({ image, index }: { image: ProductImage; index: number }) {
         noWrapper
       />
     </div>
-  );
-}
-
-/** "Video" and "3D" over the image, each jumping to the first slide of its kind. */
-function MediaShortcuts({
-  images,
-  onPick,
-}: {
-  images: ProductImage[];
-  onPick: (index: number) => void;
-}) {
-  const { t } = useTranslation();
-  const video = images.findIndex((image) => image.video_url);
-  const model = images.findIndex((image) => image.three_d_image_url);
-  if (video < 0 && model < 0) return null;
-
-  return (
-    <div className="pdp-media" data-testid="pdp-media-shortcuts">
-      {video >= 0 && (
-        <button type="button" onClick={() => onPick(video)}>
-          <i className="sicon-video" aria-hidden="true" />
-          {t('pages.products.video')}
-        </button>
-      )}
-      {model >= 0 && (
-        <button type="button" onClick={() => onPick(model)}>
-          3D
-        </button>
-      )}
-    </div>
-  );
-}
-
-/** The product's facts, in an open accordion under the gallery (desktop). */
-function ProductOverview({ product }: { product: Product }) {
-  const { t } = useTranslation();
-  const rows = [
-    ['brand', product.brand?.name],
-    ['category', product.category?.name],
-    ['weight', product.weight],
-    ['sku', product.sku],
-    ['barcode', product.barcode],
-  ].filter((row): row is [string, string] => Boolean(row[1]));
-  if (!rows.length) return null;
-
-  return (
-    <details className="pdp-accordion hidden md:block" open data-testid="pdp-overview">
-      <summary>{t('pages.products.overview')}</summary>
-      <dl>
-        {rows.map(([key, value]) => (
-          <div key={key}>
-            <dt>{t(`pages.products.${key}`)}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
-    </details>
   );
 }

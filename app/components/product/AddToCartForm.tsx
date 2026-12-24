@@ -17,7 +17,6 @@ import { useHydrated } from '../../hooks/useHydrated';
 import { usePriceBump } from '../../hooks/usePriceBump';
 import { ProductOptionsPanel, type PanelOption } from '../common/ProductOptionsPanel';
 import { PriceAmount } from './PriceAmount';
-import { trackProductEvent } from '@salla.sa/twilight-theme-engine/product';
 
 /** The web component's `type="submit"` path skips its own loader, so drive the
     inner `<salla-button>` spinner by hand. */
@@ -58,39 +57,6 @@ const handleQuickBuyClick = (e: React.MouseEvent<HTMLFormElement>) => {
   window.setTimeout(() => quickBuyPending.delete(form), 0);
 };
 
-// Forms whose add-to-cart was just pressed: a field that fails validation in the same
-// task is what stopped it. (Typing in a field also validates, and must not count.)
-const addPending = new WeakSet<HTMLFormElement>();
-
-const handleAddClick = (e: React.MouseEvent<HTMLFormElement>) => {
-  if (isQuickBuyClick(e) || !(e.target as Element).closest?.('salla-add-product-button')) return;
-  const form = e.currentTarget;
-  addPending.add(form);
-  window.setTimeout(() => addPending.delete(form), 0);
-};
-
-const handleInvalid = (e: React.FormEvent<HTMLFormElement>) => {
-  const form = e.currentTarget;
-  // Once per press, however many fields are empty.
-  if (!addPending.delete(form)) return;
-  const name = (e.target as HTMLInputElement).name ?? '';
-  trackProductEvent('add_to_cart_blocked', {
-    product_id: Number(new FormData(form).get('id')),
-    reason: name.startsWith('options[') ? 'required_option' : 'required_field',
-  });
-};
-
-const trackOption = (e: React.FormEvent<HTMLFormElement>) => {
-  const field = e.target as HTMLInputElement;
-  const option = /^options\[(\d+)\]/.exec(field.name ?? '');
-  if (!option) return;
-  trackProductEvent('option_selected', {
-    product_id: Number(new FormData(e.currentTarget).get('id')),
-    option_id: option[1],
-    value: field.value,
-  });
-};
-
 const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
   e.preventDefault();
   if (quickBuyPending.delete(e.currentTarget)) return;
@@ -103,9 +69,7 @@ const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
   window.salla?.form.onSubmit('cart.addItem', e);
 };
 
-// `redesign`: the sections layout. The classic form reports and draws nothing new.
-const handleChange = (e: React.FormEvent<HTMLFormElement>, redesign: boolean) => {
-  if (redesign) trackOption(e);
+const handleChange = (e: React.FormEvent<HTMLFormElement>) => {
   const form = e.currentTarget;
   // Not reportValidity(): it focuses and scrolls to the first empty required option mid-edit.
   const isComplete = Array.from(form.elements).every(
@@ -351,14 +315,11 @@ function StickyProductBar({
   stickyAddToCart,
   priceBump,
   hasPreorder,
-  redesign = false,
 }: {
   product: Product;
   stickyAddToCart?: boolean;
   priceBump: number;
   hasPreorder: boolean;
-  /** The sections layout: it tracks the phone bar's taps and labels the quantity row. */
-  redesign?: boolean;
 }) {
   const { store } = useTwilight();
   // The storefront API doesn't send `can_quick_buy` for a product, so gating on it
@@ -376,7 +337,6 @@ function StickyProductBar({
   // The storefront API sends the raw `status: 'out'` even when "notify me" is enabled; the
   // button only renders `<salla-product-availability>` for `out-and-notify` (the Twig
   // presenter and the product card map it the same way), so derive it here.
-  const { t } = useTranslation();
   const productStatus =
     product.status === 'out' && product.notify_availability?.channels?.length
       ? 'out-and-notify'
@@ -386,31 +346,14 @@ function StickyProductBar({
   // (`product.scss`). Not on `<html class="hydrated">`, which the Twig starter waited for:
   // only `<salla-quick-buy>` sets it, from inside this hidden bar, so the bar showed late or never.
   const visible = useHydrated();
-  // Phones only: from `md` up the bar sits inline and `DesktopStickyBar` is the sticky one.
-  const trackStickyTap = (e: React.MouseEvent) => {
-    if (!redesign || !stickyAddToCart || product.is_out_of_stock || isQuickBuyClick(e)) return;
-    if (!(e.target as Element).closest('salla-add-product-button')) return;
-    if (!window.matchMedia?.('(max-width: 767px)').matches) return;
-    trackProductEvent('sticky_atc_tapped', {
-      product_id: product.id,
-      device: 'mobile',
-      price: product.is_on_sale ? product.sale_price : product.price,
-      currency: getActiveCurrency(product.currency),
-    });
-  };
   return (
     <section
-      onClick={trackStickyTap}
       className={`sticky-product-bar bg-transparent${soldOut ? ' sticky-product-bar--sold-out' : ''}${visible ? ' is-visible' : ''}`}
     >
       {/* Live price on the start side, quantity stepper on the end side
           (replaces the standalone price section and the "Quantity" label). */}
       <div className="sticky-product-bar__quantity center-between mb-5">
         <StickyPriceDisplay product={product} priceBump={priceBump} />
-        {/* Shown by the sectioned layout on wide screens, where the price is already above. */}
-        {redesign && !product.is_hidden_quantity && product.type !== 'booking' && !product.is_out_of_stock && (
-          <span className="pdp-quantity-label">{t('pages.products.quantity')}</span>
-        )}
         <StickyQuantityField product={product} />
       </div>
 
@@ -468,12 +411,8 @@ export function AddToCartForm({
   giftingIntro,
   formStartSlot,
   formEndSlot,
-  optionButtons,
-}: AddToCartFormProps & {
-  /** The redesign's options: buttons for up to six values, a dropdown beyond. */
-  optionButtons?: boolean;
-}) {
-  const { t } = useTranslation();
+  optionsConfig,
+}: AddToCartFormProps & { optionsConfig?: string }) {
   const [activeCollapse, setActiveCollapse] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   // Replays the little pulse whenever the figures change (quantity / options).
@@ -550,13 +489,9 @@ export function AddToCartForm({
       className="form product-form mt-6 flex flex-col gap-8"
       encType="multipart/form-data"
       method="post"
-      onClickCapture={(e) => {
-        handleQuickBuyClick(e);
-        if (optionButtons) handleAddClick(e);
-      }}
-      onInvalidCapture={optionButtons ? handleInvalid : undefined}
+      onClickCapture={handleQuickBuyClick}
       onSubmit={handleSubmit}
-      onChange={(e) => handleChange(e, Boolean(optionButtons))}
+      onChange={handleChange}
     >
       <input type="hidden" name="id" value={product.id} />
 
@@ -574,15 +509,7 @@ export function AddToCartForm({
             ref={optionsRef}
             options={JSON.stringify(product.options)}
             product-id={product.id}
-            // Read once, as the element loads; an older component build keeps the dropdown.
-            {...(optionButtons
-              ? {
-                  config: JSON.stringify({
-                    'single-option': { type: 'auto' },
-                    'custom-fields': { type: 'card', title: t('pages.products.product_options') },
-                  }),
-                }
-              : {})}
+            {...(optionsConfig ? { config: optionsConfig } : {})}
           />
         </ProductOptionsPanel>
       )}
@@ -591,10 +518,7 @@ export function AddToCartForm({
         <SallaMultipleBundleProduct bundleSections={JSON.stringify(product)} />
       )}
 
-      <WeightAndSizeGuideSection
-        // The redesign states the weight with the product's codes, above.
-        product={optionButtons ? { ...product, weight: null } : product}
-      />
+      <WeightAndSizeGuideSection product={product} />
 
       <AttachmentsSection
         product={product}
@@ -615,7 +539,6 @@ export function AddToCartForm({
         stickyAddToCart={stickyAddToCart}
         priceBump={priceBump}
         hasPreorder={hasPreorder}
-        redesign={Boolean(optionButtons)}
       />
 
       {product.giftable && (

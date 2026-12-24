@@ -442,33 +442,14 @@
             "variant": "h6"
         },
         {
-            "id": "pdp_layout",
-            "type": "items",
-            "format": "dropdown-list",
+            "id": "pdp_new_design",
+            "type": "boolean",
+            "format": "switch",
             "icon": "sicon-layout-01",
-            "label": "تصميم صفحة المنتج",
-            "description": "الكلاسيكي: الصفحة كما كانت. الجديد: تصميم صفحة المنتج الجديد.",
-            "source": "Manual",
-            "required": true,
-            "selected": [
-                {
-                    "label": "الكلاسيكي",
-                    "value": "classic",
-                    "key": "pdp-layout-classic"
-                }
-            ],
-            "options": [
-                {
-                    "label": "الكلاسيكي",
-                    "value": "classic",
-                    "key": "pdp-layout-classic"
-                },
-                {
-                    "label": "الجديد",
-                    "value": "new",
-                    "key": "pdp-layout-new"
-                }
-            ]
+            "label": "التصميم الجديد لصفحة المنتج",
+            "value": false,
+            "selected": false,
+            "required": false
         },
         {
             "type": "boolean",

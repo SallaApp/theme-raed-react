@@ -339,8 +339,8 @@ describe('ProductDetails remaining quantity', () => {
   });
 });
 
-describe('ProductDetails brand', () => {
-  it('shows the brand as a logo link above the title, as the page always did', () => {
+describe('ProductDetails brand logo', () => {
+  it('contains the logo instead of cropping it with the Image default cover', async () => {
     const { container } = render(
       <ProductDetails
         product={makeProduct({
@@ -348,33 +348,14 @@ describe('ProductDetails brand', () => {
         } as Partial<Product>)}
       />
     );
-    const link = container.querySelector<HTMLAnchorElement>('.product-brand a.brand-logo');
-    expect(link?.getAttribute('href')).toBe('/brand');
-    expect(container.querySelector('a.product-brand')).toBeNull();
-  });
 
-  it('shows the brand name as a text link in the redesign', async () => {
-    const { container } = render(
-      <ProductDetails
-        designOrder
-        product={makeProduct({
-          brand: { id: 7, name: 'Brand', url: '/brand', logo: 'https://cdn.test/logo.png' },
-        } as Partial<Product>)}
-      />
-    );
-
-    const link = await waitFor(() => {
-      const el = container.querySelector<HTMLAnchorElement>('a.product-brand');
-      expect(el).toBeTruthy();
-      return el!;
+    const logo = await waitFor(() => {
+      const img = container.querySelector<HTMLImageElement>('.brand-logo img');
+      expect(img).toBeTruthy();
+      return img!;
     });
-    expect(link.textContent).toBe('Brand');
-    expect(link.getAttribute('href')).toBe('/brand');
-  });
-
-  it('shows no brand link when the product has no brand name', () => {
-    const { container } = render(<ProductDetails product={makeProduct({ brand: undefined })} />);
-    expect(container.querySelector('.product-brand')).toBeNull();
+    expect(logo.classList.contains('object-contain')).toBe(true);
+    expect(logo.classList.contains('object-cover')).toBe(false);
   });
 });
 
@@ -443,171 +424,3 @@ describe('ProductDetails read more', () => {
     expect(document.activeElement).toBe(container.querySelector('#more-content'));
   });
 });
-
-describe('ProductDetails rating', () => {
-  it('keeps the stars as they were in the classic layout: no average, no link, no count check', () => {
-    const { container } = render(
-      <ProductDetails product={makeProduct({ rating: { count: 0, stars: 0 } } as Partial<Product>)} />
-    );
-    expect(container.querySelector('.product-details__rating')).not.toBeNull();
-    expect(container.querySelector('[data-testid="pdp-rating-link"]')).toBeNull();
-    expect(container.querySelector('[data-testid="pdp-rating-average"]')).toBeNull();
-  });
-
-  it('shows the average beside the stars, inside the reviews link', () => {
-    const { container } = render(
-      <ProductDetails designOrder product={makeProduct({ rating: { count: 128, stars: 4.5 } } as Partial<Product>)} />
-    );
-    const link = container.querySelector('[data-testid="pdp-rating-link"]')!;
-    expect(link.querySelector('[data-testid="pdp-rating-average"]')?.textContent).toBe('4.5');
-  });
-
-  it('links to the reviews section and fires rating_link_tapped on tap', async () => {
-    const dispatch = vi.fn();
-    (window as unknown as { salla: unknown }).salla = {
-      onReady: () => Promise.resolve(),
-      event: { dispatch },
-    };
-    const { container } = render(
-      <ProductDetails
-        designOrder
-        product={makeProduct({ rating: { count: 4, stars: 4.5 } } as Partial<Product>)}
-      />
-    );
-
-    const link = container.querySelector<HTMLAnchorElement>('[data-testid="pdp-rating-link"]');
-    expect(link).toBeTruthy();
-    expect(link?.getAttribute('href')).toBe('#pdp-reviews');
-
-    fireEvent.click(link!);
-    // `trackProductEvent` dispatches after the SDK's onReady promise resolves.
-    await waitFor(() =>
-      expect(dispatch).toHaveBeenCalledWith('rating_link_tapped', { product_id: 266863684 })
-    );
-  });
-
-  it('shows nothing when there are no reviews in the redesign', () => {
-    const { container } = render(
-      <ProductDetails designOrder product={makeProduct({ rating: { count: 0, stars: 0 } } as Partial<Product>)} />
-    );
-    expect(container.querySelector('[data-testid="pdp-rating-link"]')).toBeNull();
-  });
-});
-
-describe('ProductDetails sale price', () => {
-  it('draws the price the classic way: no badge, the VAT note above it', () => {
-    const { container } = render(
-      <ProductDetails
-        product={makeProduct({
-          price: 750,
-          regular_price: 1000,
-          sale_price: 750,
-          is_on_sale: true,
-          is_taxable: true,
-        } as Partial<Product>)}
-      />
-    );
-    expect(container.querySelector('[data-testid="pdp-price"]')).toBeNull();
-    expect(container.querySelector('[data-testid="pdp-save-badge"]')).toBeNull();
-    expect(container.querySelector('small.color-grey')).not.toBeNull();
-  });
-
-  it('shows a Save badge with the amount and percentage when discounted', () => {
-    const { container } = render(
-      <ProductDetails
-        designOrder
-        product={makeProduct({
-          price: 750,
-          regular_price: 1000,
-          sale_price: 750,
-          is_on_sale: true,
-        } as Partial<Product>)}
-      />
-    );
-
-    const badge = container.querySelector<HTMLElement>('[data-testid="pdp-save-badge"]');
-    expect(badge?.textContent).toContain('pages.products.save');
-    // The amount saved (250) as a formatted price, and the derived percentage.
-    expect(badge?.textContent).toContain('250');
-    expect(badge?.textContent).toContain('25%');
-  });
-
-  it('shows the old price struck through beside a neutral current price, with the % in the badge', () => {
-    const { container } = render(
-      <ProductDetails
-        designOrder
-        product={makeProduct({ is_on_sale: true, regular_price: 1000, sale_price: 850, price: 850 } as Partial<Product>)}
-      />
-    );
-    expect(container.querySelector('[data-testid="pdp-price-current"]')?.textContent).toContain('850');
-    expect(container.querySelector('[data-testid="pdp-price-was"]')?.className).toContain('line-through');
-    expect(container.querySelector('[data-testid="pdp-save-badge"]')?.textContent).toContain('-15%');
-  });
-
-  it('puts the VAT note under the price, not above it', () => {
-    const { container } = render(<ProductDetails designOrder product={makeProduct({ is_taxable: true } as Partial<Product>)} />);
-    const price = container.querySelector('[data-testid="pdp-price"]')!;
-    expect(price.querySelector('[data-testid="pdp-tax-note"]')).not.toBeNull();
-  });
-
-  it('shows no badge when the product is not on sale', () => {
-    const { container } = render(
-      <ProductDetails designOrder product={makeProduct({ price: 500, regular_price: 500, sale_price: 0 })} />
-    );
-    expect(container.querySelector('[data-testid="pdp-save-badge"]')).toBeNull();
-  });
-});
-
-describe('ProductDetails design order', () => {
-  const product = () => makeProduct({ sku: 'ABC-1', rating: { count: 3, stars: 5 } } as Partial<Product>);
-  const before = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
-
-  it('puts the SKU above the rating and price in the redesign', () => {
-    const { container } = render(<ProductDetails product={product()} designOrder />);
-    const ids = container.querySelector('[data-testid="pdp-identifiers"]')!;
-    expect(ids.textContent).toContain('ABC-1');
-    expect(before(ids, container.querySelector('[data-testid="pdp-rating-link"]')!)).toBe(true);
-  });
-
-  it('keeps the SKU below the price in the classic layout', () => {
-    const { container, getByText } = render(<ProductDetails product={product()} />);
-    expect(container.querySelector('[data-testid="pdp-identifiers"]')).toBeNull();
-    expect(before(container.querySelector('h1')!, getByText('ABC-1'))).toBe(true);
-  });
-});
-
-describe('ProductDetails tags', () => {
-  const product = () => makeProduct({ tags: [{ name: 'oud', url: '/t/oud' }] } as Partial<Product>);
-
-  it('draws tags as chips in the redesign and as links in the classic layout', () => {
-    const redesign = render(<ProductDetails product={product()} designOrder />);
-    expect(redesign.container.querySelector('[data-testid="pdp-tags"]')?.textContent).toBe('#oud');
-    redesign.unmount();
-    const classic = render(<ProductDetails product={product()} />);
-    expect(classic.container.querySelector('[data-testid="pdp-tags"]')).toBeNull();
-  });
-});
-
-describe('ProductDetails redesign facts', () => {
-  const product = () =>
-    makeProduct({
-      category: { id: 1, name: 'Perfumes', url: '/c/1' },
-      brand: { id: 2, name: 'Abaq', url: '/b/2', logo: '/logo.png' },
-      weight: '0.4 kg',
-      sold_quantity: 0,
-      can_show_remained_quantity: true,
-      quantity: 8,
-      is_available: true,
-      is_out_of_stock: false,
-    } as Partial<Product>);
-
-  it('lists category and weight with the codes, the brand, and what is left', () => {
-    const { container, getByTestId } = render(<ProductDetails product={product()} designOrder />);
-    expect(getByTestId('pdp-identifiers').textContent).toContain('Perfumes');
-    expect(getByTestId('pdp-identifiers').textContent).toContain('0.4 kg');
-    expect(container.querySelector('.pdp-brand-logo')).not.toBeNull();
-    expect(getByTestId('pdp-low-stock').textContent).toContain('8');
-    expect(getByTestId('pdp-in-stock').textContent).toContain('(8)');
-  });
-});
-

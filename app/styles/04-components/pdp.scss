@@ -1,11 +1,7 @@
-/* ── Redesigned product page (`pdp_layout`: new) ──────────────────────────
-   Each section draws in a `.pdp-section` frame (ProductRedesignLayout). One with
+/* ── Redesigned product page (`pdp_new_design`) ──────────────────────────
+   Each section draws in a `.pdp-section` frame (ProductRedesign.tsx). One with
    nothing to show leaves its frame empty: no frame, and no divider before it. */
 .pdp-section:empty {
-  display: none;
-}
-
-.pdp-quantity-label {
   display: none;
 }
 
@@ -17,8 +13,8 @@
       display: none;
     }
 
-    .pdp-quantity-label {
-      display: inline;
+    .sticky-product-bar__quantity::before {
+      content: var(--pdp-quantity-label);
       @apply text-sm font-bold;
     }
 
@@ -85,8 +81,19 @@
 }
 
 /* ── Look (sizes and spacing measured from the approved design) ───────────── */
-@media (min-width: 768px) {
-  .pdp-grid .product-gallery {
+/* The gallery column holds the media buttons, the gallery and the overview. */
+.pdp-gallery {
+  @apply pb-8 md:pb-16;
+
+  > .product-gallery {
+    position: relative;
+    top: 0;
+    width: 100% !important;
+    margin: 0;
+    padding-bottom: 0;
+  }
+
+  @media (min-width: 768px) {
     margin-inline-end: 3rem;
   }
 }
@@ -180,10 +187,6 @@
 .pdp-card {
   @apply flex shrink-0 flex-col items-start gap-0.5 rounded-lg border border-gray-200 px-3 py-2.5 text-start dark:border-white/10;
   width: 13.625rem;
-
-  .pdp-card__more {
-    @apply text-xs underline;
-  }
 }
 
 /* Options: the name on its own line, rounded choices under it. */
@@ -312,10 +315,6 @@
 }
 
 /* Below the columns */
-.pdp-ratings {
-  @apply mb-8;
-}
-
 .pdp-brand {
   @apply my-10 flex flex-col items-center gap-3 text-center;
 
