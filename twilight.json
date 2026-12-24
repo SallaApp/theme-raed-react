@@ -2365,6 +2365,89 @@
                     "maxLength": 10
                 }
             ]
+        },
+        {
+            "key": "b91b2eea-2767-4445-b857-431f499ba726",
+            "title": {
+                "ar": "المتجر والتخفيضات",
+                "en": "Store and discounts"
+            },
+            "icon": "sicon-store2",
+            "path": "home.store-discounts-tabs",
+            "fields": [
+                {
+                    "type": "static",
+                    "format": "description",
+                    "id": "store-tabs-desc",
+                    "value": "<p>تبويبان: «المتجر» لأحدث المنتجات، و«تخفيضات» للمنتجات المخفضة حاليًا. يظهر تبويب التخفيضات فقط إذا كان في المتجر منتج مخفض.</p>"
+                },
+                {
+                    "type": "items",
+                    "format": "dropdown-list",
+                    "id": "display",
+                    "icon": "sicon-list",
+                    "label": "عرض المنتجات",
+                    "description": "«تحميل تلقائي» يعرض كل المنتجات ويحمّل المزيد عند التمرير، و«عدد محدد» يعرض ٤ أو ٦ منتجات.",
+                    "source": "Manual",
+                    "required": true,
+                    "multichoice": false,
+                    "selected": [
+                        {
+                            "label": "عدد محدد",
+                            "value": "limited",
+                            "key": "store-tabs-display-limited"
+                        }
+                    ],
+                    "options": [
+                        {
+                            "label": "تحميل تلقائي (كل المنتجات)",
+                            "value": "auto",
+                            "key": "store-tabs-display-auto"
+                        },
+                        {
+                            "label": "عدد محدد",
+                            "value": "limited",
+                            "key": "store-tabs-display-limited"
+                        }
+                    ]
+                },
+                {
+                    "type": "items",
+                    "format": "dropdown-list",
+                    "id": "limit",
+                    "icon": "sicon-hashtag",
+                    "label": "عدد المنتجات",
+                    "source": "Manual",
+                    "required": true,
+                    "multichoice": false,
+                    "selected": [
+                        {
+                            "label": "٤ منتجات",
+                            "value": "4",
+                            "key": "store-tabs-limit-4"
+                        }
+                    ],
+                    "options": [
+                        {
+                            "label": "٤ منتجات",
+                            "value": "4",
+                            "key": "store-tabs-limit-4"
+                        },
+                        {
+                            "label": "٦ منتجات",
+                            "value": "6",
+                            "key": "store-tabs-limit-6"
+                        }
+                    ],
+                    "conditions": [
+                        {
+                            "id": "display",
+                            "operation": "=",
+                            "value": "limited"
+                        }
+                    ]
+                }
+            ]
         }
     ],
     "identity": {

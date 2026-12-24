@@ -989,6 +989,41 @@
 }
 
 /*
+  Store / discounts tabs (TD-18855) — underlined tab bar, each tab with a store
+  icon; the active one is underlined in the primary colour. Four cards a row.
+  Markup: app/components/home/StoreDiscountsTabs.tsx.
+*/
+.s-block--store-discounts-tabs {
+  .tabs {
+    @apply flex items-center gap-6 mb-6 border-b border-gray-200 overflow-x-auto whitespace-nowrap;
+  }
+
+  .tab-trigger {
+    @apply inline-flex items-center gap-2 -mb-px pb-3 border-b-2 border-transparent text-base font-semibold text-gray-500 transition-colors;
+
+    i {
+      @apply text-lg;
+    }
+
+    &:hover {
+      @apply text-gray-800;
+    }
+
+    &.is-active {
+      @apply text-primary border-primary;
+    }
+  }
+
+  .s-products-list-wrapper.s-products-list-vertical-cards {
+    @apply md:grid-cols-3 lg:grid-cols-4 lg:gap-6;
+  }
+
+  .store-discounts-tabs__end {
+    @apply mt-8 text-center text-sm text-gray-500;
+  }
+}
+
+/*
   Fixed Products Grid
 */
 .s-products-list-wrapper.s-products-list-vertical-cards {
