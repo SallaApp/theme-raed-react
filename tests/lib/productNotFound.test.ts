@@ -109,7 +109,10 @@ describe('redirectHomeIfNotFound', () => {
     vi.stubGlobal('window', undefined);
     const result = thrown(() => redirectHomeIfNotFound(notFound(), { locale: 'en' }));
     expect(isRedirect(result)).toBe(true);
-    expect((result as { options: { href?: string } }).options.href).toBe('/en?danger=Page%20not%20found');
+    expect((result as { options: object }).options).toMatchObject({
+      to: '/en',
+      search: { danger: 'Page not found' },
+    });
     expect(toastError).not.toHaveBeenCalled();
   });
 });
