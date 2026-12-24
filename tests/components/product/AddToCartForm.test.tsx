@@ -163,6 +163,53 @@ describe('AddToCartForm quantity field', () => {
     expect(document.activeElement).not.toBe(select);
   });
 
+  it('still requests the price while a required file option is not uploaded yet', () => {
+    const getPrice = vi.fn();
+    (window as unknown as { salla: unknown }).salla = { product: { getPrice } };
+    const { container } = render(
+      <AddToCartForm
+        product={makeProduct({ is_hidden_quantity: true })}
+        formStartSlot={
+          <>
+            <input type="file" required name="options[2]" />
+            <input type="text" required name="hidden-options[2]" defaultValue="" />
+            <input type="text" name="notes" />
+          </>
+        }
+      />
+    );
+
+    fireEvent.change(container.querySelector('input[name="notes"]')!, { target: { value: 'x' } });
+
+    expect(getPrice).toHaveBeenCalledTimes(1);
+    expect(container.querySelector('form')!.checkValidity()).toBe(false);
+  });
+
+  it('keeps blocking the price request when another required option is empty next to the file option', () => {
+    const getPrice = vi.fn();
+    (window as unknown as { salla: unknown }).salla = { product: { getPrice } };
+    const { container } = render(
+      <AddToCartForm
+        product={makeProduct({ is_hidden_quantity: true })}
+        formStartSlot={
+          <>
+            <select required name="options[1]" defaultValue="">
+              <option value="">-</option>
+              <option value="1">A</option>
+            </select>
+            <input type="file" required name="options[2]" />
+            <input type="text" required name="hidden-options[2]" defaultValue="" />
+            <input type="text" name="notes" />
+          </>
+        }
+      />
+    );
+
+    fireEvent.change(container.querySelector('input[name="notes"]')!, { target: { value: 'x' } });
+
+    expect(getPrice).not.toHaveBeenCalled();
+  });
+
   function renderWithEmptyRequiredOption() {
     const getPrice = vi.fn();
     (window as unknown as { salla: unknown }).salla = { product: { getPrice } };
