@@ -52,6 +52,21 @@ describe('plainTextSnippet', () => {
     expect(plainTextSnippet('5 &gt; 3')).toBe('5 3');
   });
 
+  it('keeps the text between an encoded < and > that are not a tag', () => {
+    expect(plainTextSnippet('<p>Fits screens &lt; 7 inch and loads &gt; 2 kg</p>')).toBe(
+      'Fits screens 7 inch and loads 2 kg'
+    );
+    expect(plainTextSnippet('<p>السعر &lt; 100 ريال والوزن &gt; 2 كجم</p>')).toBe(
+      'السعر 100 ريال والوزن 2 كجم'
+    );
+  });
+
+  it('still strips a tag with attributes, a comment and a closing tag', () => {
+    expect(
+      plainTextSnippet('<p class="x">A</p><!-- note -->&lt;img src=x onerror=alert(1)&gt;B')
+    ).toBe('A B');
+  });
+
   it('cuts at a word boundary without trailing punctuation', () => {
     const text = 'one two three four five six seven eight nine ten eleven twelve';
     const snippet = plainTextSnippet(text, 20);

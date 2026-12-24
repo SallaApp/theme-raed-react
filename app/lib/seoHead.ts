@@ -43,12 +43,13 @@ export function plainTextSnippet(html: string | null | undefined, max = 160): st
   // Decode before stripping, so entity-encoded markup (`&lt;script&gt;`) is
   // stripped too, then drop any stray `<` / `>`: the result lands in meta tags
   // and in an inline `application/ld+json` script, where `</script>` would
-  // close the tag.
+  // close the tag. Only what looks like a tag (`<` then a letter, `/` or `!`)
+  // is stripped: text such as `&lt; 7 inch … &gt; 2 kg` keeps what is between.
   const decoded = String(html)
     .replace(/&nbsp;|&amp;|&lt;|&gt;|&quot;|&#39;|&apos;/gi, (entity) => {
       return BASIC_ENTITIES[entity.toLowerCase()] ?? entity;
     })
-    .replace(/<[^>]*>/g, ' ')
+    .replace(/<[a-z!/][^>]*>/gi, ' ')
     .replace(/[<>]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
