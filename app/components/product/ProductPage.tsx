@@ -14,14 +14,11 @@ import { ProductGallery } from './ProductGallery';
 import { ProductDetails } from './ProductDetails';
 import { AddToCartForm } from './AddToCartForm';
 import { BlockHookSlot } from '../common';
-import { PDP_SECTION_COMPONENTS } from './sections';
 import { DesktopStickyBar } from './sections/DesktopStickyBar';
-import { ProductSectionsLayout } from './sections/ProductSectionsLayout';
-import { PurchaseExtras } from './sections/PurchaseSection';
+import { ProductRedesignLayout } from './sections/ProductRedesignLayout';
 import { ProductReviews } from './sections/ReviewsSection';
 import { RelatedProducts } from './sections/RelatedSection';
-import { usePdpSections } from '../../hooks/usePdpSections';
-import { pdpLayoutOf, shownSections } from '../../lib/pdpSections';
+import { pdpLayoutOf } from '../../lib/pdpLayout';
 import { trackPdp } from '../../lib/trackPdp';
 
 /**
@@ -39,18 +36,12 @@ import { trackPdp } from '../../lib/trackPdp';
 export function ProductPage({ product: initialProduct, page }: ProductPageProps) {
   const { theme } = useTwilight();
   const { product } = useProduct(initialProduct);
-  const sectioned = pdpLayoutOf((theme?.settings as { pdp_layout?: unknown } | undefined)?.pdp_layout) === 'sections';
+  const layout = pdpLayoutOf((theme?.settings as { pdp_layout?: unknown } | undefined)?.pdp_layout);
+  const stickyAddToCart = theme?.settings?.sticky_add_to_cart !== false;
   const blockScope = useMemo(() => ({ product_id: product.id }), [product.id]);
 
-  // The sectioned layout reports its own `pdp_viewed`, once its sections are known.
   useEffect(() => {
-    if (sectioned) return;
-    trackPdp('pdp_viewed', {
-      product_id: product.id,
-      layout: 'classic',
-      sticky_enabled: theme?.settings?.sticky_add_to_cart !== false,
-      sections: [],
-    });
+    trackPdp('pdp_viewed', { product_id: product.id, layout, sticky_enabled: stickyAddToCart });
     // Once per product: the settings don't change while it is open.
   }, [product.id]);
 
@@ -102,15 +93,8 @@ export function ProductPage({ product: initialProduct, page }: ProductPageProps)
         scope={blockScope}
       />
 
-      {sectioned ? (
-        <SectionedBody
-          product={product}
-          initialProduct={initialProduct}
-          page={page}
-          scope={blockScope}
-          head={head}
-          stickyAddToCart={theme.settings.sticky_add_to_cart !== false}
-        />
+      {layout === 'new' ? (
+        <RedesignedBody product={product} scope={blockScope} head={head} stickyAddToCart={stickyAddToCart} />
       ) : (
         <ClassicBody
           product={product}
@@ -127,52 +111,23 @@ export function ProductPage({ product: initialProduct, page }: ProductPageProps)
 
 interface BodyProps {
   product: Product;
-  initialProduct: Product;
   scope: BlockScope;
   head: ReactNode;
 }
 
-/**
- * The page as theme editor sections (`pdp_layout`: sections): their order and
- * fields come from what the merchant saved, over the theme defaults.
- */
-function SectionedBody({
-  page,
-  head,
-  stickyAddToCart,
-  ...shared
-}: BodyProps & { page: ProductPageProps['page']; stickyAddToCart: boolean }) {
-  const { sections, settled } = usePdpSections(shared.product.id);
-  const productId = shared.product.id;
-  useEffect(() => {
-    if (!settled) return;
-    trackPdp('pdp_viewed', {
-      product_id: productId,
-      layout: 'sections',
-      sticky_enabled: stickyAddToCart,
-      sections: shownSections(sections)
-        .filter((s) => s.key in PDP_SECTION_COMPONENTS)
-        .map((s) => s.key),
-    });
-    // Once per product, when the saved sections arrived.
-  }, [productId, settled]);
-  // `contents`: a handle on the page for the sticky bar, with no box of its own.
+/** The new design (`pdp_layout`: new), with its desktop sticky add-to-cart bar. */
+function RedesignedBody({ stickyAddToCart, ...props }: BodyProps & { stickyAddToCart: boolean }) {
   const pageRef = useRef<HTMLDivElement>(null);
   return (
-    <div ref={pageRef} className="contents">
-      <ProductSectionsLayout
-        sections={sections}
-        shared={{ ...shared, page }}
-        head={head}
-        infoEnd={sections.some((section) => section.key === 'purchase' && !section.hidden) && <PurchaseExtras product={shared.product} />}
-      />
-      <DesktopStickyBar product={shared.product} enabled={stickyAddToCart} pageRef={pageRef} />
-    </div>
+    <>
+      <ProductRedesignLayout {...props} pageRef={pageRef} />
+      <DesktopStickyBar product={props.product} enabled={stickyAddToCart} pageRef={pageRef} />
+    </>
   );
 }
 
-/** The page as it was before sections (`pdp_layout`: classic). */
-function ClassicBody({ product, initialProduct, scope, head }: BodyProps) {
+/** The page as it was before the redesign (`pdp_layout`: classic). */
+function ClassicBody({ product, initialProduct, scope, head }: BodyProps & { initialProduct: Product }) {
   const { theme } = useTwilight();
   const { t } = useTranslation();
   return (

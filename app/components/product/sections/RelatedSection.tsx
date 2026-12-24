@@ -114,12 +114,7 @@ function RecentlyViewed({ productId, title }: { productId: number; title: string
   );
 }
 
-/**
- * Similar products. The merchant block hooks around them (`.s-before-related` and
- * `.s-after-related`, which the theme editor's canvas uses to find the "products
- * recommendations" part) are drawn by the layout, at the places these have by default,
- * so they stay when this section is hidden.
- */
+/** The brand, similar products, best sellers and the recently viewed ones. */
 export function RelatedSection({ product }: PdpSectionProps) {
   const { t } = useTranslation();
   return (

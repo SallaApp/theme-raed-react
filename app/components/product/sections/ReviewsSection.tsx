@@ -61,11 +61,7 @@ function RatedReviews({ product }: { product: PdpSectionProps['product'] }) {
   );
 }
 
-/**
- * Reviews. The merchant block hook before them (`.s-before-reviews`, which the theme
- * editor's canvas uses to find the "customer reviews" part) is drawn by the layout, at
- * the place the reviews have by default, so it stays when this section is hidden.
- */
+/** The reviews of the new design. */
 export function ReviewsSection({ product }: PdpSectionProps) {
   return <RatedReviews product={product} />;
 }

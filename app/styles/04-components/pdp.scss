@@ -1,5 +1,5 @@
-/* ── Sectioned product page (`pdp_layout`: sections) ──────────────────────────
-   Each section draws in a `.pdp-section` frame (ProductSectionsLayout). One with
+/* ── Redesigned product page (`pdp_layout`: new) ──────────────────────────
+   Each section draws in a `.pdp-section` frame (ProductRedesignLayout). One with
    nothing to show leaves its frame empty: no frame, and no divider before it. */
 .pdp-section:empty {
   display: none;

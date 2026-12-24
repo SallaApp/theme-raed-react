@@ -2,10 +2,7 @@ import type { Product } from '@salla.sa/twilight-theme-engine/types';
 
 /** Product page tracking events, as they go out on the SDK event bus. */
 export type PdpEvents = {
-  pdp_viewed: { product_id: number; layout: 'sections' | 'classic'; sticky_enabled: boolean;
-    /** Keys of the sections the page draws, in page order; empty for the classic layout. */
-    sections: string[];
-  };
+  pdp_viewed: { product_id: number; layout: 'new' | 'classic'; sticky_enabled: boolean };
   sticky_atc_tapped: {
     product_id: number;
     device: 'desktop' | 'mobile';

@@ -447,7 +447,7 @@
             "format": "dropdown-list",
             "icon": "sicon-layout-01",
             "label": "تصميم صفحة المنتج",
-            "description": "الكلاسيكي: الصفحة كما كانت. الأقسام: صفحة المنتج الجديدة، وترتيب أقسامها وإظهارها من محرر الثيم.",
+            "description": "الكلاسيكي: الصفحة كما كانت. الجديد: تصميم صفحة المنتج الجديد.",
             "source": "Manual",
             "required": true,
             "selected": [
@@ -464,9 +464,9 @@
                     "key": "pdp-layout-classic"
                 },
                 {
-                    "label": "الأقسام",
-                    "value": "sections",
-                    "key": "pdp-layout-sections"
+                    "label": "الجديد",
+                    "value": "new",
+                    "key": "pdp-layout-new"
                 }
             ]
         },
@@ -2392,159 +2392,6 @@
                     "searchable": true,
                     "minLength": 1,
                     "maxLength": 10
-                }
-            ]
-        },
-        {
-            "key": "f3cde78b-1703-4b7b-9f74-7049437a8c1b",
-            "title": {
-                "en": "Product Images",
-                "ar": "صور المنتج"
-            },
-            "icon": "sicon-image",
-            "path": "product.gallery",
-            "fields": [
-                {
-                    "type": "static",
-                    "format": "description",
-                    "id": "static-desc",
-                    "value": "<div>صور المنتج ومقاطعه، مع إمكانية تكبيرها والتنقل بينها. يمكنك إخفاء هذا القسم من صفحة المنتج أو تغيير ترتيبه بين الأقسام.</div>"
-                }
-            ]
-        },
-        {
-            "key": "3cc128bf-26fd-4c17-96d0-2852524efc53",
-            "title": {
-                "en": "Product Summary",
-                "ar": "ملخص المنتج"
-            },
-            "icon": "sicon-tag",
-            "path": "product.summary",
-            "fields": [
-                {
-                    "type": "static",
-                    "format": "description",
-                    "id": "static-desc",
-                    "value": "<div>اسم المنتج وسعره وتقييمه، وما يُعرض معها من معلومات مختصرة. يمكنك إخفاء هذا القسم من صفحة المنتج أو تغيير ترتيبه بين الأقسام.</div>"
-                }
-            ]
-        },
-        {
-            "key": "7ad171c7-0a49-418d-9247-aec46a1e51fa",
-            "title": {
-                "en": "Installments",
-                "ar": "خيارات التقسيط"
-            },
-            "icon": "sicon-credit-card",
-            "path": "product.installments",
-            "fields": [
-                {
-                    "type": "static",
-                    "format": "description",
-                    "id": "static-desc",
-                    "value": "<div>أقل قسط شهري ومزودو التقسيط المفعّلون. يمكنك إخفاء هذا القسم من صفحة المنتج أو تغيير ترتيبه بين الأقسام.</div>"
-                }
-            ]
-        },
-        {
-            "key": "2921a2a5-fccc-4d29-851b-8b54a8fc0e76",
-            "title": {
-                "en": "Ways to Save",
-                "ar": "طرق التوفير"
-            },
-            "icon": "sicon-special-discount",
-            "path": "product.savings",
-            "fields": [
-                {
-                    "type": "static",
-                    "format": "description",
-                    "id": "static-desc",
-                    "value": "<div>العروض المطبقة على المنتج وما توفره. يمكنك إخفاء هذا القسم من صفحة المنتج أو تغيير ترتيبه بين الأقسام.</div>"
-                }
-            ]
-        },
-        {
-            "key": "48c1f43f-2415-4b23-9c21-2a24eca66e75",
-            "title": {
-                "en": "Purchase Options",
-                "ar": "خيارات الشراء"
-            },
-            "icon": "sicon-shopping-bag",
-            "path": "product.purchase",
-            "fields": [
-                {
-                    "type": "static",
-                    "format": "description",
-                    "id": "static-desc",
-                    "value": "<div>خيارات المنتج والكمية وزر الإضافة إلى السلة وطرق الدفع السريع. يمكنك إخفاء هذا القسم من صفحة المنتج أو تغيير ترتيبه بين الأقسام.</div>"
-                }
-            ]
-        },
-        {
-            "key": "516aa81e-e058-4d06-8b76-509844064564",
-            "title": {
-                "en": "Delivery & Shipping",
-                "ar": "التوصيل والشحن"
-            },
-            "icon": "sicon-shipping-fast",
-            "path": "product.delivery",
-            "fields": [
-                {
-                    "type": "static",
-                    "format": "description",
-                    "id": "static-desc",
-                    "value": "<div>موعد التوصيل وتقدّم الشحن المجاني. يختفي القسم إذا لم تتوفر بيانات. يمكنك إخفاءه أو تغيير ترتيبه بين الأقسام.</div>"
-                }
-            ]
-        },
-        {
-            "key": "91bcbf9e-3a21-45bc-a16e-806601d773d7",
-            "title": {
-                "en": "Product Offers",
-                "ar": "عروض المنتج"
-            },
-            "icon": "sicon-discount",
-            "path": "product.offers",
-            "fields": [
-                {
-                    "type": "static",
-                    "format": "description",
-                    "id": "static-desc",
-                    "value": "<div>العروض والخصومات المتاحة على المنتج. يمكنك إخفاء هذا القسم من صفحة المنتج أو تغيير ترتيبه بين الأقسام.</div>"
-                }
-            ]
-        },
-        {
-            "key": "e1f4db9e-af8b-4ad3-8de6-fe9761450602",
-            "title": {
-                "en": "Customer Reviews",
-                "ar": "تقييمات العملاء"
-            },
-            "icon": "sicon-star",
-            "path": "product.reviews",
-            "fields": [
-                {
-                    "type": "static",
-                    "format": "description",
-                    "id": "static-desc",
-                    "value": "<div>تقييمات العملاء على المنتج، وتظهر عند تفعيل عرضها في إعدادات التقييمات. يمكنك إخفاء هذا القسم من صفحة المنتج أو تغيير ترتيبه بين الأقسام.</div>"
-                }
-            ]
-        },
-        {
-            "key": "71b8ba1b-60ff-414d-b681-546a318ec07b",
-            "title": {
-                "en": "Related Products",
-                "ar": "منتجات ذات علاقة"
-            },
-            "icon": "sicon-layout-grid",
-            "path": "product.related",
-            "fields": [
-                {
-                    "type": "static",
-                    "format": "description",
-                    "id": "static-desc",
-                    "value": "<div>منتجات مقترحة للزائر بناءً على المنتج المعروض. يمكنك إخفاء هذا القسم من صفحة المنتج أو تغيير ترتيبه بين الأقسام.</div>"
                 }
             ]
         }
