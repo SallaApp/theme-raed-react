@@ -3,6 +3,7 @@ import { SallaComments } from '@salla.sa/twilight-components-react/comments';
 import type { StaticPage } from '@salla.sa/twilight-theme-engine/routes/page';
 import { Breadcrumb } from '@salla.sa/twilight-theme-engine/common';
 import { useComments } from '@salla.sa/twilight-theme-engine/hooks/useComments';
+import { useStore } from '@salla.sa/twilight-theme-engine/hooks/useStore';
 import { BlockHookSlot } from '../common';
 
 /** Engine `StaticPage` plus the `type` our forked loader threads through. */
@@ -24,6 +25,7 @@ export interface PageSingleProps {
  * Upgrade notes: `FORKS.md`.
  */
 export function PageSingle({ page }: PageSingleProps) {
+  const store = useStore();
   const { commentsKey } = useComments();
 
   // Matches the engine: strip `&nbsp;` from the merchant-authored HTML.
@@ -56,7 +58,7 @@ export function PageSingle({ page }: PageSingleProps) {
           {cleanContent && (
             <div className="content-entry" dangerouslySetInnerHTML={{ __html: cleanContent }} />
           )}
-          {page.id != null && (
+          {page.id != null && store.settings?.rating?.page_feedback_enabled !== false && (
             <SallaComments key={commentsKey} itemId={Number(page.id)} type={'page' as never} />
           )}
         </div>
