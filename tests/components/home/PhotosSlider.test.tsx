@@ -406,8 +406,9 @@ describe('PhotosSlider', () => {
   });
 
   describe('with the first banner’s size from the server', () => {
+    const sizes = (width: number, height: number) => ({ [items[0].image]: { width, height } });
     const html = (width: number, height: number) =>
-      renderToString(<PhotosSlider data={{ items, first_size: { width, height } }} />);
+      renderToString(<PhotosSlider data={{ items, image_sizes: sizes(width, height) }} />);
 
     it('has the shape in the HTML, with no script to measure it', () => {
       expect(html(1200, 600)).toContain('--stage-ratio:2"');
@@ -423,7 +424,7 @@ describe('PhotosSlider', () => {
       vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(true);
       vi.spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get').mockReturnValue(1201);
       vi.spyOn(HTMLImageElement.prototype, 'naturalHeight', 'get').mockReturnValue(600);
-      const data = { items, first_size: { width: 1200, height: 600 } };
+      const data = { items, image_sizes: sizes(1200, 600) };
       const { container } = render(<PhotosSlider data={data} />);
       const stage = container.querySelector('.s-photos-stage') as HTMLElement;
       expect(stage.style.getPropertyValue('--stage-ratio')).toBe('2');

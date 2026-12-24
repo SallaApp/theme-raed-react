@@ -20,8 +20,8 @@ interface PhotoItem {
 export interface PhotosSliderProps {
   data: {
     items?: PhotoItem[];
-    /** The first banner's real size, from an engine whose home loader looks it up. */
-    first_size?: ImageSize;
+    /** The first banner's real size by its URL, from an engine whose home loader looks it up. */
+    image_sizes?: Record<string, ImageSize>;
     position?: number;
     is_repeated?: boolean;
     /** The automatic move to the next banner. On unless switched off. */
@@ -237,7 +237,8 @@ export const PhotosSlider = memo(function PhotosSlider({ data }: PhotosSliderPro
     useLoopCarousel(count);
 
   const root = useRef<HTMLDivElement>(null);
-  const ratio = useBannerRatio(root, items[0]?.image, data.first_size);
+  const firstSize = data.image_sizes?.[items[0]?.image ?? ''];
+  const ratio = useBannerRatio(root, items[0]?.image, firstSize);
   const offscreen = useOffscreen(root);
   const serverMarkup = useServerMarkup();
 
@@ -303,7 +304,7 @@ export const PhotosSlider = memo(function PhotosSlider({ data }: PhotosSliderPro
         </div>
       </div>
       {/* Never rendered client-side only: React doesn't run such a script and warns. */}
-      {serverMarkup && !data.first_size && <script dangerouslySetInnerHTML={{ __html: RATIO_SCRIPT }} />}
+      {serverMarkup && !firstSize && <script dangerouslySetInnerHTML={{ __html: RATIO_SCRIPT }} />}
     </>
   );
 });
