@@ -5,20 +5,23 @@
   display: none;
 }
 
-/* Wide screens: the price is in the summary, so the row by the stepper reads
-   "Quantity", and the buy buttons share one row. Phones keep the floating bar. */
+/* The price is in the summary, so the row by the stepper reads "Quantity". */
+.pdp-area--info {
+  .sticky-product-bar__quantity .price-wrapper {
+    display: none;
+  }
+
+  .sticky-product-bar__quantity::before {
+    content: var(--pdp-quantity-label);
+    @apply text-sm font-bold;
+  }
+}
+
+/* Wide screens: the buy buttons share one row. */
 @media (min-width: 641px) {
   .pdp-area--info {
-    .sticky-product-bar__quantity .price-wrapper {
-      display: none;
-    }
-
-    .sticky-product-bar__quantity::before {
-      content: var(--pdp-quantity-label);
-      @apply text-sm font-bold;
-    }
-
     salla-add-product-button {
+      display: flex;
       flex-direction: row;
       flex-wrap: wrap;
       gap: 0.75rem;
@@ -46,6 +49,131 @@
     salla-add-product-button > salla-quick-buy apple-pay-button {
       margin-top: 0;
     }
+  }
+}
+
+/* Phones: the quantity stays in the page and the buy buttons float alone, in one
+   row, with the price inside "Add to cart". */
+@media (max-width: 640px) {
+  .pdp-area--info {
+    salla-add-product-button > div > salla-button .s-button-text::after {
+      content: '| ' var(--pdp-bar-price) ' ' var(--pdp-bar-currency, '\e9bc');
+      margin-inline-start: 0.25rem;
+      font-family: var(--font-main), sallaicons;
+      white-space: nowrap;
+    }
+
+    /* Worded even beside Apple Pay, where the button would be a bare cart icon. */
+    .s-add-product-button-sr-only {
+      position: static;
+      width: auto;
+      height: auto;
+      margin: 0;
+      overflow: visible;
+      clip: auto;
+    }
+
+    .s-button-text:has(.s-add-product-button-sr-only) svg {
+      display: none;
+    }
+  }
+
+  .is-sticky-product-bar .pdp-area--info {
+    .sticky-product-bar {
+      position: static;
+      padding: 0;
+      background: transparent;
+      box-shadow: none;
+      transform: none;
+      opacity: 1;
+      transition: none;
+    }
+
+    .sticky-product-bar__quantity {
+      transform: none;
+      opacity: 1;
+
+      salla-quantity-input,
+      .s-quantity-input-container {
+        width: auto;
+      }
+
+      .s-quantity-input-input {
+        width: 3rem;
+      }
+    }
+
+    /* The deferred loader may wrap the button in a bare <div>. */
+    .sticky-product-bar > div:has(> .sticky-product-bar__btn),
+    .sticky-product-bar > salla-add-product-button {
+      position: fixed;
+      z-index: 2;
+      inset-inline: 12px;
+      bottom: calc(76px + var(--safe-bottom));
+      width: auto;
+      padding: 0.5rem;
+      border-radius: 9999px;
+      @apply bg-surface shadow-lg;
+    }
+
+    salla-add-product-button {
+      display: flex;
+      flex-direction: row;
+      gap: 0.375rem;
+    }
+
+    /* No slide-in: until then the floating row would be an empty pill. */
+    .sticky-product-bar salla-add-product-button {
+      transform: none;
+      opacity: 1;
+      transition: none;
+    }
+
+    .s-add-product-button-main {
+      display: flex;
+      flex: 1 1 auto;
+      width: auto;
+      min-width: 0;
+      gap: 0.375rem;
+
+      > salla-button {
+        flex: 1 1 auto;
+        width: auto !important;
+        min-width: 0;
+      }
+
+      /* Label and price have to fit beside two more buttons. */
+      > salla-button .s-button-element {
+        padding-inline: 0.5rem;
+        font-size: 0.875rem;
+      }
+
+      > .s-add-product-button-buy-now {
+        flex: 0 0 auto;
+        width: auto;
+      }
+    }
+
+    salla-add-product-button > salla-quick-buy {
+      flex: 0 0 4.25rem;
+      width: 4.25rem;
+      margin: 0;
+
+      apple-pay-button {
+        margin-top: 0;
+      }
+    }
+
+    .s-add-product-button-main .s-button-element,
+    .s-add-product-button-mini-checkout {
+      border-radius: 9999px;
+      --salla-fast-checkout-button-border-radius: 9999px;
+    }
+  }
+
+  /* The floating row is shorter than the classic bar, which held the stepper too. */
+  .is-sticky-product-bar.product-single:has(.pdp-area--info) .app-inner {
+    padding-bottom: calc(140px + var(--flow-safe-bottom));
   }
 }
 
@@ -368,6 +496,19 @@
 
 .pdp-card__logo {
   @apply h-5 w-auto object-contain;
+}
+
+/* An offer card: its type's icon in a circle, then the words. */
+.pdp-savings .pdp-card {
+  @apply flex-row items-center gap-3;
+}
+
+.pdp-card__icon {
+  @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-100 text-lg text-primary dark:bg-white/10;
+}
+
+.pdp-card__text {
+  @apply min-w-0;
 }
 
 .pdp-redeem {

@@ -3,6 +3,7 @@ import { SallaComments } from '@salla.sa/twilight-components-react/comments';
 import { SallaOffer } from '@salla.sa/twilight-components-react/offer';
 import { SallaQuickOrder } from '@salla.sa/twilight-components-react/quick-order';
 import { SallaSocialShare } from '@salla.sa/twilight-components-react/social-share';
+import { getActiveCurrency } from '@salla.sa/twilight-theme-engine/api/client';
 import { Breadcrumb, RenderWhenVisible } from '@salla.sa/twilight-theme-engine/common';
 import { PageBlocks } from '@salla.sa/twilight-theme-engine/home';
 import { HookSlot } from '@salla.sa/twilight-theme-engine/hooks';
@@ -29,6 +30,7 @@ import { useMobileViewport } from '../../hooks/useMobileViewport';
 import { BlockHookSlot } from '../common';
 import { ProductsSlider } from '../home';
 import { AddToCartForm } from './AddToCartForm';
+import { toArabicPrice } from './PriceAmount';
 import { ProductDescription, TitleWishlistButton } from './ProductDetails';
 import { ProductGallery } from './ProductGallery';
 import { ProductMetadata } from './ProductMetadata';
@@ -67,12 +69,32 @@ export function ProductRedesign({ product, page }: ProductPageProps) {
   const securePayment = Boolean(
     (store?.settings as { is_salla_gateway?: boolean } | undefined)?.is_salla_gateway
   );
-  // Read by the stylesheet, for the "Quantity" label beside the stepper.
-  const quantityLabel = (
-    product.is_hidden_quantity || product.type === 'booking' || product.is_out_of_stock
-      ? undefined
-      : { '--pdp-quantity-label': JSON.stringify(t('pages.products.quantity')) }
-  ) as CSSProperties | undefined;
+  // Read by the stylesheet: the "Quantity" label beside the stepper, and the price that
+  // phones write inside "Add to cart". An unset value draws nothing.
+  const barPrice = String(
+    (product.is_on_sale ? product.sale_price : (product.starting_price ?? product.price)) ?? ''
+  );
+  // Not while it is only a "starting from" figure: the chosen option sets the price.
+  const priced =
+    Number(barPrice) > 0 &&
+    (product.is_on_sale || !product.starting_price) &&
+    !product.is_out_of_stock &&
+    (product.type as string) !== 'donating';
+  const currency = getActiveCurrency(product.currency);
+  const formStyle = {
+    ...(!product.is_hidden_quantity && product.type !== 'booking' && !product.is_out_of_stock
+      ? { '--pdp-quantity-label': JSON.stringify(t('pages.products.quantity')) }
+      : {}),
+    ...(priced
+      ? {
+          '--pdp-bar-price': JSON.stringify(
+            store.settings?.arabic_numbers_enabled ? toArabicPrice(barPrice) : barPrice
+          ),
+          // The stylesheet writes the riyal sign itself.
+          ...(currency === 'SAR' ? {} : { '--pdp-bar-currency': JSON.stringify(currency) }),
+        }
+      : {}),
+  } as CSSProperties;
 
   return (
     <>
@@ -102,7 +124,7 @@ export function ProductRedesign({ product, page }: ProductPageProps) {
 
             <div
               className="main-content pdp-area--info w-full md:sticky md:top-24 md:w-2/4 md:overflow-hidden md:pb-16"
-              style={quantityLabel}
+              style={formStyle}
             >
               <HookSlot name="product:details.start" />
               <div className="pdp-section pdp-section--summary">
