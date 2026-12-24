@@ -1,0 +1,757 @@
+/* ── Redesigned product page (`pdp_new_design`) ──────────────────────────
+   Each section draws in a `.pdp-section` frame (ProductRedesign.tsx). One with
+   nothing to show leaves its frame empty: no frame, and no divider before it. */
+.pdp-section:empty {
+  display: none;
+}
+
+/* The price is in the summary, so the row by the stepper reads "Quantity". */
+.pdp-area--info {
+  .sticky-product-bar__quantity .price-wrapper {
+    display: none;
+  }
+
+  .sticky-product-bar__quantity::before {
+    content: var(--pdp-quantity-label);
+    @apply text-sm font-bold;
+  }
+}
+
+/* Wide screens: the buy buttons share one row. */
+@media (min-width: 641px) {
+  .pdp-area--info {
+    salla-add-product-button {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .s-add-product-button-main {
+      flex: 1 1 18rem;
+
+      > salla-button {
+        flex: 1 1 auto;
+      }
+
+      > .s-add-product-button-buy-now {
+        flex: 0 0 9rem;
+      }
+    }
+
+    salla-add-product-button > salla-quick-buy {
+      flex: 0 0 9rem;
+      width: 9rem;
+      margin: 0;
+    }
+
+    /* Apple's button carries its own top margin, which would drop it below the row. */
+    salla-add-product-button > salla-quick-buy apple-pay-button {
+      margin-top: 0;
+    }
+  }
+}
+
+/* Phones: the quantity stays in the page and the buy buttons float alone, in one
+   row, with the price inside "Add to cart". */
+@media (max-width: 640px) {
+  .pdp-area--info {
+    salla-add-product-button > div > salla-button .s-button-text::after {
+      content: '| ' var(--pdp-bar-price) ' ' var(--pdp-bar-currency, '\e9bc');
+      margin-inline-start: 0.25rem;
+      font-family: var(--font-main), sallaicons;
+      white-space: nowrap;
+    }
+
+    /* Worded even beside Apple Pay, where the button would be a bare cart icon. */
+    .s-add-product-button-sr-only {
+      position: static;
+      width: auto;
+      height: auto;
+      margin: 0;
+      overflow: visible;
+      clip: auto;
+    }
+
+    .s-button-text:has(.s-add-product-button-sr-only) svg {
+      display: none;
+    }
+  }
+
+  .is-sticky-product-bar .pdp-area--info {
+    .sticky-product-bar {
+      position: static;
+      padding: 0;
+      background: transparent;
+      box-shadow: none;
+      transform: none;
+      opacity: 1;
+      transition: none;
+    }
+
+    .sticky-product-bar__quantity {
+      transform: none;
+      opacity: 1;
+
+      salla-quantity-input,
+      .s-quantity-input-container {
+        width: auto;
+      }
+
+      .s-quantity-input-input {
+        width: 3rem;
+      }
+    }
+
+    /* The deferred loader may wrap the button in a bare <div>. */
+    .sticky-product-bar > div:has(> .sticky-product-bar__btn),
+    .sticky-product-bar > salla-add-product-button {
+      position: fixed;
+      z-index: 2;
+      inset-inline: 12px;
+      bottom: calc(76px + var(--safe-bottom));
+      width: auto;
+      padding: 0.5rem;
+      border-radius: 9999px;
+      @apply bg-surface shadow-lg;
+    }
+
+    salla-add-product-button {
+      display: flex;
+      flex-direction: row;
+      gap: 0.375rem;
+    }
+
+    /* No slide-in: until then the floating row would be an empty pill. */
+    .sticky-product-bar salla-add-product-button {
+      transform: none;
+      opacity: 1;
+      transition: none;
+    }
+
+    .s-add-product-button-main {
+      display: flex;
+      flex: 1 1 auto;
+      width: auto;
+      min-width: 0;
+      gap: 0.375rem;
+
+      > salla-button {
+        flex: 1 1 auto;
+        width: auto !important;
+        min-width: 0;
+      }
+
+      /* Label and price have to fit beside two more buttons. */
+      > salla-button .s-button-element {
+        padding-inline: 0.5rem;
+        font-size: 0.875rem;
+      }
+
+      > .s-add-product-button-buy-now {
+        flex: 0 0 auto;
+        width: auto;
+      }
+    }
+
+    salla-add-product-button > salla-quick-buy {
+      flex: 0 0 4.25rem;
+      width: 4.25rem;
+      margin: 0;
+
+      apple-pay-button {
+        margin-top: 0;
+      }
+    }
+
+    .s-add-product-button-main .s-button-element,
+    .s-add-product-button-mini-checkout {
+      border-radius: 9999px;
+      --salla-fast-checkout-button-border-radius: 9999px;
+    }
+  }
+
+  /* The floating row is shorter than the classic bar, which held the stepper too. */
+  .is-sticky-product-bar.product-single:has(.pdp-area--info) .app-inner {
+    padding-bottom: calc(140px + var(--flow-safe-bottom));
+  }
+}
+
+.pdp-desktop-sticky__apple-pay {
+  --apple-pay-button-width: 9rem;
+  --apple-pay-button-height: 40px;
+  --apple-pay-button-border-radius: var(--s-radius);
+  cursor: pointer;
+}
+
+/* Desktop: a bar pinned to the bottom of the screen once the main add-to-cart
+   button scrolls away (DesktopStickyBar). Phones keep `.sticky-product-bar`. */
+.pdp-desktop-sticky {
+  @apply fixed inset-x-0 bottom-0 z-[3] bg-surface shadow-[0_-2px_9px_0_rgba(0,0,0,0.06)];
+  transform: translateY(100%);
+  visibility: hidden;
+  transition:
+    transform 0.3s ease,
+    visibility 0s linear 0.3s;
+
+  &.is-visible {
+    transform: translateY(0);
+    visibility: visible;
+    transition: transform 0.3s ease;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pdp-desktop-sticky,
+  .pdp-desktop-sticky.is-visible {
+    transition: none;
+  }
+}
+
+/* ── Look (sizes and spacing measured from the approved design) ───────────── */
+/* The gallery column: the media buttons sit over the top of the gallery. */
+.pdp-gallery {
+  @apply pb-8 md:pb-16;
+
+  > .product-gallery {
+    position: relative;
+    top: 0;
+    width: 100% !important;
+    margin: 0;
+    padding-bottom: 0;
+  }
+
+  @media (min-width: 768px) {
+    margin-inline-end: 3rem;
+  }
+}
+
+.pdp-area--info {
+  @apply flex flex-col gap-4;
+}
+
+/* Gallery: rounded image, a pill badge, six thumbnails to a row. */
+.pdp-grid {
+  .details-slider .s-slider-container {
+    @apply overflow-hidden rounded-xl;
+  }
+
+  .details-slider .promotion-title {
+    @apply rounded-full px-3 py-1 text-xs font-bold;
+  }
+
+  @media (min-width: 768px) {
+    .s-slider-thumbs .swiper-wrapper {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 0.625rem;
+      transform: none !important;
+    }
+
+    .s-slider-thumbs .swiper-slide {
+      width: auto !important;
+      height: auto !important;
+      margin: 0 !important;
+      @apply aspect-square overflow-hidden rounded-lg;
+    }
+  }
+}
+
+/* Summary */
+.pdp-section--summary {
+  .product-details__title-actions {
+    @apply gap-2;
+
+    /* The class is on the `salla-button` too: a border there draws a second ring. */
+    .btn--wishlist,
+    salla-social-share button.s-social-share-btn {
+      @apply h-9 w-9 min-w-0 rounded-full border border-gray-200 p-0 dark:border-white/10;
+    }
+  }
+
+  h1 {
+    @apply text-2xl leading-8;
+  }
+
+  .product__description {
+    @apply mb-3 text-base leading-6 text-gray-600;
+
+    article {
+      @apply py-0 leading-6;
+    }
+
+    #btn-show-more {
+      @apply mt-1 text-sm font-medium text-gray-900 underline dark:text-white;
+    }
+  }
+
+  .pdp-after-price {
+    @apply mb-4 flex flex-col gap-3;
+  }
+}
+
+/* Savings and installment cards, in a row that scrolls sideways. */
+.pdp-row__head {
+  @apply mb-2 flex items-center justify-between gap-3 text-sm;
+
+  h2 {
+    @apply m-0 flex items-center gap-2 text-sm font-normal;
+  }
+}
+
+.pdp-row__arrows {
+  @apply flex gap-2;
+
+  button {
+    @apply flex h-7 w-7 items-center justify-center rounded-full border border-gray-200 dark:border-white/10;
+  }
+}
+
+.pdp-cards {
+  @apply flex gap-2 overflow-x-auto;
+  scrollbar-width: none;
+}
+
+.pdp-card {
+  @apply flex shrink-0 flex-col items-start gap-0.5 rounded-lg border border-gray-200 px-3 py-2.5 text-start dark:border-white/10;
+  width: 13.625rem;
+}
+
+/* Options: the name on its own line, rounded choices under it. */
+.pdp-area--info {
+  .s-product-options-option {
+    display: block;
+  }
+
+  .s-product-options-option-label {
+    @apply mb-2.5 block text-sm font-medium;
+  }
+
+  .s-product-options-grid-mode {
+    @apply mb-0 gap-2;
+  }
+
+  .s-product-options-grid-mode input + div,
+  .s-product-options-grid-mode-span {
+    @apply min-h-0 rounded-xl border-gray-200 px-4 py-1.5 text-sm font-medium dark:border-white/10;
+  }
+
+  .s-product-options-grid-mode input:checked + div {
+    border-color: currentColor;
+    background: rgba(var(--color-primary-rgb), 0.12);
+  }
+
+  /* Attachments and the size guide. */
+  .product-form .btn-tab {
+    @apply rounded-full border border-gray-200 px-4 py-2 text-sm dark:border-white/10;
+  }
+
+  /* Quantity: a pill with a filled plus. */
+  salla-quantity-input .s-quantity-input-container {
+    @apply gap-1 rounded-full border border-gray-200 p-1 dark:border-white/10;
+  }
+
+  salla-quantity-input .s-quantity-input-button {
+    @apply h-8 w-8 rounded-full border-0;
+  }
+
+  salla-quantity-input .s-quantity-input-increase-button {
+    @apply bg-primary text-primary-reverse;
+  }
+
+  salla-quantity-input .s-quantity-input-decrease-button {
+    @apply bg-gray-100 dark:bg-white/10;
+  }
+
+  salla-quantity-input .s-quantity-input-input {
+    @apply border-0 bg-transparent;
+  }
+
+  salla-gifting {
+    display: block;
+
+    .s-list-tile-item {
+      @apply flex items-center gap-3 rounded-xl border border-gray-200 px-4 py-3 dark:border-white/10;
+    }
+
+    h3 {
+      @apply m-0 text-sm font-bold;
+    }
+
+    .s-list-tile-item-subtitle {
+      @apply text-xs text-gray-500;
+    }
+
+    .s-gifting-widget-action.s-button-btn {
+      @apply min-h-0 border-0 bg-transparent p-0 text-sm underline;
+    }
+  }
+
+  /* Buy buttons: pills, add to cart the only filled one. */
+  salla-add-product-button .s-button-element,
+  salla-quick-order .s-button-element {
+    @apply rounded-full;
+  }
+
+  apple-pay-button {
+    --apple-pay-button-border-radius: 999px;
+  }
+
+  salla-quick-order .s-button-element:not(.s-button-wide) {
+    @apply border border-primary bg-transparent text-primary;
+  }
+}
+
+/* Under the buttons: quote, reassurance rows, delivery. */
+.pdp-quote {
+  @apply mt-4 block space-y-0.5 rounded-xl border border-gray-200 px-3.5 py-3 dark:border-white/10;
+}
+
+.pdp-trust {
+  @apply mt-4 space-y-3 text-sm;
+
+  li {
+    @apply flex items-center gap-2;
+
+    i {
+      @apply w-6 shrink-0 text-center text-xl;
+    }
+  }
+}
+
+.pdp-section--delivery .pdp-delivery {
+  @apply -mt-1;
+}
+
+/* The last blocks of the column: quick order and share. */
+.pdp-area--info {
+  salla-quick-order .s-quick-order-container {
+    @apply m-0 rounded-xl bg-gray-50 px-4 py-3 dark:bg-white/5 #{!important};
+  }
+
+  salla-quick-order h3 {
+    @apply text-sm font-bold;
+  }
+
+  salla-quick-order p {
+    @apply text-xs text-gray-500;
+  }
+}
+
+.pdp-share {
+  @apply flex items-center justify-between gap-3 text-sm text-gray-600;
+}
+
+/* Below the columns */
+.pdp-brand {
+  @apply my-10 flex flex-col items-center gap-3 text-center;
+
+  p {
+    @apply max-w-2xl;
+  }
+}
+
+/* Over the bottom of the image, which is a square at the top of the column. */
+.pdp-media {
+  @apply pointer-events-none absolute inset-x-0 top-0 z-[3] flex items-end justify-between gap-2 p-3;
+  aspect-ratio: 1 / 1;
+
+  button {
+    @apply pointer-events-auto flex items-center gap-1.5 rounded-full bg-black/70 px-3 py-1.5 text-xs font-bold text-white;
+  }
+}
+
+.pdp-accordion {
+  @apply mt-6;
+
+  summary {
+    @apply flex cursor-pointer list-none items-center justify-between border-b border-gray-900 py-3 text-base font-bold dark:border-white/40;
+
+    &::after {
+      content: '+';
+      @apply text-xl font-normal;
+    }
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  &[open] summary::after {
+    content: '−';
+  }
+
+  dl > div {
+    @apply flex justify-between gap-4 py-2.5 text-sm;
+  }
+
+  dt {
+    @apply text-gray-500;
+  }
+
+  dd {
+    @apply m-0 font-medium;
+  }
+}
+
+.pdp-card__logo {
+  @apply h-5 w-auto object-contain;
+}
+
+/* An offer card: its type's icon in a circle, then the words. */
+.pdp-savings .pdp-card {
+  @apply flex-row items-center gap-3;
+}
+
+.pdp-card__icon {
+  @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-100 text-lg text-primary dark:bg-white/10;
+}
+
+.pdp-card__text {
+  @apply min-w-0;
+}
+
+.pdp-redeem {
+  @apply flex items-center justify-between gap-3 rounded-xl border border-gray-200 p-4 dark:border-white/10;
+
+  button {
+    @apply shrink-0 rounded-full border border-gray-200 px-4 py-2 text-sm font-medium dark:border-white/10;
+  }
+}
+
+/* The fields the shopper fills in, gathered by `<salla-product-options>`. */
+.pdp-area--info .s-product-options-card {
+  @apply mt-4 space-y-4 rounded-2xl border border-gray-200 px-4 py-3 dark:border-white/10;
+
+  summary {
+    @apply cursor-pointer text-sm font-bold;
+  }
+}
+
+/* "Frequently bought together", which the store's hook mounts under the form. */
+.pdp-area--info salla-bought-together .s-bought-together-entry {
+  @apply my-0 rounded-2xl border border-gray-200 bg-transparent p-4 dark:border-white/10;
+
+  .s-button-element {
+    @apply rounded-full;
+  }
+}
+
+.pdp-desktop-sticky .s-quantity-input-input {
+  @apply flex items-center justify-center;
+}
+
+.pdp-desktop-sticky__buy-now {
+  @apply gap-2;
+}
+
+/* Reviews: the rating card beside the written ones, with the form after the list.
+   The doubled class outweighs the store's two-column `.s-comments-product` look. */
+.pdp-reviews {
+  @apply my-10;
+
+  .s-comments-product {
+    @apply border-0 p-0;
+  }
+
+  .s-comments-product .s-comments-container {
+    @apply flex max-w-none flex-col items-stretch px-0;
+  }
+
+  .s-comments-product .s-comments-header {
+    @apply order-1 mt-0;
+  }
+
+  .s-comments-container > div:not([class]),
+  .s-infinite-scroll-wrapper,
+  .s-comments-placeholder {
+    @apply order-3;
+  }
+
+  salla-comment-form {
+    @apply order-4 mt-8 block;
+  }
+
+  .s-comments-placeholder {
+    @apply py-6;
+  }
+
+  .s-infinite-scroll-wrapper {
+    @apply flex justify-center;
+
+    .s-infinite-scroll-btn {
+      @apply rounded-full border border-gray-200 bg-transparent px-6 text-sm text-gray-900 dark:border-white/10 dark:text-white;
+    }
+  }
+
+  /* The stars sit under the reviewer's name, not in a pill across the row. */
+  .s-comments-product .s-comments-item-inner > .s-comments-flex-1 > div[class~='flex-row'] {
+    @apply static mb-2 mt-1 bg-transparent p-0;
+  }
+
+  /* Between the header and the list, only the AI summary: the card has the figures. */
+  .s-comments-product .s-comments-container > salla-reviews-summary {
+    @apply static order-2 mb-4 mt-0 block;
+
+    .s-reviews-summary-layout > :not(.s-reviews-summary-ai-summary) {
+      display: none;
+    }
+
+    .s-reviews-summary-layout > .s-reviews-summary-ai-summary {
+      @apply w-full;
+    }
+
+    &:not(:has(.s-reviews-summary-ai-summary)) {
+      display: none;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    &--rated {
+      display: grid;
+      grid-template-columns: 20rem minmax(0, 1fr);
+      align-items: start;
+      gap: 3rem;
+    }
+  }
+}
+
+.pdp-rating-card {
+  @apply mb-6 flex flex-col gap-[18px] rounded-2xl border border-gray-200 p-6 lg:sticky lg:top-20 lg:mb-0 dark:border-white/10;
+}
+
+.pdp-rating-card__top {
+  @apply flex flex-col items-start gap-1.5 text-sm;
+}
+
+.pdp-rating-card__score {
+  @apply text-[44px] font-bold leading-[48px];
+}
+
+.pdp-rating-card__bars {
+  @apply m-0 flex list-none flex-col gap-2 p-0;
+
+  li {
+    @apply flex items-center gap-2.5;
+  }
+
+  li > span:first-child {
+    @apply w-10 shrink-0 text-[13px] font-semibold;
+  }
+
+  li > span:last-child {
+    @apply w-9 shrink-0 text-end text-xs text-gray-600;
+  }
+
+  i {
+    @apply block h-full rounded-full bg-green-700;
+  }
+
+  li[data-stars='3'] i {
+    @apply bg-amber-500;
+  }
+
+  li[data-stars='2'] i,
+  li[data-stars='1'] i {
+    @apply bg-red-700;
+  }
+}
+
+.pdp-rating-card__track {
+  @apply h-1.5 flex-1 overflow-hidden rounded-full bg-gray-200 dark:bg-white/10;
+}
+
+.pdp-rating-card__factors {
+  @apply m-0 flex flex-col gap-1.5 border-t border-gray-200 pt-3.5 text-sm font-medium dark:border-white/10;
+
+  > div {
+    @apply flex items-center justify-between gap-2;
+  }
+
+  dd {
+    @apply m-0 flex items-center gap-1;
+
+    i {
+      @apply text-amber-500;
+    }
+  }
+}
+
+.pdp-rating-card__write {
+  @apply rounded-full border border-gray-900 px-4 py-2 text-sm font-medium dark:border-white/40;
+}
+
+/* One written review, as the design draws it. */
+.pdp-reviews .s-comments-product {
+  .s-comments-item {
+    @apply mb-5 pb-5;
+  }
+
+  .s-comments-item:not(:last-child) {
+    @apply border-b border-gray-200 dark:border-white/10;
+  }
+
+  .s-comments-item-avatar-img {
+    @apply h-10 w-10;
+  }
+
+  .s-comments-item-user-wrapper {
+    @apply w-full justify-between;
+  }
+
+  .s-comments-item-user-info-name,
+  .s-comments-item-user-info-name-with-margin {
+    @apply m-0 text-sm;
+  }
+
+  .s-comments-item-user-info .s-comments-flex {
+    @apply mt-0.5 text-xs text-gray-600;
+  }
+
+  /* The tick follows the words, black on the design. */
+  .s-comments-item-has-order-check-icon {
+    @apply order-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-gray-900 p-0.5 text-white;
+
+    svg {
+      @apply h-full w-full fill-current;
+    }
+  }
+
+  .s-comments-item-timestamp {
+    @apply text-xs text-gray-600 opacity-100;
+  }
+
+  .s-comments-item-content-container p {
+    @apply text-sm leading-5 text-gray-900 dark:text-gray-100;
+  }
+
+  salla-attachments {
+    img {
+      @apply h-[70px] w-20 rounded-xl border border-gray-200 object-cover dark:border-white/10;
+    }
+  }
+
+  .s-comments-item-like-btn .s-button-btn {
+    @apply mt-2 text-sm font-medium text-gray-900 #{!important};
+  }
+}
+
+/* The column clips what overflows it, and these chips draw their edge as an outline. */
+.pdp-area--info .s-product-options-digital-card-option {
+  outline-offset: -1px;
+}
+
+/* The bar's buttons keep their own width, as on the design: the name takes the rest. */
+.pdp-desktop-sticky {
+  .pdp-desktop-sticky__add,
+  .pdp-desktop-sticky__buy-now {
+    @apply h-11 w-auto flex-none rounded-full px-4 py-0 text-base font-medium;
+  }
+
+  .pdp-desktop-sticky__apple-pay {
+    --apple-pay-button-width: 5rem;
+    --apple-pay-button-height: 44px;
+    --apple-pay-button-border-radius: 9999px;
+    @apply flex-none;
+  }
+}

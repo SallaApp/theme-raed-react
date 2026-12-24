@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { type ComponentRef, type RefObject, useCallback, useEffect, useRef, useState } from 'react';
 import { SallaSlider } from '@salla.sa/twilight-components-react/slider';
 import { SallaSocialShare } from '@salla.sa/twilight-components-react/social-share';
@@ -29,6 +30,8 @@ const THUMB_IMAGE_SIZE = 160;
 
 export interface ProductGalleryProps {
   product: Product;
+  /** Drawn under the slider, above the specs. */
+  afterSlider?: ReactNode;
 }
 
 type GalleryMedia = { url: string; type: 'image' | 'video' | '3d-image' };
@@ -88,7 +91,7 @@ function sliderObjectFit(raw: unknown): ObjectFit {
  *
  * Upgrade notes: `FORKS.md`.
  */
-export function ProductGallery({ product }: ProductGalleryProps) {
+export function ProductGallery({ product, afterSlider }: ProductGalleryProps) {
   const { t } = useTranslation();
   const wishlist = useWishlist();
   const { theme } = useTwilight();
@@ -273,6 +276,8 @@ export function ProductGallery({ product }: ProductGalleryProps) {
           />
         </div>
       )}
+
+      {afterSlider}
 
       {/* Product metadata / specs — on `md`+ it renders here, below the slider.
           On mobile it moves to the end of the description in `ProductDetails`.
