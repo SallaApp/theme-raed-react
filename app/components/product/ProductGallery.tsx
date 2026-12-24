@@ -375,7 +375,8 @@ function ImageSlide({
       onClick={(event) => {
         if (!lightboxReady.current) event.preventDefault();
       }}
-      aria-label={product.name}
+      // No aria-label: it would hide the merchant's per-photo alt ("Back", "Size
+      // chart") behind the product name. The image's alt names the link.
       className={`swiper-slide magnify-wrapper homeslider__slide ${image.video_url ? 'video-entry' : ''}`}
     >
       <div className={`w-full ${loaded ? '' : 'aspect-square bg-gray-100 animate-pulse'}`}>

@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode, type Ref } from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { act, render, waitFor, fireEvent } from '@testing-library/react';
+import { act, render, waitFor, fireEvent, within } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import type { Product } from '@salla.sa/twilight-theme-engine/types';
 import { resetWishlistStore } from '@salla.sa/twilight-theme-engine/hooks/useWishlist';
@@ -87,6 +87,23 @@ describe('ProductGallery media', () => {
     expect(slides(container).map((a) => a.dataset.type)).toEqual(['image', 'youtube', 'video']);
     // A video no longer opens its file in a new tab, which downloads an uploaded one.
     expect(slides(container).some((a) => a.target === '_blank')).toBe(false);
+  });
+
+  it("names each slide by its photo's alt text, or the product name when it has none", () => {
+    const described = {
+      ...product,
+      images: [
+        { ...product.images[0], alt: 'Front' },
+        { ...product.images[0], id: 4, url: 'https://cdn.test/b.webp', alt: 'Size chart' },
+        { ...product.images[0], id: 5, url: 'https://cdn.test/c.webp', alt: '' },
+      ],
+    } as unknown as Product;
+    const { container } = render(<ProductGallery product={described} />);
+
+    const [front, chart, plain] = slides(container);
+    expect(within(container).getAllByRole('link', { name: 'Front' })).toContain(front);
+    expect(within(container).getAllByRole('link', { name: 'Size chart' })).toContain(chart);
+    expect(within(container).getAllByRole('link', { name: 'Course' })).toContain(plain);
   });
 
   it("opens a video with no type as YouTube, as Twig's gallery does", () => {
