@@ -169,3 +169,43 @@ describe('ScrollCarousel layout', () => {
     vi.unstubAllGlobals();
   });
 });
+
+describe('ScrollCarousel trackKey', () => {
+  const row = (trackKey: string, children: React.ReactNode) => (
+    <ScrollCarousel prevLabel="Previous" nextLabel="Next" trackKey={trackKey}>
+      {children}
+    </ScrollCarousel>
+  );
+  const track = (container: HTMLElement) =>
+    container.querySelector('.scroll-carousel__track') as HTMLElement;
+
+  it('ends a drag that the replaced row was in the middle of', () => {
+    layout({ scrollWidth: 800, clientWidth: 400 });
+    const children = slides(8);
+    const { container, rerender } = render(row('loading', children));
+    fireEvent.pointerDown(track(container), { button: 0, clientX: 200, pointerType: 'mouse' });
+    fireEvent.pointerMove(track(container), { clientX: 100, pointerType: 'mouse' });
+    expect(track(container).classList.contains('is-dragging')).toBe(true);
+
+    rerender(row('items', children));
+    expect(track(container).classList.contains('is-dragging')).toBe(false);
+  });
+
+  it('measures the replacement row even when the slides are the same', () => {
+    const observed: Element[] = [];
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe(el: Element) {
+          observed.push(el);
+        }
+        disconnect() {}
+      }
+    );
+    const children = slides(8);
+    const { container, rerender } = render(row('loading', children));
+    rerender(row('items', children));
+    expect(observed.at(-1)).toBe(track(container));
+    vi.unstubAllGlobals();
+  });
+});

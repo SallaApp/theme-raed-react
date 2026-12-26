@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type {
   DragEvent as ReactDragEvent,
   MouseEvent as ReactMouseEvent,
@@ -19,9 +19,10 @@ const DRAG_THRESHOLD = 3;
  * `onClickCapture` swallows the trailing click so it doesn't activate a slide.
  *
  * `dragging` is true during a real drag: put `is-dragging` on the container
- * with it, and spread the rest (the handlers) onto the container.
+ * with it, and spread the rest (the handlers) onto the container. Pass `resetKey`
+ * when the container can be replaced: the old one never sends its `pointerup`.
  */
-export function useDragScroll(ref: RefObject<HTMLDivElement | null>) {
+export function useDragScroll(ref: RefObject<HTMLDivElement | null>, resetKey?: string) {
   const state = useRef({
     active: false,
     startX: 0,
@@ -30,6 +31,12 @@ export function useDragScroll(ref: RefObject<HTMLDivElement | null>) {
     pointerId: -1,
   });
   const [dragging, setDragging] = useState(false);
+
+  useEffect(() => {
+    state.current.active = false;
+    state.current.moved = false;
+    setDragging(false);
+  }, [resetKey]);
 
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     const el = ref.current;

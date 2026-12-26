@@ -19,6 +19,11 @@ export interface ScrollCarouselProps {
   autoPlay?: boolean;
   /** The arrows and the "1–4 of 8" count. On by default; the phone dots stay either way. */
   controls?: boolean;
+  /**
+   * Changing it replaces the scroll row, so the new slides start from the first
+   * one. The arrows and dots stay mounted, so nothing around the row moves.
+   */
+  trackKey?: string;
 }
 
 /** One slide and the gap after it. */
@@ -86,10 +91,11 @@ export function ScrollCarousel({
   nextLabel,
   autoPlay = false,
   controls = true,
+  trackKey,
 }: ScrollCarouselProps) {
   const { t } = useTranslation();
   const track = useRef<HTMLDivElement>(null);
-  const { dragging, ...drag } = useDragScroll(track);
+  const { dragging, ...drag } = useDragScroll(track, trackKey);
   // Null until measured: the arrows keep their place but stay hidden, so a row
   // that fits never flashes them and a row that scrolls doesn't move anything.
   const [rail, setRail] = useState<RailState | null>(null);
@@ -110,7 +116,7 @@ export function ScrollCarousel({
     const observer = new ResizeObserver(sync);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [sync, children]);
+  }, [sync, children, trackKey]);
 
   /** A page forward (`1`) or back (`-1`), whichever way the row reads. */
   const page = (dir: 1 | -1) => {
@@ -204,6 +210,7 @@ export function ScrollCarousel({
       )}
 
       <div
+        key={trackKey}
         ref={track}
         className={['scroll-carousel__track hide-scroll', dragging && 'is-dragging', className]
           .filter(Boolean)
