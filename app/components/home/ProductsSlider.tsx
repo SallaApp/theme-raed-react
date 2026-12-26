@@ -128,6 +128,9 @@ export function ProductsSlider({ data, onResolve }: ProductsSliderProps) {
   return (
     <div className="s-products-carousel s-products-carousel--vertical" aria-busy={!isSuccess}>
       <ScrollCarousel
+        // WebKit keeps a row snapped to the nodes the placeholders leave behind
+        // and opens it past the first product, so the items get a new row (RI-28097).
+        trackKey={isSuccess ? 'items' : 'loading'}
         heading={heading}
         prevLabel={t('blocks.home.reviews_prev', 'Previous')}
         nextLabel={t('blocks.home.reviews_next', 'Next')}
