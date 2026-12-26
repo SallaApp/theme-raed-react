@@ -1,6 +1,6 @@
 // @auto-generated
 import { createFileRoute } from '@tanstack/react-router';
-import { Home } from '@salla.sa/twilight-theme-engine/routes/home';
+import { Home, homeSearch } from '@salla.sa/twilight-theme-engine/routes/home';
 import type { HomeLoaderData } from '@salla.sa/twilight-theme-engine/routes/home';
 import { HomeSkeleton } from '@salla.sa/twilight-theme-engine/skeleton';
 import { withHead } from '@salla.sa/twilight-theme-engine/tanstack';
@@ -10,7 +10,9 @@ import { withHead } from '@salla.sa/twilight-theme-engine/tanstack';
  * Loads page data via loader and renders the Home component.
  */
 export const Route = createFileRoute('/{-$locale}/')({
-  loader: ({ params }): Promise<HomeLoaderData> => Home.loader({ locale: params.locale }),
+  ...homeSearch,
+  loader: ({ deps, params }): Promise<HomeLoaderData> =>
+    Home.loader({ search: deps, locale: params.locale }),
   head: withHead(Home),
   pendingComponent: () => <HomeSkeleton />,
   component: HomeComponent,
