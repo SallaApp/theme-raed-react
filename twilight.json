@@ -442,6 +442,16 @@
             "variant": "h6"
         },
         {
+            "id": "pdp_new_design",
+            "type": "boolean",
+            "format": "switch",
+            "icon": "sicon-layout-01",
+            "label": "التصميم الجديد لصفحة المنتج",
+            "value": false,
+            "selected": false,
+            "required": false
+        },
+        {
             "type": "boolean",
             "icon": "sicon-toggle-off",
             "label": "إظهار مسار التنقل في صفحة المنتج",

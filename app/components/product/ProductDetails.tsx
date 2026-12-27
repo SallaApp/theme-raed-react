@@ -194,7 +194,7 @@ export function ProductDetails({
   );
 }
 
-function TitleWishlistButton({ productId }: { productId: number }) {
+export function TitleWishlistButton({ productId }: { productId: number }) {
   const { t } = useTranslation();
   const wishlist = useWishlist();
 
@@ -249,7 +249,7 @@ function lazyIframes(html: string): string {
   );
 }
 
-function ProductDescription({ product }: { product: Product }) {
+export function ProductDescription({ product }: { product: Product }) {
   const { t } = useTranslation();
   const [isExpanded, setIsExpanded] = useState(false);
   const articleRef = useRef<HTMLElement>(null);

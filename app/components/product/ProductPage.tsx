@@ -8,11 +8,13 @@ import { useProduct } from '@salla.sa/twilight-theme-engine/hooks/useProduct';
 import { useComments } from '@salla.sa/twilight-theme-engine/hooks/useComments';
 import { Breadcrumb, RenderWhenVisible } from '@salla.sa/twilight-theme-engine/common';
 import { PageBlocks } from '@salla.sa/twilight-theme-engine/home';
+import { useProductPageTracking } from '@salla.sa/twilight-theme-engine/product';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import type { ProductPageProps } from '@salla.sa/twilight-theme-engine/routes/product';
 import { ProductGallery } from './ProductGallery';
 import { ProductDetails } from './ProductDetails';
 import { AddToCartForm } from './AddToCartForm';
+import { ProductRedesign } from './ProductRedesign';
 import { BlockHookSlot } from '../common';
 import { ProductsSlider } from '../home';
 
@@ -77,6 +79,14 @@ export function ProductPage({ product: initialProduct, page }: ProductPageProps)
   const { product } = useProduct(initialProduct);
   const { commentsKey } = useComments();
   const blockScope = useMemo(() => ({ product_id: product.id }), [product.id]);
+  // TEMPORARY for QA: on unless the store switches it off. Revert before merge to
+  // `Boolean(...pdp_new_design)`, so the new design is the merchant's opt-in.
+  const redesign = (theme.settings as { pdp_new_design?: boolean }).pdp_new_design !== false;
+  useProductPageTracking(product, {
+    layout: redesign ? 'new' : 'classic',
+    stickyEnabled: theme.settings.sticky_add_to_cart !== false,
+    trackForm: redesign,
+  });
 
   // The Twig storefront bootstraps `salla.config` with `user.can_comment`; the
   // React SDK init doesn't, so it's `null` and `<salla-comment-form>` (and the
@@ -104,6 +114,8 @@ export function ProductPage({ product: initialProduct, page }: ProductPageProps)
       /* sessionStorage unavailable (private mode) */
     }
   });
+
+  if (redesign) return <ProductRedesign key={product.id} product={product} page={page} />;
 
   return (
     // Keyed Fragment (not a wrapper <div>): remounts the whole subtree on a
