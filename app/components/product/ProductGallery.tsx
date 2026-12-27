@@ -1,4 +1,4 @@
-import { type ComponentRef, type RefObject, useCallback, useEffect, useRef, useState } from 'react';
+import { type ComponentRef, useCallback, useEffect, useRef, useState } from 'react';
 import { SallaSlider } from '@salla.sa/twilight-components-react/slider';
 import { SallaSocialShare } from '@salla.sa/twilight-components-react/social-share';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
@@ -103,17 +103,12 @@ export function ProductGallery({ product }: ProductGalleryProps) {
   const [sliderReady, setSliderReady] = useState(false);
 
   // Twig Raed's fsLightbox; it reads `window` on import, so it loads once the slides are laid out.
-  const lightboxReady = useRef(false);
   useEffect(() => {
     if (!sliderReady) return;
     let active = true;
     import('fslightbox')
       .then(() => active && window.refreshFsLightbox?.())
-      // Without it the slides stay links to the file, as on Twig before its script runs.
-      .catch(() => undefined)
-      .finally(() => {
-        if (active) lightboxReady.current = true;
-      });
+      .catch(() => undefined);
     return () => {
       active = false;
     };
@@ -235,7 +230,6 @@ export function ProductGallery({ product }: ProductGalleryProps) {
               product={product}
               index={index}
               objectFit={objectFit}
-              lightboxReady={lightboxReady}
               onNativeOpen={openNativeGallery}
             />
           ))}
@@ -324,14 +318,12 @@ function ImageSlide({
   product,
   index,
   objectFit,
-  lightboxReady,
   onNativeOpen,
 }: {
   image: ProductImage;
   product: Product;
   index: number;
   objectFit: 'cover' | 'contain';
-  lightboxReady: RefObject<boolean>;
   onNativeOpen: (image: ProductImage) => boolean;
 }) {
   const [loaded, setLoaded] = useState(false);
@@ -371,10 +363,9 @@ function ImageSlide({
         event.preventDefault();
         event.stopPropagation();
       }}
-      // Until fsLightbox has loaded, the bare href would leave the page for the file.
-      onClick={(event) => {
-        if (!lightboxReady.current) event.preventDefault();
-      }}
+      // The href is only fsLightbox's source. Following it opens the bare file,
+      // where the store's content protection doesn't run.
+      onClick={(event) => event.preventDefault()}
       aria-label={product.name}
       className={`swiper-slide magnify-wrapper homeslider__slide ${image.video_url ? 'video-entry' : ''}`}
     >
