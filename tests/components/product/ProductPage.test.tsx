@@ -32,7 +32,8 @@ vi.mock('@salla.sa/twilight-theme-engine/common', () => ({
 vi.mock('@salla.sa/twilight-theme-engine/home', () => ({ PageBlocks: () => null }));
 vi.mock('@salla.sa/twilight-theme-engine/providers', () => ({
   useTwilight: () => ({
-    theme: { settings: {} },
+    // TEMPORARY for QA: these cover the classic page, which is now the one to switch to.
+    theme: { settings: { pdp_new_design: false } },
     store: { settings: { rating: { show_on_product: true } } },
   }),
 }));

@@ -79,8 +79,9 @@ export function ProductPage({ product: initialProduct, page }: ProductPageProps)
   const { product } = useProduct(initialProduct);
   const { commentsKey } = useComments();
   const blockScope = useMemo(() => ({ product_id: product.id }), [product.id]);
-  // The merchant's opt-in to the new design; off, the page below is drawn as before.
-  const redesign = Boolean((theme.settings as { pdp_new_design?: boolean }).pdp_new_design);
+  // TEMPORARY for QA: on unless the store switches it off. Revert before merge to
+  // `Boolean(...pdp_new_design)`, so the new design is the merchant's opt-in.
+  const redesign = (theme.settings as { pdp_new_design?: boolean }).pdp_new_design !== false;
   useProductPageTracking(product, {
     layout: redesign ? 'new' : 'classic',
     stickyEnabled: theme.settings.sticky_add_to_cart !== false,

@@ -39,7 +39,15 @@ vi.mock('../../../app/components/product/AddToCartForm', () => ({ AddToCartForm:
 const draw = () => render(<ProductPage product={{ id: 7 } as never} page={{} as never} />);
 
 describe('pdp_new_design', () => {
-  it('keeps the page as before until the merchant switches it on', () => {
+  // TEMPORARY for QA: the default is the new design. Revert with `ProductPage`.
+  it('draws the new design when the store has no value', () => {
+    const { queryByTestId } = draw();
+    expect(queryByTestId('redesign')).toBeTruthy();
+    expect(queryByTestId('classic')).toBeNull();
+  });
+
+  it('keeps the page as before when the merchant switches it off', () => {
+    settings.pdp_new_design = false;
     const { queryByTestId } = draw();
     expect(queryByTestId('classic')).toBeTruthy();
     expect(queryByTestId('redesign')).toBeNull();
