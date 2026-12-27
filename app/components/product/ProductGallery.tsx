@@ -357,15 +357,15 @@ function ImageSlide({
       data-infinite="false"
       data-type={image.video_type ?? (image.video_url ? 'youtube' : 'image')}
       href={image.video_url || image.url}
-      // Capture runs before fsLightbox's own `onclick`, so the native app's gallery wins.
+      // No `onClick` here: React overwrites the element's `onclick`, which is fsLightbox's
+      // handler, each time a new `onClick` renders. Capture leaves it alone.
       onClickCapture={(event) => {
-        if (!onNativeOpen(image)) return;
+        // The href is only fsLightbox's source. Following it opens the bare file,
+        // where the store's content protection doesn't run.
         event.preventDefault();
-        event.stopPropagation();
+        // Stops short of fsLightbox's `onclick`, so the native app's gallery wins.
+        if (onNativeOpen(image)) event.stopPropagation();
       }}
-      // The href is only fsLightbox's source. Following it opens the bare file,
-      // where the store's content protection doesn't run.
-      onClick={(event) => event.preventDefault()}
       aria-label={product.name}
       className={`swiper-slide magnify-wrapper homeslider__slide ${image.video_url ? 'video-entry' : ''}`}
     >

@@ -108,6 +108,19 @@ describe('ProductGallery media', () => {
     await waitFor(() => expect(document.querySelector('.fslightbox-container')).toBeTruthy());
   });
 
+  it('still opens the lightbox on a slide that rendered again after fsLightbox took it', async () => {
+    const { container } = render(<ProductGallery product={product} />);
+    await waitFor(() => expect(window.refreshFsLightbox).toBeTypeOf('function'));
+    await act(async () => {});
+    // Each image loading renders its slide again.
+    container.querySelectorAll('a[data-fslightbox] img').forEach((img) => fireEvent.load(img));
+    document.querySelectorAll('.fslightbox-container').forEach((box) => box.remove());
+
+    expect(fireEvent.click(slides(container)[0])).toBe(false);
+
+    await waitFor(() => expect(document.querySelector('.fslightbox-container')).toBeTruthy());
+  });
+
   // SP-25708: the href is the bare file, where content protection doesn't run.
   it('never follows a slide to its file, even when fsLightbox did not take the slide', async () => {
     const { container } = render(<ProductGallery product={product} />);
