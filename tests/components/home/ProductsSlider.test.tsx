@@ -147,6 +147,20 @@ describe('ProductsSlider', () => {
     expect(carousel()?.getAttribute('aria-busy')).toBe('false');
   });
 
+  it('puts the loaded products in a new scroll row, not the one that held the placeholders', async () => {
+    let resolve: (value: unknown) => void = () => {};
+    listMock.mockReturnValue(new Promise((done) => (resolve = done)));
+    const { container, queryAllByTestId } = renderWithClient(
+      <ProductsSlider data={{ products: { source: 'related', source_value: 1 } }} />
+    );
+    const loadingTrack = container.querySelector('.scroll-carousel__track');
+    expect(loadingTrack).toBeTruthy();
+
+    resolve({ items: [{ id: 1, name: 'P1' }] });
+    await waitFor(() => expect(queryAllByTestId('product-card')).toHaveLength(1));
+    expect(container.querySelector('.scroll-carousel__track')).not.toBe(loadingTrack);
+  });
+
   it('removes the whole block (title included) when the source resolves empty', async () => {
     listMock.mockResolvedValue({ items: [] });
     const { container } = renderWithClient(
