@@ -60,7 +60,8 @@ export function redirectHomeIfNotFound(
   const message = pageNotFoundMessage(locale);
 
   if (typeof window === 'undefined') {
-    throw routerRedirect({ href: `${home}?danger=${encodeURIComponent(message)}` });
+    // `to`, not `href`: the router puts the store segment (`salla.sa/<store>`) on `to` only.
+    throw routerRedirect({ to: home, search: { danger: message } });
   }
 
   toast.error(message);
