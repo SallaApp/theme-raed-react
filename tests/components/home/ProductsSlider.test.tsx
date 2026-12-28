@@ -1,7 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, fireEvent, waitFor } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ProductsSlider } from '../../../app/components/home/ProductsSlider';
+import { blockProductsQuery } from '../../../app/lib/firstBlockProducts';
 
 const listMock = vi.fn();
 
@@ -228,5 +230,25 @@ describe('ProductsSlider', () => {
     );
     await waitFor(() => expect(getAllByTestId('product-card').length).toBe(3));
     expect(queryByLabelText('Next')).toBeNull();
+  });
+
+  it('renders only the cards in view on the server, and the whole row in the browser', async () => {
+    const data = { products: { source: 'latest' as const }, position: 1 };
+    const items = [1, 2, 3, 4, 5, 6].map((id) => ({ id, name: `Product ${id}` }));
+    listMock.mockResolvedValue({ items, next: null });
+    const client = new QueryClient();
+    await client.prefetchQuery(blockProductsQuery(data));
+
+    const html = document.createElement('div');
+    html.innerHTML = renderToString(
+      <QueryClientProvider client={client}>
+        <ProductsSlider data={data} />
+      </QueryClientProvider>
+    );
+    expect(html.querySelectorAll('[data-testid="product-card"]')).toHaveLength(4);
+    expect(html.querySelectorAll('[data-testid="products-slider-placeholder"]')).toHaveLength(2);
+
+    const { findAllByTestId } = renderWithClient(<ProductsSlider data={data} />);
+    expect(await findAllByTestId('product-card')).toHaveLength(6);
   });
 });

@@ -1,15 +1,17 @@
 import { useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
-import { product, type ProductsListSource } from '@salla.sa/twilight-theme-engine/api/product';
+import type { ProductsListSource } from '@salla.sa/twilight-theme-engine/api/product';
 import { Link } from '@salla.sa/twilight-theme-engine/common';
 import { ProductCardSkeleton } from '@salla.sa/twilight-components-react';
 import { ScrollCarousel } from '../common';
 import { ProductCard } from '../product';
+import { useHydrated } from '../../hooks/useHydrated';
 import { blockLimit } from '../../lib/blockLimit';
 import { showsDisplayAll } from '../../lib/displayAll';
+import { blockProductsQuery } from '../../lib/firstBlockProducts';
 
-/** Enough placeholders to fill the widest row. */
+/** Enough placeholders, or server-rendered cards, to fill the widest row. */
 const SKELETON_SLIDES = 4;
 
 export interface ProductsSliderProps {
@@ -57,8 +59,8 @@ function ProductsHeading({ title, displayAllUrl }: { title?: string; displayAllU
  */
 export function ProductsSlider({ data, onResolve }: ProductsSliderProps) {
   const { t } = useTranslation();
+  const hydrated = useHydrated();
   const source = data.products?.source;
-  const sourceValue = data.products?.source_value ?? undefined;
   const limit = blockLimit(data.limit);
 
   // `product.queries.list` over a manual fetch: scope-aware cache key, request
@@ -71,7 +73,7 @@ export function ProductsSlider({ data, onResolve }: ProductsSliderProps) {
     isSuccess,
     isError,
   } = useQuery({
-    ...product.queries.list({ source: source as ProductsListSource, sourceValue, perPage: limit }),
+    ...blockProductsQuery(data),
     enabled: !!source,
   });
   // Some sources return a full page whatever `perPage` asks for.
@@ -136,9 +138,15 @@ export function ProductsSlider({ data, onResolve }: ProductsSliderProps) {
         nextLabel={t('blocks.home.reviews_next', 'Next')}
       >
         {isSuccess
-          ? (items ?? []).map((item) => (
+          ? (items ?? []).map((item, index) => (
               <div key={item.id} className="s-products-carousel__slide">
-                <ProductCard product={item} layout="vertical" />
+                {/* The server renders the cards in view only: the browser would fetch the
+                    pictures of the whole row at once, ahead of the ones on the screen. */}
+                {hydrated || index < SKELETON_SLIDES ? (
+                  <ProductCard product={item} layout="vertical" />
+                ) : (
+                  <ProductCardSkeleton />
+                )}
               </div>
             ))
           : Array.from({ length: SKELETON_SLIDES }, (_, index) => (

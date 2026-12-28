@@ -1,0 +1,9 @@
+/* Product cards, added to the home route's critical.scss by index.tsx when its first block shows products. */
+
+@config './critical-cards.tailwind.cjs';
+@tailwind components;
+@tailwind utilities;
+
+@import './01-settings/breakpoints';
+@import './02-generic/mixins';
+@import './04-components/product';
