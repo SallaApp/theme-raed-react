@@ -1277,9 +1277,8 @@
 }
 
 /*
-  The reviews load on the client, so the block is empty until they arrive, and
-  stays empty in a store with none: no bare gray band either way. A lazy block
-  still waiting to scroll in keeps its reserved height (`min-height` inline).
+  Empty in a store with no reviews: no bare gray band. While they load the block
+  has its loading cards (TestimonialsSkeleton.tsx).
 */
 .s-block--testimonial:empty:not([style*='min-height']) {
   display: none;

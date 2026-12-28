@@ -8,6 +8,13 @@ vi.mock('../../../app/components/common', async () => ({
   TestimonialsCarousel: (await vi.importActual<typeof import('../../../app/components/common/TestimonialsCarousel')>(
     '../../../app/components/common/TestimonialsCarousel'
   )).TestimonialsCarousel,
+  TestimonialsSkeleton: (await vi.importActual<typeof import('../../../app/components/common/TestimonialsSkeleton')>(
+    '../../../app/components/common/TestimonialsSkeleton'
+  )).TestimonialsSkeleton,
+}));
+
+vi.mock('@salla.sa/twilight-components-react', () => ({
+  Pulse: ({ className }: { className?: string }) => <span className={className} />,
 }));
 
 vi.mock('@salla.sa/twilight-theme-engine/i18n', () => ({
@@ -77,18 +84,33 @@ describe('Testimonials (testimonial home block)', () => {
     expect(schema.review).toHaveLength(2);
   });
 
+  it('holds its place with its title and empty cards until the reviews arrive', async () => {
+    let answer!: (value: unknown) => void;
+    request.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    const { container } = render(<Testimonials data={{ title: 'آراء العملاء' }} />);
+    const loading = container.querySelector('[aria-busy="true"]');
+    expect(loading?.textContent).toBe('آراء العملاء');
+    expect(loading?.querySelectorAll('.testimonial-card')).toHaveLength(3);
+    expect(container.querySelector('script')).toBeNull();
+
+    await waitFor(() => expect(request).toHaveBeenCalled());
+    answer({ data: reviews });
+    await waitFor(() => expect(container.querySelectorAll('figure.testimonial-card')).toHaveLength(2));
+    expect(container.querySelector('[aria-busy]')).toBeNull();
+  });
+
   it('renders nothing when the store has no reviews', async () => {
     request.mockResolvedValue({ data: [] });
     const { container } = render(<Testimonials data={{}} />);
-    await waitFor(() => expect(request).toHaveBeenCalled());
-    expect(container.firstChild).toBeNull();
+    await waitFor(() => expect(container.firstChild).toBeNull());
+    expect(request).toHaveBeenCalled();
   });
 
   it('renders nothing when the request fails', async () => {
     request.mockRejectedValue(new Error('offline'));
     const { container } = render(<Testimonials data={{}} />);
-    await waitFor(() => expect(request).toHaveBeenCalled());
-    expect(container.firstChild).toBeNull();
+    await waitFor(() => expect(container.firstChild).toBeNull());
+    expect(request).toHaveBeenCalled();
   });
 
   it('drops the reviews of the old settings when the block settings change', async () => {
@@ -97,7 +119,7 @@ describe('Testimonials (testimonial home block)', () => {
 
     request.mockReturnValue(new Promise(() => {})); // the new settings never answer
     rerender(<Testimonials data={{ limit: 3 }} />);
-    await waitFor(() => expect(container.querySelector('.testimonial-card')).toBeNull());
+    await waitFor(() => expect(container.querySelector('figure.testimonial-card')).toBeNull());
   });
 
   it('asks once for two blocks with the same settings', async () => {
@@ -119,7 +141,7 @@ describe('Testimonials (testimonial home block)', () => {
     withLink.unmount();
 
     const without = render(<Testimonials data={{}} />);
-    await waitFor(() => expect(without.container.querySelector('.testimonial-card')).toBeTruthy());
+    await waitFor(() => expect(without.container.querySelector('figure.testimonial-card')).toBeTruthy());
     expect(without.container.querySelector('.s-block__display-all')).toBeNull();
   });
 });

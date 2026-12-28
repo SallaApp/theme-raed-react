@@ -14,6 +14,12 @@ async function fetchStoreReviews(params: ReviewParams): Promise<TestimonialItem[
   return Array.isArray(reviews) ? reviews.map(toTestimonialItem) : NO_REVIEWS;
 }
 
+export interface StoreReviews {
+  items: TestimonialItem[];
+  /** The first answer for these settings is still on its way. */
+  isLoading: boolean;
+}
+
 /**
  * The store's reviews from the SDK `reviews` endpoint (the request
  * `<salla-reviews>` sends), as carousel items. Cached per query, so the home
@@ -22,12 +28,12 @@ async function fetchStoreReviews(params: ReviewParams): Promise<TestimonialItem[
  * previous ones), when the store has none, and when the request fails. Client
  * only: the SDK is `window.salla`, and the server render never runs the query.
  */
-export function useStoreReviews(params: ReviewParams): TestimonialItem[] {
+export function useStoreReviews(params: ReviewParams): StoreReviews {
   const { limit, sort, type, hide_customer_info } = params;
-  const { data = NO_REVIEWS } = useQuery({
+  const { data: items = NO_REVIEWS, isLoading } = useQuery({
     queryKey: ['store-reviews', limit, sort, type, hide_customer_info],
     queryFn: () => fetchStoreReviews({ limit, sort, type, hide_customer_info }),
     staleTime: 5 * 60 * 1000,
   });
-  return data;
+  return { items, isLoading };
 }

@@ -18,7 +18,7 @@ const REVIEW_PARAMS = reviewParams();
 export function CategoryTestimonials() {
   const { t } = useTranslation();
   const store = useStore();
-  const items = useStoreReviews(REVIEW_PARAMS);
+  const { items } = useStoreReviews(REVIEW_PARAMS);
 
   if (!items.length) return null;
 
