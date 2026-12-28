@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { FixedProductsSkeleton } from '@salla.sa/twilight-components-react';
+import { ProductCardSkeleton, Pulse } from '@salla.sa/twilight-components-react';
 import { Link } from '@salla.sa/twilight-theme-engine/common';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
@@ -21,6 +21,58 @@ export interface FixedProductsProps {
     position?: number;
     [key: string]: unknown;
   };
+}
+
+/** Cards to hold room for when the block has no limit, as the SDK placeholder does. */
+const DEFAULT_PLACEHOLDERS = 4;
+
+const listClassName = (isVertical: boolean) =>
+  's-products-list-wrapper ' +
+  (isVertical ? 's-products-list-vertical-cards' : 's-products-list-horizontal-cards');
+
+/**
+ * The block while its products load: its own title, card layout and number of cards.
+ * The SDK's `FixedProductsSkeleton` is always 4 vertical cards, so a longer list grew
+ * to several times that height in view and pushed the blocks under it off the screen.
+ * Card heights: `.s-fixed-products-loading` in `04-components/home-blocks.scss`.
+ */
+function FixedProductsPlaceholder({
+  title,
+  count,
+  isVertical,
+}: {
+  title?: string;
+  count: number;
+  isVertical: boolean;
+}) {
+  return (
+    <div className="s-fixed-products-loading" aria-busy="true">
+      {title && (
+        <div className="s-block__title">
+          <div className="right-side">
+            <h2>{title}</h2>
+          </div>
+        </div>
+      )}
+      <div className={listClassName(isVertical)}>
+        {Array.from({ length: count }, (_, index) =>
+          isVertical ? (
+            <ProductCardSkeleton key={index} />
+          ) : (
+            <div key={index} className="s-product-card s-product-card-entry s-product-card-horizontal">
+              <div className="s-product-card-image">
+                <Pulse className="h-full w-full" />
+              </div>
+              <div className="s-product-card-content s-skeleton-product-card-content">
+                <Pulse className="s-skeleton-text-line-lg" />
+                <Pulse className="s-skeleton-text-line-sm" />
+              </div>
+            </div>
+          )
+        )}
+      </div>
+    </div>
+  );
 }
 
 /**
@@ -58,9 +110,15 @@ export function FixedProducts({ data }: FixedProductsProps) {
 
   const products = result?.items ?? [];
 
-  if (isLoading) {
-    return <FixedProductsSkeleton />;
-  }
+  const placeholder = (
+    <FixedProductsPlaceholder
+      title={title}
+      count={limit ?? DEFAULT_PLACEHOLDERS}
+      isVertical={isVertical}
+    />
+  );
+
+  if (isLoading) return placeholder;
 
   if (!products.length) return null;
 
@@ -69,7 +127,7 @@ export function FixedProducts({ data }: FixedProductsProps) {
     : null;
 
   return (
-    <Suspense fallback={<FixedProductsSkeleton />}>
+    <Suspense fallback={placeholder}>
       {title && (
         <div className="s-block__title">
           <div className="right-side">
@@ -83,12 +141,7 @@ export function FixedProducts({ data }: FixedProductsProps) {
           )}
         </div>
       )}
-      <div
-        className={
-          's-products-list-wrapper ' +
-          (isVertical ? 's-products-list-vertical-cards' : 's-products-list-horizontal-cards')
-        }
-      >
+      <div className={listClassName(isVertical)}>
         {products.slice(0, limit).map((product) => (
           <ProductCard
             key={product.id}

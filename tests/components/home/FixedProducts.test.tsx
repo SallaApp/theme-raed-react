@@ -37,7 +37,8 @@ vi.mock('@salla.sa/twilight-theme-engine/common', () => ({
 }));
 
 vi.mock('@salla.sa/twilight-components-react', () => ({
-  FixedProductsSkeleton: () => <div data-testid="home-fixed-products-skeleton" />,
+  ProductCardSkeleton: () => <div className="s-product-card-vertical" />,
+  Pulse: () => <span />,
 }));
 
 vi.mock('../../../app/components/product', () => ({
@@ -188,5 +189,35 @@ describe('FixedProducts', () => {
     const { container } = renderBlock({});
     await waitFor(() => expect(cards(container)).toHaveLength(2));
     expect(cards(container)[0].getAttribute('data-layout')).toBe('horizontal');
+  });
+
+  describe('while the products load', () => {
+    /** The placeholder's cards of one layout. */
+    const placeholders = (container: HTMLElement, layout: string) =>
+      container.querySelectorAll(`.s-fixed-products-loading .s-product-card-${layout}`);
+
+    beforeEach(() => {
+      listMock.mockReturnValue(new Promise(() => {}));
+    });
+
+    it('holds room for as many cards as the block limit, under its title', () => {
+      const { container, getByText } = renderBlock({ limit: '8', title: 'Building' });
+      expect(placeholders(container, 'vertical')).toHaveLength(8);
+      expect(container.querySelector('.s-products-list-vertical-cards')).toBeTruthy();
+      expect(getByText('Building')).toBeTruthy();
+    });
+
+    it('uses horizontal cards when the products will', () => {
+      themeSettings.vertical_fixed_products = false;
+      const { container } = renderBlock({ limit: 12 });
+      expect(placeholders(container, 'horizontal')).toHaveLength(12);
+      expect(placeholders(container, 'vertical')).toHaveLength(0);
+      expect(container.querySelector('.s-products-list-horizontal-cards')).toBeTruthy();
+    });
+
+    it('holds room for 4 cards when the block has no limit', () => {
+      const { container } = renderBlock({});
+      expect(placeholders(container, 'vertical')).toHaveLength(4);
+    });
   });
 });
