@@ -70,6 +70,12 @@
   }
 }
 
+/* `<salla-trust-badges>` shows every certificate logo in a 55x55 box, but the freelance
+   one is 160x72: keep its shape instead of squashing it into the square. */
+.s-trust-badges-image {
+  object-fit: contain;
+}
+
 /* Mobile: no page footer — its widgets live in the bottom bar's account sheet
    (`MobileAccountSheet`, `.store-footer--sheet`). Same breakpoint as the bar.
    Hidden with CSS rather than unmounted so the SSR'd footer (links, tax / SBC
