@@ -1441,13 +1441,15 @@ salla-reviews:not(:has(.s-reviews-swiper-slide)) {
 
 /*
   Dot navigation (app/components/common/CarouselDots.tsx): phones only. Below `md`
-  the rows swap their arrows for it. Each dot is a 24px target around a small pill.
+  the rows swap their arrows for it. Each dot is a 24px-tall button that wraps its
+  pill with 3px either side, so the pills sit 6px apart like the Swiper dots; a
+  24px-wide target left 18px between them, too loose for a long row.
 */
 .carousel-dots {
   @apply mt-3 flex flex-wrap items-center justify-center md:hidden;
 
   &__dot {
-    @apply flex h-6 w-6 shrink-0 items-center justify-center p-0;
+    @apply flex h-6 shrink-0 items-center justify-center px-[3px] py-0;
 
     &::before {
       @apply block h-1.5 w-1.5 rounded-full bg-gray-300;
