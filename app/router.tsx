@@ -23,6 +23,7 @@ import {
   EnhancedSquareBanners,
   Testimonials,
 } from './components/home';
+import { TestimonialsSkeleton } from './components/common';
 import { Blog } from './components/home/Blog';
 import {
   FeaturedProductsSpecialOffer,
@@ -100,6 +101,9 @@ registerHomeComponentConfig({
   },
   testimonial: {
     className: 's-block s-block--testimonial s-block--full-bg',
+    // The loading cards set the height: the engine's 400px default is taller than the block.
+    height: '0px',
+    placeholder: <TestimonialsSkeleton />,
   },
   // Lazy placements (blocks 4+): reserve the loaded blocks' height and show the
   // same SliderSkeleton the SSR path shows (sized in home-blocks.scss), not the

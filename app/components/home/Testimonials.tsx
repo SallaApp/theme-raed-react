@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { useStore } from '@salla.sa/twilight-theme-engine/hooks/useStore';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
-import { TestimonialsCarousel } from '../common';
+import { TestimonialsCarousel, TestimonialsSkeleton } from '../common';
 import { useStoreReviews } from '../../hooks/useStoreReviews';
 import { reviewParams, reviewSchema, type ReviewBlockSettings } from '../../lib/storeReviews';
 
@@ -17,15 +17,16 @@ export interface TestimonialsProps {
  * `testimonial` home block — the store's own reviews, in the same
  * {@link TestimonialsCarousel} as `custom-testimonials`, instead of the engine
  * `Testimonials` (`<salla-reviews>`, a centred Swiper with one wide slide).
- * Sends the request the web component sent for the block's settings, renders
- * nothing until reviews arrive (or when there are none), and keeps the review
- * JSON-LD and the "View All" link to the testimonials page.
+ * Sends the request the web component sent for the block's settings, holds the
+ * block's place with {@link TestimonialsSkeleton} until the answer arrives, renders
+ * nothing when there are no reviews, and keeps the review JSON-LD and the "View All" link to the testimonials page.
  */
 export const Testimonials = memo(function Testimonials({ data }: TestimonialsProps) {
   const { t } = useTranslation();
   const store = useStore();
-  const items = useStoreReviews(reviewParams(data));
+  const { items, isLoading } = useStoreReviews(reviewParams(data));
 
+  if (isLoading) return <TestimonialsSkeleton title={data.title} />;
   if (!items.length) return null;
 
   return (

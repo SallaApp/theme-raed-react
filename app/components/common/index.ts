@@ -7,3 +7,4 @@ export {
   type TestimonialItem,
   type TestimonialsCarouselProps,
 } from './TestimonialsCarousel';
+export { TestimonialsSkeleton } from './TestimonialsSkeleton';
