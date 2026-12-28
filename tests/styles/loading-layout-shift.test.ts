@@ -36,4 +36,13 @@ describe('layout shift while loading', () => {
       /\.s-block--fixed-banner:has\(\.s-skeleton-slider\) \{ min-height: 0 !important;.*?aspect-ratio: 4 \/ 1;/
     );
   });
+
+  it('keeps the add-to-cart row of a product card one height while the button loads', () => {
+    // The SDK skeleton is 44px and the loaded button 36px, so every card shrank by 8px.
+    const source = readFileSync(`${stylesDir}product.scss`, 'utf8').replace(/\s+/g, ' ');
+    const footer = source.slice(source.indexOf('.s-product-card-content-footer { @apply flex'));
+    expect(footer).toMatch(/\.s-button-btn \{ @apply h-9 /);
+    expect(footer).toMatch(/\.s-skeleton-button \{ height: 2\.25rem !important;/);
+    expect(footer).toMatch(/salla-add-product-button:not\(\.hydrated\) \{ display: block; min-height: 2\.25rem;/);
+  });
 });
