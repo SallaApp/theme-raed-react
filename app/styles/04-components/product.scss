@@ -217,6 +217,17 @@
       }
     }
 
+    /* While the add-to-cart loads: the height of the button above, not the SDK
+       skeleton's 44px (inline), and none lost while the element is still empty. */
+    .s-skeleton-button {
+      height: 2.25rem !important;
+    }
+
+    salla-add-product-button:not(.hydrated) {
+      display: block;
+      min-height: 2.25rem;
+    }
+
     /* "Notify me when available" (an out-of-stock product): outlined, so it
        doesn't read as the solid add-to-cart beside an in-stock card. */
     salla-product-availability .s-button-btn {
