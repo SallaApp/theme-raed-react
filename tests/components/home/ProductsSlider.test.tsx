@@ -1,7 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, fireEvent, waitFor } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  dehydrate,
+  HydrationBoundary,
+  QueryClient,
+  QueryClientProvider,
+} from '@tanstack/react-query';
 import { ProductsSlider } from '../../../app/components/home/ProductsSlider';
 import { blockProductsQuery } from '../../../app/lib/firstBlockProducts';
 
@@ -248,7 +253,16 @@ describe('ProductsSlider', () => {
     expect(html.querySelectorAll('[data-testid="product-card"]')).toHaveLength(4);
     expect(html.querySelectorAll('[data-testid="products-slider-placeholder"]')).toHaveLength(2);
 
-    const { findAllByTestId } = renderWithClient(<ProductsSlider data={data} />);
+    // The browser takes the server's answer over, without asking again.
+    const browser = new QueryClient({ defaultOptions: { queries: { staleTime: 60_000 } } });
+    const { findAllByTestId } = render(
+      <QueryClientProvider client={browser}>
+        <HydrationBoundary state={dehydrate(client)}>
+          <ProductsSlider data={data} />
+        </HydrationBoundary>
+      </QueryClientProvider>
+    );
     expect(await findAllByTestId('product-card')).toHaveLength(6);
+    expect(listMock).toHaveBeenCalledTimes(1);
   });
 });
