@@ -93,9 +93,10 @@
   }
 }
 
-/* Boxed variant: the loaded slider is `.container`-capped, so the skeleton
-   matches (same width, padding and cap as the container class). */
-.s-block--enhanced-slider-boxed .s-skeleton-slider-image {
+/* Boxed variant and fixed banner: the loaded block is `.container`-capped, so the
+   skeleton matches (same width, padding and cap as the container class). */
+.s-block--enhanced-slider-boxed .s-skeleton-slider-image,
+.s-block--fixed-banner .s-skeleton-slider-image {
   margin-inline: auto;
   max-width: calc(1280px - 20px);
   width: calc(100% - 20px);
@@ -634,11 +635,30 @@
 
 /*
   The page renderer reserves a guessed height for each block until React starts. The server
-  already sends the slider's real content, whose height is right well before that, so
+  already sends the block's real content, whose height is right well before that, so
   giving the guess up at hydration would pull up everything below it.
 */
-.s-block--photos-slider:has(.s-photos-stage) {
+.s-block--photos-slider:has(.s-photos-stage),
+.s-block--fixed-banner:has(.banner--fixed) {
   min-height: 0 !important; /* over the renderer's inline style */
+}
+
+/*
+  A fixed banner further down shows a placeholder until it is near the screen. It gets the
+  4:1 shape the engine's `<Image>` holds until the picture loads, not a 380px box with slider
+  dots, so the page doesn't jump when the banner takes its place.
+*/
+.s-block--fixed-banner:has(.s-skeleton-slider) {
+  min-height: 0 !important;
+
+  .s-skeleton-thumbs-centered {
+    display: none;
+  }
+
+  .s-skeleton-slider-image {
+    height: auto !important;
+    aspect-ratio: 4 / 1;
+  }
 }
 
 /*
