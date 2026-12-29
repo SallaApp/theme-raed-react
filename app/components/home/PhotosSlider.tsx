@@ -4,6 +4,7 @@ import { Link, Image } from '@salla.sa/twilight-theme-engine/common';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { ArrowLeftIcon, ArrowRightIcon } from '../icons';
 import { useLoopCarousel } from '../../hooks/useLoopCarousel';
+import { useSlideAlt } from '../../hooks/useSlideAlt';
 
 interface ImageSize {
   width: number;
@@ -143,6 +144,7 @@ function StageSlide({
   current: boolean;
   copy?: boolean;
 }) {
+  const slideAlt = useSlideAlt();
   return (
     <Link
       to={item.url || '#'}
@@ -151,7 +153,7 @@ function StageSlide({
     >
       <Image
         src={item.image}
-        alt={copy ? '' : `photos-slider-${index}`}
+        alt={copy ? '' : slideAlt(index)}
         width={1280}
         height={753}
         sizes={SIZES}

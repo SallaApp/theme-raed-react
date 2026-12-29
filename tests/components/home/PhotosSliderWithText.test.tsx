@@ -13,6 +13,10 @@ vi.mock('@salla.sa/twilight-theme-engine/i18n', () => ({
   useTranslation: () => ({ t: (_k: string, fb?: string) => fb ?? _k }),
 }));
 
+vi.mock('@salla.sa/twilight-theme-engine/hooks/useStore', () => ({
+  useStore: () => ({ name: 'متجر العطور' }),
+}));
+
 vi.mock('@salla.sa/twilight-theme-engine/common', () => ({
   Link: ({ to, children, className }: { to: string; children?: unknown; className?: string }) => (
     <a href={to} className={className}>
@@ -57,6 +61,14 @@ describe('PhotosSliderWithText', () => {
     expect(container.querySelector('img')?.getAttribute('src')).toBe('one.jpg');
     expect(getByText('إصدارات حصرية')).toBeTruthy();
     expect(getByText('عطور محدودة الإصدار')).toBeTruthy();
+  });
+
+  it("names a photo by its title, else by the store and the photo's number", () => {
+    const { container } = render(
+      <PhotosSliderWithText data={{ slides: [slides[0], { image: 'two.jpg' }] }} />
+    );
+    const alts = [...container.querySelectorAll('img')].map((img) => img.getAttribute('alt'));
+    expect(alts).toEqual(['إصدارات حصرية', 'متجر العطور - Slide 2']);
   });
 
   it('shows the button, linked to the slide url, when it has text', () => {

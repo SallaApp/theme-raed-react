@@ -8,6 +8,10 @@ vi.mock('@salla.sa/twilight-theme-engine/i18n', () => ({
   useTranslation: () => ({ t: (_k: string, fb?: string) => fb ?? _k }),
 }));
 
+vi.mock('@salla.sa/twilight-theme-engine/hooks/useStore', () => ({
+  useStore: () => ({ name: 'متجر العطور' }),
+}));
+
 vi.mock('@salla.sa/twilight-theme-engine/common', () => ({
   Link: ({
     to,
@@ -111,6 +115,12 @@ describe('PhotosSlider', () => {
     expect(real[0].getAttribute('href')).toBe('/photo1');
     expect(real[0].querySelector('img')?.getAttribute('src')).toBe('photo1.jpg');
     expect(real[1].querySelector('img')?.getAttribute('src')).toBe('photo2.jpg');
+  });
+
+  it('names each photo by the store and its number', () => {
+    const { container } = render(<PhotosSlider data={{ items }} />);
+    const alts = [...realSlides(container)].map((s) => s.querySelector('img')?.getAttribute('alt'));
+    expect(alts).toEqual(['متجر العطور - Slide 1', 'متجر العطور - Slide 2', 'متجر العطور - Slide 3']);
   });
 
   it('keeps the copies out of the tab order and the accessibility tree', () => {

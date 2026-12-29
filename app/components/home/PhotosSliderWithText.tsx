@@ -5,6 +5,7 @@ import { ScrollCarousel } from '../common';
 import { blockLinkUrl } from '../../lib/blockLink';
 import { parseSlideVideo } from '../../lib/slideVideo';
 import { useMotionAllowed } from '../../hooks/useMotionAllowed';
+import { useSlideAlt } from '../../hooks/useSlideAlt';
 import { SlideVideo, useSlideVideos, type SliderBanner } from './EnhancedSlider';
 
 export interface PhotosSliderWithTextProps {
@@ -27,6 +28,7 @@ function SlideCard({
   index: number;
   motionAllowed: boolean;
 }) {
+  const slideAlt = useSlideAlt();
   const button = slide.btnname?.trim();
   const url = blockLinkUrl(slide);
   const content = (
@@ -34,7 +36,7 @@ function SlideCard({
       <Image
         src={slide.image}
         className="absolute inset-0 w-full h-full object-cover"
-        alt={slide.title || `photos-slider-${index}`}
+        alt={slide.title || slideAlt(index)}
         width={1200}
         height={800}
         priority={index === 0}
