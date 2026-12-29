@@ -28,17 +28,25 @@ vi.mock('@salla.sa/twilight-components-react/filters', () => ({ SallaFilters: ()
 vi.mock('@salla.sa/twilight-components-react', () => ({
   ItemsList: ({
     items,
+    initialNextCursor,
     children,
   }: {
     items: unknown[];
+    initialNextCursor?: string | null;
     children: (items: unknown[]) => React.ReactNode;
-  }) => <div>{children(items)}</div>,
+  }) => (
+    <div data-testid="items-list" data-next={String(initialNextCursor)}>
+      {children(items)}
+    </div>
+  ),
   ReviewItemSkeleton: () => null,
 }));
 vi.mock('@salla.sa/twilight-theme-engine/home', () => ({ useReorderButtons: () => {} }));
 vi.mock('@salla.sa/twilight-theme-engine/api/product', () => ({
   product: { list: vi.fn() },
-  parseNextPageToken: () => ({}),
+  parseNextPageToken: (next?: string | null) => ({
+    cursor: next?.match(/[?&]cursor=([^&]+)/)?.[1],
+  }),
 }));
 vi.mock('@salla.sa/twilight-theme-engine/routes/product-listing', () => ({
   useAppliedFilters: () => ({
@@ -93,5 +101,15 @@ describe('ProductListPage', () => {
   it('marks the grid that holds the filters column, for the phone placeholder rule', () => {
     const { container } = render(<ProductListPage {...props} />);
     expect(container.querySelector('.s-catalog-grid')).toBeTruthy();
+  });
+
+  // The loader pages by the cursor only: `?page=2` would show the first page again (PES-25413).
+  it('links the next page by its cursor, not by its number', () => {
+    const next = 'https://api.example.com/products?source=categories&cursor=abc&page=2';
+    const { getByTestId, rerender } = render(<ProductListPage {...props} pagination={{ next }} />);
+    expect(getByTestId('items-list').dataset.next).toBe('abc');
+
+    rerender(<ProductListPage {...props} />);
+    expect(getByTestId('items-list').dataset.next).toBe('null');
   });
 });
