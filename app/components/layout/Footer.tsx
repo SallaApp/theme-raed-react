@@ -115,7 +115,7 @@ function FooterSbc({ dark }: { dark: boolean }) {
         height={40}
         loading="lazy"
         decoding="async"
-        className="h-10 w-14 rounded-sm"
+        className="h-10 w-14 rounded-sm object-contain"
       />
       <div>
         <p className={`text-xs opacity-70 ${dark ? 'text-white' : ''}`}>

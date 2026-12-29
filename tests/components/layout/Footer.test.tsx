@@ -94,6 +94,8 @@ describe('Footer', () => {
 
     const sbc = screen.getAllByTestId('store-footer-sbc')[0];
     expect(sbc.getAttribute('href')).toBe('https://eauthenticate.saudibusiness.gov.sa/certificate-details/0000346368');
+    // The logo is 192x146 in a 56x40 box: fitted, not stretched.
+    expect(sbc.querySelector('img')?.className).toContain('object-contain');
   });
 
   it('drops the old SBC badge when the store has the new SBC seal token', () => {
