@@ -293,6 +293,9 @@ export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = 
             <a className="site-header__brand" href={store?.url || '/'}>
               <StoreLogo
                 alt=""
+                // The store name below names the link. Some stores get the logo's empty alt
+                // filled in on the way to the browser, which would read the name twice.
+                aria-hidden="true"
                 priority
                 // ~3x the largest box the CSS draws it in (160x48), so the CDN copy
                 // stays sharp on 2x/3x screens. A square logo at 140x48 came back 48x48.
@@ -325,6 +328,10 @@ export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = 
                 className={`header-action${cartCount === 0 ? ' header-action--cart-empty' : ''}`}
               >
                 <ShoppingBagIcon slot="icon" aria-hidden="true" />
+                {/* The link's name: the component only gives it the count, hidden on an empty cart. */}
+                <span slot="icon" className="sr-only">
+                  {t('blocks.header.cart', 'Cart')}
+                </span>
               </SallaCartSummary>
               <SearchButton label={searchLabel} />
               <ColorSchemeToggle />
