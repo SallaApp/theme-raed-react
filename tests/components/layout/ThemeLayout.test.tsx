@@ -23,7 +23,7 @@ vi.mock('@salla.sa/twilight-theme-engine/hooks/useUser', () => ({
   useUser: () => ({ isLoggedIn: true }),
 }));
 vi.mock('../../../app/components/layout/Footer', () => ({ Footer: () => <footer /> }));
-vi.mock('../../../app/components/layout/Header', () => ({ Header: () => null }));
+vi.mock('../../../app/components/layout/Header', () => ({ Header: () => <header /> }));
 vi.mock('../../../app/components/layout/ImportantLinksSheet', () => ({
   ImportantLinksSheet: () => null,
 }));
@@ -102,6 +102,16 @@ describe("ThemeLayout's component translations", () => {
   it('server-renders the footer outside any Suspense boundary, so it hydrates with the page', () => {
     const html = renderToString(<ThemeLayout>page</ThemeLayout>);
     expect(html).toMatch(/<\/main><footer><\/footer>/);
+  });
+
+  // The Salla app hides the header on the pages it opens inside its own screens, and a deferred
+  // search inside a hidden header never mounts. The real component is used here, not a mock.
+  it('server-renders one search element, outside the header', () => {
+    const root = document.createElement('div');
+    root.innerHTML = renderToString(<ThemeLayout>page</ThemeLayout>);
+    const search = root.querySelectorAll('salla-search');
+    expect(search).toHaveLength(1);
+    expect(search[0].closest('header')).toBeNull();
   });
 
   it('renders without the SDK, as on the server', () => {

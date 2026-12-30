@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useRouterState } from '@tanstack/react-router';
+// The `Core` export: plain `SallaSearch` mounts once it is seen, and a closed search modal never is.
+import { SallaSearchCore as SallaSearch } from '@salla.sa/twilight-components-react/search';
 import themeTranslations from 'virtual:twilight/theme-translations';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
@@ -21,7 +23,7 @@ import { useHydrated } from '../../hooks/useHydrated';
 /**
  * Theme layout — passed to `<TwilightProvider layout={ThemeLayout}>` in
  * `app/routes/__root.tsx` to swap in the rebuilt {@link Header} and the same
- * global modals (offer / login / scopes) as the engine's `MasterLayout`.
+ * global modals (offer / login / scopes) as the engine's `MasterLayout`, plus search.
  *
  * `Footer` is a fork of the engine's (`./Footer`, see `FORKS.md`) for its contacts
  * column; `Header` is theme-owned since it's deeply specific to this theme's
@@ -76,7 +78,7 @@ function squarePhotosCover(raw: unknown): boolean {
 
 /**
  * The engine's shared modals ThemeLayout mounts globally, each gated on
- * whether the store actually needs it: the offer modal always, the
+ * whether the store actually needs it: search and the offer modal always, the
  * language / currency switcher only when the store has more than one of
  * either, the login modal only for a guest, scopes only when the store has
  * one. Split out from {@link ThemeLayout} itself so that component stays
@@ -92,6 +94,10 @@ function GlobalModals() {
 
   return (
     <>
+      {/* Not in the header: the engine hides the header on pages the Salla app opens inside its
+          own screens, and the bottom bar's Search tab still opens this modal there. */}
+      <SallaSearch suppressHydrationWarning />
+
       <Suspense>
         <SallaOfferModal />
       </Suspense>
