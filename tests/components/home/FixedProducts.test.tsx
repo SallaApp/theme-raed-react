@@ -1,7 +1,14 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, waitFor } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { renderToString } from 'react-dom/server';
+import {
+  dehydrate,
+  HydrationBoundary,
+  QueryClient,
+  QueryClientProvider,
+} from '@tanstack/react-query';
 import { FixedProducts } from '../../../app/components/home/FixedProducts';
+import { blockProductsQuery } from '../../../app/lib/firstBlockProducts';
 
 const listMock = vi.fn();
 
@@ -189,6 +196,33 @@ describe('FixedProducts', () => {
     const { container } = renderBlock({});
     await waitFor(() => expect(cards(container)).toHaveLength(2));
     expect(cards(container)[0].getAttribute('data-layout')).toBe('horizontal');
+  });
+
+  it("renders one row on the server, and the whole list in the browser from the server's answer", async () => {
+    const data = { products: { source: 'latest' as const, source_value: null }, limit: 8 };
+    listMock.mockResolvedValue({ items: products(8), next: null });
+    const server = new QueryClient();
+    await server.prefetchQuery(blockProductsQuery(data));
+
+    const html = document.createElement('div');
+    html.innerHTML = renderToString(
+      <QueryClientProvider client={server}>
+        <FixedProducts data={data} />
+      </QueryClientProvider>
+    );
+    expect(cards(html)).toHaveLength(5);
+    expect(html.querySelectorAll('.s-product-card-vertical')).toHaveLength(3);
+
+    const browser = new QueryClient({ defaultOptions: { queries: { staleTime: 60_000 } } });
+    const { container } = render(
+      <QueryClientProvider client={browser}>
+        <HydrationBoundary state={dehydrate(server)}>
+          <FixedProducts data={data} />
+        </HydrationBoundary>
+      </QueryClientProvider>
+    );
+    await waitFor(() => expect(cards(container)).toHaveLength(8));
+    expect(listMock).toHaveBeenCalledTimes(1);
   });
 
   describe('while the products load', () => {
