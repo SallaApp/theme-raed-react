@@ -639,6 +639,7 @@
   giving the guess up at hydration would pull up everything below it.
 */
 .s-block--photos-slider:has(.s-photos-stage),
+.s-block--photos-slider:empty, /* a slider with no pictures renders nothing */
 .s-block--fixed-banner:has(.banner--fixed) {
   min-height: 0 !important; /* over the renderer's inline style */
 }
