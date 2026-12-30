@@ -1017,13 +1017,12 @@
   padding-top: 2em;
 }
 
-/* Fixed products while they load (FixedProducts.tsx): each card about as tall as a loaded one. */
-.s-fixed-products-loading {
-  .s-product-card-vertical .s-product-card-content {
-    min-height: 13.5rem; /* as the products slider's loading cards */
-  }
+/* Fixed products while they load (FixedProducts.tsx): each card about as tall as a loaded one.
+   The server's list can mix real cards with these, so only the placeholders get the height. */
+.s-block--fixed-products .s-skeleton-product-card-content {
+  min-height: 13.5rem; /* as the products slider's loading cards */
 
-  .s-product-card-horizontal {
+  .s-product-card-horizontal & {
     min-height: 9.625rem;
   }
 }
