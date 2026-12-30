@@ -1,5 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { product, type ProductsListSource } from '@salla.sa/twilight-theme-engine/api/product';
+import type { Product } from '@salla.sa/twilight-theme-engine/types';
 import { blockLimit } from './blockLimit';
 
 /** The product settings of the blocks in {@link PRODUCT_BLOCKS}. */
@@ -11,13 +12,14 @@ export interface ProductsBlockSettings {
 /** How long the page may wait for the products before it goes out without them. */
 const MAX_WAIT_MS = 600;
 
-/** Not read by the cards, and about a third of what each product adds to the HTML. */
-const UNUSED_BY_CARDS = ['description', 'synced_at'];
-
-function withoutUnusedFields<T extends object>(item: T): T {
-  return Object.fromEntries(
-    Object.entries(item).filter(([field]) => !UNUSED_BY_CARDS.includes(field))
-  ) as T;
+/**
+ * The product without what the cards don't read, about a third of what each one adds to the HTML:
+ * its description, and the times its fields were synced (which `Product` doesn't list).
+ */
+function forCard(item: Product): Product {
+  const card: Product & { synced_at?: unknown } = { ...item, description: '' };
+  delete card.synced_at;
+  return card;
 }
 
 /** The block's products query. The server and the block must build the same one to share its result. */
@@ -81,6 +83,6 @@ export async function loadFirstBlockProducts(
   // The browser gets this copy in the HTML. A product's own page loads its full details itself.
   queryClient.setQueryData(
     query.queryKey,
-    (list) => list && { ...list, items: list.items.map(withoutUnusedFields) }
+    (list) => list && { ...list, items: list.items.map(forCard) }
   );
 }

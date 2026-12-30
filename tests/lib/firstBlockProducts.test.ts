@@ -20,7 +20,7 @@ const slider = {
   products: { source: 'latest' as const, source_value: null },
   limit: '8',
 };
-const answer = { items: [{ id: 1 }], next: null };
+const answer = { items: [{ id: 1, description: '' }], next: null };
 
 let client: QueryClient;
 const cached = (block = slider) => client.getQueryData(blockProductsQuery(block).queryKey);
@@ -66,7 +66,7 @@ describe('loadFirstBlockProducts', () => {
       next: null,
     });
     await loadFirstBlockProducts([slider], client);
-    expect(cached()).toEqual({ items: [card], next: null });
+    expect(cached()).toEqual({ items: [{ ...card, description: '' }], next: null });
   });
 
   it('asks for nothing when none of those blocks has products of its own', async () => {
