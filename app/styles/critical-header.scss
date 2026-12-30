@@ -1,0 +1,20 @@
+/* The home header's CSS, inlined in the <head> by __root.tsx: 25 KB at most, so the page's <h1> comes
+   early in the HTML. critical.scss, printed after the header, repeats every rule here in the same
+   order. critical-header.purge.cjs drops what the header doesn't print. */
+
+@config './critical-header.tailwind.cjs';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import './01-settings/global';
+@import './01-settings/breakpoints';
+
+@import './02-generic/reset';
+@import './02-generic/common';
+@import './02-generic/rtl';
+@import './02-generic/ltr';
+@import './02-generic/mixins';
+
+@import './04-components/header';
+@import './04-components/social';

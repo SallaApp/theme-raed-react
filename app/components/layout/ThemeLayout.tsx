@@ -13,10 +13,13 @@ import { MobileAccountSheet } from './MobileAccountSheet';
 import { MobileBottomBar } from './MobileBottomBar';
 import { MobilePageTitleBar } from './MobilePageTitleBar';
 import { StorePalette } from './StorePalette';
+import { FirstPaintStyle } from '../common/FirstPaintStyle';
 import { fillComponentTranslations, type ComponentLang } from '../../lib/componentTranslations';
 import { canSwitchScope } from '../../lib/storeSwitchers';
 import { useColorScheme, useIsDark } from '../../hooks/useColorScheme';
 import { useHydrated } from '../../hooks/useHydrated';
+import { HOME_ROUTE_ID } from '../../lib/routeIds';
+import homeCriticalCss from '../../styles/critical.scss?inline';
 
 /**
  * Theme layout — passed to `<TwilightProvider layout={ThemeLayout}>` in
@@ -148,6 +151,9 @@ export function ThemeLayout({ children }: ThemeLayoutProps) {
   // Cart) or a link inside one of them navigates without touching their own
   // state, so they would otherwise stay open over the new page.
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const isHomePage = useRouterState({
+    select: (s) => s.matches.some((match) => match.routeId === HOME_ROUTE_ID),
+  });
   useEffect(() => {
     setNavOpen(false);
     setAccountOpen(false);
@@ -194,6 +200,7 @@ export function ThemeLayout({ children }: ThemeLayoutProps) {
       >
         <StorePalette />
         <Header navOpen={navOpen} onNavOpenChange={setNavOpen} />
+        {isHomePage && <FirstPaintStyle css={import.meta.env.SSR ? homeCriticalCss : ''} />}
         <MobilePageTitleBar />
         <main id="main-content" className="flex-1">
           {children}

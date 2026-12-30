@@ -20,7 +20,7 @@ import {
 import { HOME_ROUTE_ID, PRODUCT_ROUTE_ID } from '../lib/routeIds';
 import { withStoreOrganizationName, type AdaptedHeadResult } from '../lib/seoHead';
 import appCssUrl from '../styles/app.css?url';
-import homeCriticalCss from '../styles/critical.scss?inline';
+import headerCriticalCss from '../styles/critical-header.scss?inline';
 import productCriticalCss from '../styles/critical-product.scss?inline';
 
 // Dev-only: reads the theme's local twilight.json (settings + components),
@@ -63,8 +63,9 @@ export const Route = createRoot({
 });
 
 // Server-only strings: the client bundle skips them; hydration adopts the inlined <style> by its href.
+// Home gets its header's CSS alone here: ThemeLayout prints the rest after the header.
 const CRITICAL_CSS = {
-  [HOME_ROUTE_ID]: import.meta.env.SSR ? homeCriticalCss : '',
+  [HOME_ROUTE_ID]: import.meta.env.SSR ? headerCriticalCss : '',
   [PRODUCT_ROUTE_ID]: import.meta.env.SSR ? productCriticalCss : '',
 };
 

@@ -54,11 +54,11 @@ vi.mock('virtual:twilight/theme-translations', () => ({ default: {} }));
 vi.mock('virtual:twilight/schema', () => ({ default: {} }));
 vi.mock('../../app/components/layout/ThemeLayout', () => ({ ThemeLayout: () => null }));
 vi.mock('../../app/styles/app.css?url', () => ({ default: '/app.css' }));
-vi.mock('../../app/styles/critical.scss?inline', () => ({ default: '.home{color:red}' }));
+vi.mock('../../app/styles/critical-header.scss?inline', () => ({ default: '.header{color:red}' }));
 vi.mock('../../app/styles/critical-product.scss?inline', () => ({ default: '.pdp{color:blue}' }));
 
 describe('root head', () => {
-  it('paints the home and product pages from their own critical CSS', async () => {
+  it("paints home from its header's CSS and the product page from its own", async () => {
     const { Route } = await import('../../app/routes/__root');
     const Shell = (Route as unknown as { shellComponent: ComponentType }).shellComponent;
 
@@ -66,7 +66,7 @@ describe('root head', () => {
 
     expect(rendered.stylesheet?.href).toBe('/app.css');
     expect(rendered.stylesheet?.critical).toEqual({
-      [HOME_ROUTE_ID]: '.home{color:red}',
+      [HOME_ROUTE_ID]: '.header{color:red}',
       [PRODUCT_ROUTE_ID]: '.pdp{color:blue}',
     });
   });

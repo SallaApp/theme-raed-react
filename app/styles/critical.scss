@@ -1,4 +1,5 @@
-/* First-screen CSS for the home route, inlined by __root.tsx; app.css's order, and app.css takes over once loaded. */
+/* First-screen CSS for the home route, printed after the header by ThemeLayout.tsx (the header's own is
+   critical-header.scss, in the <head>); app.css's order, and app.css takes over once loaded. */
 
 @config './critical.tailwind.cjs';
 @tailwind base;
