@@ -30,6 +30,14 @@ describe('layout shift while loading', () => {
     );
   });
 
+  it('holds no space for a photos slider with no pictures', () => {
+    // It renders nothing, so the guess was an empty gap that closed at hydration.
+    const source = readFileSync(`${stylesDir}home-blocks.scss`, 'utf8').replace(/\s+/g, ' ');
+    expect(source).toMatch(
+      /\.s-block--photos-slider:empty,[^{}]*\{ min-height: 0 !important;/
+    );
+  });
+
   it('gives a fixed banner placeholder the 4:1 shape of the unloaded banner', () => {
     const source = readFileSync(`${stylesDir}home-blocks.scss`, 'utf8').replace(/\s+/g, ' ');
     expect(source).toMatch(
