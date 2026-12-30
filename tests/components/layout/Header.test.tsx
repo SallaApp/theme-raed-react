@@ -109,6 +109,13 @@ afterEach(() => {
 });
 
 describe('Header', () => {
+  it('names the cart link, which shows no count while the cart is empty', () => {
+    const { container } = render(<Header />);
+    const label = container.querySelector('salla-cart-summary span[slot="icon"]');
+    expect(label?.textContent).toBe('Cart');
+    expect(label?.className).toBe('sr-only');
+  });
+
   it('marks the cart empty (no count dot) at zero and clears it once the cart has items', () => {
     let onUpdated: ((summary?: { count?: number }) => void) | undefined;
     vi.stubGlobal('salla', {
