@@ -2,7 +2,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import { product, type ProductsListSource } from '@salla.sa/twilight-theme-engine/api/product';
 import { blockLimit } from './blockLimit';
 
-/** The product settings of the `products-slider` block. */
+/** The product settings of the blocks in {@link PRODUCT_BLOCKS}. */
 export interface ProductsBlockSettings {
   products?: { source?: ProductsListSource; source_value?: number | number[] | null };
   limit?: number | string;
@@ -22,12 +22,17 @@ export function blockProductsQuery(data: ProductsBlockSettings) {
 
 type HomeBlock = { path?: string };
 
-/** The page's first block, when it is a products slider. */
+/** Blocks that show one list of products, under the same settings. */
+const PRODUCT_BLOCKS = ['products-slider', 'fixed-products'];
+
+/** The page's first block, when it shows products. */
 export function firstProductsBlock(
   blocks: HomeBlock[] | undefined
 ): (HomeBlock & ProductsBlockSettings) | undefined {
   const first = blocks?.[0] as (HomeBlock & ProductsBlockSettings) | undefined;
-  return first?.path === 'products-slider' && first.products?.source ? first : undefined;
+  return first?.path && PRODUCT_BLOCKS.includes(first.path) && first.products?.source
+    ? first
+    : undefined;
 }
 
 /**

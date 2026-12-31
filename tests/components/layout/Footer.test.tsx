@@ -98,6 +98,28 @@ describe('Footer', () => {
     expect(sbc.querySelector('img')?.className).toContain('object-contain');
   });
 
+  it('reads its column headings as level 2, so none skips a level', () => {
+    renderFooter();
+    const headings = screen.getAllByRole('heading');
+    expect(headings.length).toBeGreaterThan(0);
+    for (const heading of headings) expect(heading.getAttribute('aria-level')).toBe('2');
+  });
+
+  it('keeps faded text at 90% or more, the least that reads on the light footer', () => {
+    state.store = {
+      ...state.store,
+      description: 'Handmade goods',
+      store_country: 'SA',
+      settings: { certificate: { id: '1' }, tax: { number: '3' } },
+    };
+    const { container } = renderFooter();
+    const faded = [...container.querySelectorAll('[class*="opacity-"]')].flatMap(
+      (el) => el.className.match(/(?<![:\w-])opacity-\d+/g) ?? []
+    );
+    expect(faded).toHaveLength(3);
+    expect(new Set(faded)).toEqual(new Set(['opacity-90']));
+  });
+
   it('drops the old SBC badge when the store has the new SBC seal token', () => {
     state.store = {
       ...state.store,

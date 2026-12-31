@@ -17,6 +17,7 @@ import {
   shopperSchemeScript,
   shopperToggleEnabled,
 } from '../lib/colorScheme';
+import { showsAddProductToast } from '../lib/addProductToast';
 import { HOME_ROUTE_ID, PRODUCT_ROUTE_ID } from '../lib/routeIds';
 import { withStoreOrganizationName, type AdaptedHeadResult } from '../lib/seoHead';
 import appCssUrl from '../styles/app.css?url';
@@ -138,6 +139,9 @@ function RootComponent() {
           translations={themeTranslations}
           layout={ThemeLayout}
           toastMobilePosition="top-center"
+          // The engine's plain "added" toast only when the theme's enhanced one is off: a store
+          // that never saved `enable_add_product_toast` got both (the engine reads it as off).
+          addToCartToast={!showsAddProductToast(settings)}
         >
           <Outlet />
         </TwilightProvider>

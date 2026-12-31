@@ -42,6 +42,13 @@ describe('loadFirstBlockProducts', () => {
     expect(cached()).toEqual(answer);
   });
 
+  it('does the same for a first fixed products grid', async () => {
+    const grid = { ...slider, path: 'fixed-products' };
+    await loadFirstBlockProducts([grid, slider], client);
+    expect(list).toHaveBeenCalledTimes(1);
+    expect(cached(grid)).toEqual(answer);
+  });
+
   it('asks for nothing when the first block has no products of its own', async () => {
     await loadFirstBlockProducts([{ path: 'fixed-banner' }, slider], client);
     await loadFirstBlockProducts([{ path: 'products-slider' }], client);

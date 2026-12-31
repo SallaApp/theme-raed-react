@@ -72,7 +72,7 @@ function FooterTax({ dark }: { dark: boolean }) {
         </>
       )}
       <div>
-        <p className={`mb-1 text-sm opacity-70 ${dark ? 'text-white' : ''}`}>
+        <p className={`mb-1 text-sm opacity-90 ${dark ? 'text-white' : ''}`}>
           {t('common.elements.tax_number', 'Tax Number')}
         </p>
         <b className="text-sm">{number}</b>
@@ -118,7 +118,7 @@ function FooterSbc({ dark }: { dark: boolean }) {
         className="h-10 w-14 rounded-sm object-contain"
       />
       <div>
-        <p className={`text-xs opacity-70 ${dark ? 'text-white' : ''}`}>
+        <p className={`text-xs opacity-90 ${dark ? 'text-white' : ''}`}>
           {t('blocks.footer.sbc_trusted_by', 'Trusted by')}
         </p>
         <b className="text-sm">{t('blocks.footer.sbc_platform', 'Business Platform')}</b>
@@ -176,7 +176,11 @@ function FooterLinksMenu({
 
   return (
     <div className="store-footer__links">
-      <h3 className={`mb-3 text-lg font-bold lg:mb-5 ${dark ? 'text-white' : 'text-gray-900'}`}>
+      <h3
+        // Read as an `<h2>`: the page above may have no `<h2>`, and headings can't skip a level.
+        aria-level={2}
+        className={`mb-3 text-lg font-bold lg:mb-5 ${dark ? 'text-white' : 'text-gray-900'}`}
+      >
         {heading}
       </h3>
       {links}
@@ -232,7 +236,7 @@ function FooterDescription({ className }: { className: string }) {
   if (!store.description) return null;
   return (
     <div
-      className={`store-footer__desc opacity-80 ${className}`}
+      className={`store-footer__desc opacity-90 ${className}`}
       dangerouslySetInnerHTML={{ __html: store.description }}
     />
   );
@@ -274,7 +278,11 @@ function FooterContactsColumn({ inSheet, dark }: { inSheet: boolean; dark: boole
 
   return (
     <div className="store-footer__contact-list">
-      <h3 className={`mb-3 text-lg font-bold lg:mb-5 ${dark ? 'text-white' : 'text-gray-900'}`}>
+      <h3
+        // Read as an `<h2>`: the page above may have no `<h2>`, and headings can't skip a level.
+        aria-level={2}
+        className={`mb-3 text-lg font-bold lg:mb-5 ${dark ? 'text-white' : 'text-gray-900'}`}
+      >
         {t('blocks.footer.social', 'Contact us')}
       </h3>
       {isClient && <SallaContacts contacts={contacts} hideTitle />}
