@@ -6,7 +6,11 @@ import {
   registerHomeComponentConfig,
   DefaultHomeComponents,
 } from '@salla.sa/twilight-theme-engine/routes/home';
-import { SliderSkeleton } from '@salla.sa/twilight-components-react';
+import {
+  FixedProductsSkeleton,
+  ProductsSliderSkeleton,
+  SliderSkeleton,
+} from '@salla.sa/twilight-components-react';
 import { routeTree } from './routeTree.gen';
 import {
   Brands,
@@ -31,6 +35,7 @@ import {
 } from './components/home/FeaturedProducts';
 import { PhotosSliderWithText } from './components/home/PhotosSliderWithText';
 import { registerThemeHooks } from './hooks';
+import { rendersOnServer } from './lib/firstBlockProducts';
 import { ProductListSkeleton } from './components/product/ProductListSkeleton';
 
 const ProductListPage = lazy(() =>
@@ -88,6 +93,17 @@ registerHomeComponents({
 // the literal `styleN` values; this covers the semantic `view_style`s too.
 // `custom-testimonials` gets `s-block--full-bg` so the gray band runs edge-to-edge.
 registerHomeComponentConfig({
+  // The engine's own entries, and in the HTML when the server loaded the block's products.
+  'products-slider': {
+    height: '450px',
+    placeholder: <ProductsSliderSkeleton />,
+    renderOnMount: rendersOnServer,
+  },
+  'fixed-products': {
+    height: '450px',
+    placeholder: <FixedProductsSkeleton />,
+    renderOnMount: rendersOnServer,
+  },
   'featured-products': featuredProductsConfig,
   'featured-products-special-offer': featuredProductsConfig,
   'featured-products-special-product': featuredProductsConfig,

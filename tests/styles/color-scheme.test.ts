@@ -106,7 +106,12 @@ describe('colour tokens', () => {
   });
 
   it('paint the page colour from the first paint on home and product', () => {
-    ['critical.scss', 'critical-product.scss'].forEach((file) => {
+    // Home's two sheets, critical.scss and critical-header.scss, share critical-root.scss.
+    ['critical.scss', 'critical-header.scss'].forEach((file) => {
+      const css = readFileSync(`${themeRoot}app/styles/${file}`, 'utf8');
+      expect(css).toContain("@import './critical-root';");
+    });
+    ['critical-root.scss', 'critical-product.scss'].forEach((file) => {
       const css = readFileSync(`${themeRoot}app/styles/${file}`, 'utf8');
       expect(css).toMatch(/\.app-inner \{\s*@apply bg-page;\s*\}/);
     });
