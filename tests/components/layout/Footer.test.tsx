@@ -38,8 +38,11 @@ vi.mock('@salla.sa/twilight-theme-engine/api/menu', () => ({
 }));
 vi.mock('@salla.sa/twilight-components-react/apps-icons', () => ({ SallaAppsIcons: () => null }));
 vi.mock('@salla.sa/twilight-components-react/contacts', () => ({
-  SallaContacts: ({ isHeader }: { isHeader?: boolean }) => (
-    <div data-testid={isHeader ? 'contacts-row' : 'contacts-list'} />
+  SallaContacts: ({ isHeader, contacts }: { isHeader?: boolean; contacts?: object }) => (
+    <div
+      data-testid={isHeader ? 'contacts-row' : 'contacts-list'}
+      data-contacts={JSON.stringify(contacts)}
+    />
   ),
 }));
 vi.mock('@salla.sa/twilight-components-react/social', () => ({ SallaSocial: () => null }));
@@ -143,6 +146,13 @@ describe('Footer', () => {
     expect(screen.getByText('Contact us')).toBeTruthy();
     expect(screen.getByTestId('contacts-list')).toBeTruthy();
     expect(screen.queryByTestId('contacts-row')).toBeNull();
+  });
+
+  it('shows the Telegram name, not the web address it was saved as', () => {
+    state.store = { name: 'Acme', contacts: { telegram: 'https://t.me/acme', email: 'a@b.c' } };
+    renderFooter();
+    const contacts = JSON.parse(screen.getByTestId('contacts-list').dataset.contacts!);
+    expect(contacts).toEqual({ telegram: 'acme', email: 'a@b.c' });
   });
 
   it('drops the contacts column when the store has no contacts', () => {
