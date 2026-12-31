@@ -1,0 +1,18 @@
+/* Root basics mirrored from app.css (kept in sync), for both first-paint sheets of the home page:
+   critical.scss and critical-header.scss. */
+[dir='rtl'] {
+  --font-main: var(--font-ar);
+}
+
+body {
+  font-family: var(--font-main);
+}
+
+/* The page colour, so a colour scheme's tinted page shows from the first paint. */
+.app-inner {
+  @apply bg-page;
+}
+
+html {
+  scrollbar-gutter: stable;
+}

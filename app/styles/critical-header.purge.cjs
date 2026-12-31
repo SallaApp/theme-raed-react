@@ -34,6 +34,7 @@ const RUNTIME_CLASSES = [
   's-skeleton-circle-default',
   's-skeleton-menu-columns',
   'rounded-full',
+  'rounded-md',
   'hidden',
 ];
 
