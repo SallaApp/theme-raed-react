@@ -10,7 +10,7 @@ import manifest from '../../../twilight.json';
 
 vi.mock('@tanstack/react-router', () => ({
   useRouterState: ({ select }: { select: (s: unknown) => unknown }) =>
-    select({ location: { pathname: '/ar' } }),
+    select({ location: { pathname: '/ar' }, matches: [] }),
 }));
 const theme = vi.hoisted(() => ({ settings: {} as Record<string, unknown> }));
 vi.mock('@salla.sa/twilight-theme-engine/providers', () => ({
