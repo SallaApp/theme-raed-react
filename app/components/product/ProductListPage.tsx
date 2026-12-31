@@ -74,6 +74,15 @@ function usePref<T extends string>(
   return [value, set];
 }
 
+/**
+ * The next page as `<link rel="next">` must name it. The API's `cursor.next` is a URL with both a
+ * `cursor` and a `page` number; `ItemsList` would link to `?page=2`, but the route's loader pages
+ * only by the cursor, so that address shows the first page again.
+ */
+function pageLinkCursor(next: string | null | undefined): string | null {
+  return parseNextPageToken(next).cursor ?? next ?? null;
+}
+
 /** `ItemsList`'s `loader` for infinite scroll - the route already loaded the
  * first page, so this fetches subsequent ones from `pagination.next`, which
  * `parseNextPageToken` reads as either a bare cursor token or (sources
@@ -101,7 +110,7 @@ function useCatalogLoader(
     });
     nextCursorRef.current = result.next;
     dispatchProductsFetched(result, source);
-    return result;
+    return { ...result, next: pageLinkCursor(result.next) };
   }, [source, selectedSort, filters]);
 }
 
@@ -327,6 +336,7 @@ function CatalogGrid({
               loader={loader}
               mode={pagination?.next ? 'infinite' : 'static'}
               pageUrl={location.pathname + location.searchStr}
+              initialNextCursor={pageLinkCursor(pagination?.next)}
               className="s-products-list flex-1 min-w-0"
               itemsClassName={`s-products-list-wrapper ${listLayoutClass}${filtersVisible ? ' s-products-list-with-filters' : ''}${wideGridClass}`}
               skeleton={<ProductCardSkeleton />}

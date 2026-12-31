@@ -4,6 +4,8 @@
 import { describe, it, expect, vi } from 'vitest';
 import { Home, homeSearch } from '@salla.sa/twilight-theme-engine/routes/home';
 
+// The real `Home` module loads skeletons that the shared mock in `tests/setup.tsx` lacks.
+vi.unmock('@salla.sa/twilight-components-react');
 vi.mock('@tanstack/react-router', () => ({
   createFileRoute: () => (options: unknown) => options,
 }));

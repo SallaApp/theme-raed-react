@@ -260,7 +260,15 @@ describe('AddToCartForm sticky bar when sold out', () => {
       <AddToCartForm product={makeProduct({ is_out_of_stock: true, status: 'out' })} />
     );
     expect(bar(container).classList.contains('sticky-product-bar--sold-out')).toBe(true);
-    expect(container.querySelector('.out-of-stock:not(.hidden)')).toBeTruthy();
+    expect(container.querySelector('.out-of-stock')).toBeTruthy();
+  });
+
+  // Hidden text is still in the HTML that search engines read (PES-25413).
+  it('leaves the out-of-stock text out of the page for a product in stock', () => {
+    const { container } = render(
+      <AddToCartForm product={makeProduct({ is_out_of_stock: false, status: 'sale' })} />
+    );
+    expect(container.querySelector('.out-of-stock')).toBeNull();
   });
 
   it('keeps the "notify me" button for an out-and-notify product', () => {

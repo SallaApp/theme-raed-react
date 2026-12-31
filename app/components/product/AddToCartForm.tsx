@@ -266,11 +266,11 @@ function StickyPriceDisplay({ product, priceBump }: { product: Product; priceBum
         </div>
       </div>
 
-      <div
-        className={`out-of-stock min-h-7 leading-7 text-base text-red-600 dark:text-red-400 !opacity-50 font-bold ${product.is_out_of_stock ? 'scale-pulse' : 'hidden'}`}
-      >
-        {t('pages.products.out_of_stock')}
-      </div>
+      {product.is_out_of_stock && (
+        <div className="out-of-stock min-h-7 leading-7 text-base text-red-600 dark:text-red-400 !opacity-50 font-bold scale-pulse">
+          {t('pages.products.out_of_stock')}
+        </div>
+      )}
     </>
   );
 }
