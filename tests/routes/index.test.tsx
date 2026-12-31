@@ -53,8 +53,9 @@ describe('home route', () => {
     vi.mocked(Home.loader).mockResolvedValue(data as never);
     const load = () => Route.loader({ deps: {}, params: {}, context: { queryClient } });
 
-    loadFirstBlockProducts.mockClear();
-    expect(await load()).toBe(data);
+    const loaded = [{ path: 'products-slider', has_server_products: true }];
+    loadFirstBlockProducts.mockReset().mockResolvedValue(loaded);
+    expect(await load()).toEqual({ components: loaded });
     expect(loadFirstBlockProducts).toHaveBeenCalledExactlyOnceWith(data.components, queryClient);
 
     vi.stubGlobal('window', {});

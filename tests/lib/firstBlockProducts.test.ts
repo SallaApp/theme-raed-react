@@ -1,6 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { QueryClient } from '@tanstack/react-query';
-import { blockProductsQuery, loadFirstBlockProducts } from '../../app/lib/firstBlockProducts';
+import {
+  blockProductsQuery,
+  loadFirstBlockProducts,
+  rendersOnServer,
+} from '../../app/lib/firstBlockProducts';
 
 const list = vi.fn();
 
@@ -49,12 +53,12 @@ describe('loadFirstBlockProducts', () => {
     expect(cached(grid)).toEqual(answer);
   });
 
-  it('finds the first products block among the three the server renders, and loads that one', async () => {
+  it('finds the first products block among the first four, loads that one and marks it', async () => {
     const grid = { ...slider, path: 'fixed-products', limit: '4' };
-    await loadFirstBlockProducts(
-      [{ path: 'photos-slider' }, { path: 'fixed-banner' }, grid, slider],
-      client
-    );
+    const banner = { path: 'fixed-banner' };
+    const blocks = await loadFirstBlockProducts([banner, banner, banner, grid, slider], client);
+    // Marked, so the engine renders the fourth block on the server too.
+    expect(blocks.map(rendersOnServer)).toEqual([false, false, false, true, false]);
     expect(list).toHaveBeenCalledTimes(1);
     expect(cached(grid)).toEqual(answer);
   });
@@ -71,29 +75,37 @@ describe('loadFirstBlockProducts', () => {
 
   it('asks for nothing when none of those blocks has products of its own', async () => {
     const banner = { path: 'fixed-banner' };
-    await loadFirstBlockProducts([banner, banner, banner, slider], client);
+    await loadFirstBlockProducts([banner, banner, banner, banner, slider], client);
     await loadFirstBlockProducts([{ path: 'products-slider' }], client);
     await loadFirstBlockProducts([], client);
-    await loadFirstBlockProducts(undefined, client);
     expect(list).not.toHaveBeenCalled();
   });
 
   it('lets the page go out when the request fails, without trying again', async () => {
     list.mockRejectedValue(new Error('down'));
-    await expect(loadFirstBlockProducts([slider], client)).resolves.toBeUndefined();
+    const blocks = [slider];
+    // Not marked: the block waits to be scrolled to, as the others do.
+    expect(await loadFirstBlockProducts(blocks, client)).toBe(blocks);
     expect(list).toHaveBeenCalledTimes(1);
     expect(cached()).toBeUndefined();
+  });
+
+  it('does not mark a block that came back empty', async () => {
+    list.mockResolvedValue({ items: [], next: null });
+    const blocks = await loadFirstBlockProducts([slider], client);
+    expect(blocks.some(rendersOnServer)).toBe(false);
   });
 
   it('stops waiting after 600ms and leaves the block to the browser', async () => {
     vi.useFakeTimers();
     list.mockReturnValue(new Promise(() => {}));
-    let done = false;
-    const loading = loadFirstBlockProducts([slider], client).then(() => (done = true));
+    let done: object[] | undefined;
+    const loading = loadFirstBlockProducts([slider], client).then((blocks) => (done = blocks));
     await vi.advanceTimersByTimeAsync(599);
-    expect(done).toBe(false);
+    expect(done).toBeUndefined();
     await vi.advanceTimersByTimeAsync(1);
     await loading;
+    expect(done).toEqual([slider]);
     expect(client.getQueryCache().getAll()).toHaveLength(0);
   });
 });
