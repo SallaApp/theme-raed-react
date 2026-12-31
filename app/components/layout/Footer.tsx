@@ -10,6 +10,7 @@ import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { HookSlot, useIsClient } from '@salla.sa/twilight-theme-engine/hooks';
 import { Link } from '@salla.sa/twilight-theme-engine/common';
+import { telegramName } from '../../lib/telegramName';
 import { StoreLogo } from '../common/StoreLogo';
 import { ImageModal } from '@salla.sa/twilight-theme-engine/modal';
 import { MadeWithSalla } from '@salla.sa/twilight-theme-engine/layout';
@@ -272,7 +273,10 @@ function FooterContactsColumn({ inSheet, dark }: { inSheet: boolean; dark: boole
   const { t } = useTranslation();
   // See FooterContacts: the web component would fill its light DOM before hydration.
   const isClient = useIsClient();
-  const contacts = store.contacts;
+  const telegram = store.contacts?.telegram;
+  const contacts = telegram
+    ? { ...store.contacts, telegram: telegramName(telegram) }
+    : store.contacts;
   const hasAny = Object.values(contacts ?? {}).some(Boolean);
   if (inSheet || !hasAny) return null;
 
