@@ -8,6 +8,13 @@ module.exports = {
     './app/components/common/StoreLogo.tsx',
     './app/components/layout/ThemeLayout.tsx',
   ],
-  // In the SDK's server placeholders for the menus and the icons.
-  safelist: ['s-skeleton-pulse', 's-skeleton-menu-columns', 's-skeleton-circle-default', 'rounded-full'],
+  // In the SDK's server placeholders for the menus and the icons, and on the logo.
+  safelist: [
+    's-skeleton-pulse',
+    's-skeleton-menu-columns',
+    's-skeleton-circle-default',
+    'rounded-full',
+    'rounded-md',
+    'object-cover',
+  ],
 };

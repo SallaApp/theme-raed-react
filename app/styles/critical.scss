@@ -29,20 +29,4 @@
 
 @import './05-utilities/font-customization';
 
-/* Root basics mirrored from app.css (kept in sync). */
-[dir='rtl'] {
-  --font-main: var(--font-ar);
-}
-
-body {
-  font-family: var(--font-main);
-}
-
-/* The page colour, so a colour scheme's tinted page shows from the first paint. */
-.app-inner {
-  @apply bg-page;
-}
-
-html {
-  scrollbar-gutter: stable;
-}
+@import './critical-root';

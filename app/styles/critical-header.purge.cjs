@@ -6,7 +6,7 @@ const path = require('node:path');
 
 const ROOT = path.join(__dirname, '../..');
 
-/** What the header shows before it is used. The closed drawer (HeaderNav.tsx) only has to stay hidden. */
+/** What the header shows before it is used. The menu drawer (HeaderNav.tsx) is not in the page until it opens. */
 const SOURCES = [
   'app/components/layout/Header.tsx',
   'app/components/layout/HeaderMainMenu.tsx',
@@ -22,9 +22,6 @@ const RUNTIME_CLASSES = [
   'app-inner',
   'flex-col',
   'min-h-full',
-  'site-nav-drawer-root',
-  'site-nav-drawer__backdrop',
-  'site-nav-drawer',
   'site-header--default',
   'site-header--lite',
   'site-header--home',
@@ -37,6 +34,7 @@ const RUNTIME_CLASSES = [
   's-skeleton-circle-default',
   's-skeleton-menu-columns',
   'rounded-full',
+  'rounded-md',
   'hidden',
 ];
 
@@ -48,6 +46,41 @@ const CLASS = /\.((?:\\[0-9a-f]{1,6} ?|\\.|[\w-])+)/gi;
 // Values in brackets (`[src*='cdn.salla.sa']`) are not classes; Tailwind's escaped ones are.
 const ATTRIBUTE = /(?<!\\)\[(?:"[^"]*"|'[^']*'|[^\]"'])*\]/g;
 const ID = /#[\w-]+/;
+
+// Tailwind writes a colour as `--tw-text-opacity:1` + `rgb(… / var(--tw-text-opacity,1))`.
+const OPACITY = /\s*\/\s*var\((--tw-(?:text|bg|border)-opacity),\s*1\)/g;
+
+/** Read by the Twilight web components and the engine, not by this sheet (01-settings/global.scss). */
+const READ_ELSEWHERE = ['--s-radius', '--color-text'];
+
+/** Drops what doesn't change the first paint: transitions, full opacity, variables nothing here reads. */
+function slim(root) {
+  root.walkDecls(/^(-webkit-)?transition/, (decl) => void decl.remove());
+  root.walkRules((rule) => {
+    const set = {};
+    rule.each((node) => {
+      if (node.type === 'decl') set[node.prop] = node.value.trim();
+    });
+    rule.walkDecls((decl) => {
+      decl.value = decl.value.replace(OPACITY, (all, name) => (set[name] === '1' ? '' : all));
+    });
+  });
+  // Again until nothing goes: one unused variable can be the only user of another.
+  let dropped = true;
+  while (dropped) {
+    dropped = false;
+    const css = root.toString();
+    root.walkDecls(/^--/, (decl) => {
+      if (READ_ELSEWHERE.includes(decl.prop)) return;
+      if (css.includes(`var(${decl.prop})`) || css.includes(`var(${decl.prop},`)) return;
+      decl.remove();
+      dropped = true;
+    });
+  }
+  root.walkRules((rule) => {
+    if (!rule.nodes.length) rule.remove();
+  });
+}
 
 const unescape = (name) =>
   name.replace(/\\([0-9a-f]{1,6}) ?|\\(.)/gi, (_, hex, char) =>
@@ -89,6 +122,7 @@ module.exports = () => ({
       if (kept.length) rule.selectors = kept;
       else rule.remove();
     });
+    slim(root);
     const css = [];
     root.walkDecls(/^animation/, (decl) => void css.push(decl.value));
     root.walkAtRules(/keyframes$/, (at) => {
