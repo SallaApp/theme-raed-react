@@ -16,10 +16,11 @@ export const Route = createFileRoute('/{-$locale}/')({
   ...homeSearch,
   loader: async ({ deps, params, context }): Promise<HomeLoaderData> => {
     const data = await Home.loader({ search: deps, locale: params.locale });
-    if (typeof window === 'undefined') {
-      await loadFirstBlockProducts(data.components, context.queryClient);
-    }
-    return data;
+    if (typeof window !== 'undefined' || !data.components) return data;
+    return {
+      ...data,
+      components: await loadFirstBlockProducts(data.components, context.queryClient),
+    };
   },
   head: withHead(Home),
   pendingComponent: () => <HomeSkeleton />,

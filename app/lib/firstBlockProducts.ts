@@ -31,22 +31,32 @@ export function blockProductsQuery(data: ProductsBlockSettings) {
   });
 }
 
-type HomeBlock = { path?: string };
+type HomeBlock = {
+  path?: string;
+  /** Set by {@link loadFirstBlockProducts}: the block's products are in the page. */
+  has_server_products?: boolean;
+};
 
 /** Blocks that show one list of products, under the same settings. */
 const PRODUCT_BLOCKS = ['products-slider', 'fixed-products'];
 
-/** The blocks the engine renders on the server: it mounts the first three right away. */
-const SERVER_BLOCKS = 3;
+/**
+ * How far down the page the first products block may be. The engine renders the first three blocks
+ * on the server; the fourth only when its products are loaded ({@link rendersOnServer}).
+ */
+const SERVER_BLOCKS = 4;
 
-/** The page's first block that shows products, when the server renders it. */
-export function firstProductsBlock(
-  blocks: HomeBlock[] | undefined
-): (HomeBlock & ProductsBlockSettings) | undefined {
+/** `renderOnMount` of a products block: with its products in the page, it doesn't wait to be scrolled to. */
+export const rendersOnServer = (block: HomeBlock): boolean => block.has_server_products === true;
+
+/** The page's first block that shows products, when the server can render it. */
+export function firstProductsBlock<T extends HomeBlock>(
+  blocks: T[] | undefined
+): (T & ProductsBlockSettings) | undefined {
   return blocks
     ?.slice(0, SERVER_BLOCKS)
     .find(
-      (block: HomeBlock & ProductsBlockSettings) =>
+      (block: T & ProductsBlockSettings) =>
         block.path && PRODUCT_BLOCKS.includes(block.path) && block.products?.source
     );
 }
@@ -57,13 +67,15 @@ export function firstProductsBlock(
  * the screen (LCP) would start loading only once it has run. Only one block, and never for longer
  * than {@link MAX_WAIT_MS}: past it, or when the request fails, the block loads its
  * products in the browser as every other block does.
+ *
+ * @returns the page's blocks, with that one marked when its products are loaded.
  */
-export async function loadFirstBlockProducts(
-  blocks: HomeBlock[] | undefined,
+export async function loadFirstBlockProducts<T extends HomeBlock>(
+  blocks: T[],
   queryClient: QueryClient
-): Promise<void> {
+): Promise<T[]> {
   const first = firstProductsBlock(blocks);
-  if (!first) return;
+  if (!first) return blocks;
 
   const query = blockProductsQuery(first);
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -78,11 +90,13 @@ export async function loadFirstBlockProducts(
   // Dropped, or the response would stay open until the answer came.
   if (timedOut) {
     queryClient.removeQueries({ queryKey: query.queryKey, exact: true });
-    return;
+    return blocks;
   }
   // The browser gets this copy in the HTML. A product's own page loads its full details itself.
   queryClient.setQueryData(
     query.queryKey,
     (list) => list && { ...list, items: list.items.map(forCard) }
   );
+  if (!queryClient.getQueryData(query.queryKey)?.items.length) return blocks;
+  return blocks.map((block) => (block === first ? { ...block, has_server_products: true } : block));
 }
