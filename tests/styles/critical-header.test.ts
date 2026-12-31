@@ -74,6 +74,9 @@ describe("the home header's inline CSS", () => {
       '.flex-col{',
       '.site-header .s-skeleton-search{',
       '--gray-100:',
+      // For the web components and the engine.
+      '--s-radius:',
+      '--color-text:',
     ]) {
       expect(css, rule).toContain(rule);
     }

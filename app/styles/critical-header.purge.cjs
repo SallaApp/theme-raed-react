@@ -50,6 +50,9 @@ const ID = /#[\w-]+/;
 // Tailwind writes a colour as `--tw-text-opacity:1` + `rgb(… / var(--tw-text-opacity,1))`.
 const OPACITY = /\s*\/\s*var\((--tw-(?:text|bg|border)-opacity),\s*1\)/g;
 
+/** Read by the Twilight web components and the engine, not by this sheet (01-settings/global.scss). */
+const READ_ELSEWHERE = ['--s-radius', '--color-text'];
+
 /** Drops what doesn't change the first paint: transitions, full opacity, variables nothing here reads. */
 function slim(root) {
   root.walkDecls(/^(-webkit-)?transition/, (decl) => void decl.remove());
@@ -68,6 +71,7 @@ function slim(root) {
     dropped = false;
     const css = root.toString();
     root.walkDecls(/^--/, (decl) => {
+      if (READ_ELSEWHERE.includes(decl.prop)) return;
       if (css.includes(`var(${decl.prop})`) || css.includes(`var(${decl.prop},`)) return;
       decl.remove();
       dropped = true;
