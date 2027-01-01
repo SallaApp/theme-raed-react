@@ -64,7 +64,9 @@ vi.mock('@salla.sa/twilight-components-react/rating-stars', () => ({
   },
 }));
 
-vi.mock('@salla.sa/twilight-components-react', () => ({
+vi.mock('@salla.sa/twilight-components-react', async (importOriginal) => ({
+  // the engine imports skeletons/other wrappers from this module; only the slider needs a stub
+  ...(await importOriginal<typeof import('@salla.sa/twilight-components-react')>()),
   SallaProductsSlider: ({
     loader,
     children,
