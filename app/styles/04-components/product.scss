@@ -1207,6 +1207,15 @@ salla-quick-buy apple-pay-button {
   background: center / contain no-repeat;
 }
 
+/* The slider has a 1px border on wider screens: without it here, the image shrinks by 2px
+   when the slider takes over. */
+@media (min-width: 768px) {
+  .product-gallery__poster,
+  .product-pending .s-skeleton-card-image {
+    border: 1px solid transparent;
+  }
+}
+
 /* The loading screen (ProductPending.tsx): the engine's skeleton boxes at the loaded page's
    offsets, so the image and the title stay put when the page takes over. */
 .product-pending {
@@ -1214,6 +1223,10 @@ salla-quick-buy apple-pay-button {
 
   .s-skeleton-detail-images img {
     object-fit: var(--product-image-fit, contain);
+  }
+
+  &--card-image .s-skeleton-card-image {
+    background: var(--product-card-image) center / var(--product-image-fit, contain) no-repeat;
   }
 
   @media (min-width: 768px) {

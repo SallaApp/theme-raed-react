@@ -13,6 +13,7 @@ import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { useWishlist } from '@salla.sa/twilight-theme-engine/hooks/useWishlist';
 import { Image } from '@salla.sa/twilight-theme-engine/common';
 import { getProductPreview } from '@salla.sa/twilight-theme-engine/api/product';
+import { tappedCardImage } from '../../lib/tappedCardImage';
 import { isNativeApp } from '@salla.sa/twilight-theme-engine/native-app';
 import type { Product, ProductImage } from '@salla.sa/twilight-theme-engine/types';
 import { ArrowRightIcon } from '../icons';
@@ -147,7 +148,9 @@ export function ProductGallery({ product }: ProductGalleryProps) {
   // the image on screen while the gallery's own size loads. Not through hydration, where the
   // server's HTML has the poster alone.
   const [cardImage] = useState(() =>
-    hydrated ? getProductPreview(String(product.id))?.image?.url : undefined
+    hydrated
+      ? (tappedCardImage(product.id) ?? getProductPreview(String(product.id))?.image?.url)
+      : undefined
   );
 
   const hasManyImages = images.length > 1;
