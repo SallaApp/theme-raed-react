@@ -3,10 +3,8 @@
  */
 import { describe, it, expect, vi } from 'vitest';
 import type { ReactElement } from 'react';
-import {
-  ProductDetailSkeleton,
-  ProductPendingPreview,
-} from '@salla.sa/twilight-theme-engine/skeleton';
+import { ProductPendingPreview } from '@salla.sa/twilight-theme-engine/skeleton';
+import { ProductPending } from '../../app/components/product/ProductPending';
 
 // The engine's skeleton module imports skeletons from here; use the real package, not the
 // setup stub, so the test checks the engine's own `ProductPendingPreview`.
@@ -34,8 +32,7 @@ describe('product route', () => {
 
     // The real engine export, not a stub: this fails if the installed engine lacks it.
     expect(typeof ProductPendingPreview).toBe('function');
-    const element = pending();
-    expect(element.type).toBe(ProductPendingPreview);
-    expect(element.type).not.toBe(ProductDetailSkeleton);
+    // `ProductPending` renders it (its own test), at the loaded page's offsets.
+    expect(pending().type).toBe(ProductPending);
   });
 });
