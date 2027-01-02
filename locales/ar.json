@@ -36,6 +36,8 @@
   "pages.thank_you.loyalty_points": "نقاط الولاء",
   "pages.thank_you.gifts_title": "هدايا لا تفوت 🎉",
   "common.titles.home": "الرئيسية",
+  "common.enable_javascript": "للاستفادة من جميع مزايا هذا الموقع، يجب تفعيل JavaScript في متصفحك.",
+  "common.enable_javascript_link": "طريقة تفعيل JavaScript في المتصفح",
   "common.titles.categories": "التصنيفات",
   "common.titles.account": "حسابي",
   "common.titles.my_account": "حسابي",
