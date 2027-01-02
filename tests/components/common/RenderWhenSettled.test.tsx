@@ -60,6 +60,40 @@ describe('RenderWhenSettled', () => {
     expect(container.textContent).toBe('similar');
   });
 
+  it('shows two waiting sections one after the other', () => {
+    const { container } = render(
+      <main>
+        <RenderWhenSettled>
+          <p>reviews</p>
+        </RenderWhenSettled>
+        <RenderWhenSettled>
+          <p>similar</p>
+        </RenderWhenSettled>
+      </main>
+    );
+    advance(600);
+    expect(container.textContent).toBe('reviews');
+    advance(200);
+    expect(container.textContent).toBe('reviews');
+    advance(400);
+    expect(container.textContent).toBe('reviewssimilar');
+  });
+
+  it.each(['salla-comments', 'salla-reviews-summary'])(
+    'waits for %s to load, then for the quiet period',
+    (tag) => {
+      const Widget = tag as 'div';
+      const { container } = render(page(<Widget />));
+      advance(2000);
+      expect(container.textContent).toBe('');
+      container.querySelector(tag)?.classList.add('hydrated');
+      advance(300);
+      expect(container.textContent).toBe('');
+      advance(300);
+      expect(container.textContent).toBe('similar');
+    }
+  );
+
   it('stops checking when the page is left', () => {
     const { unmount } = render(page());
     unmount();
