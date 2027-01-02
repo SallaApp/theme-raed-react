@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, waitFor, cleanup } from '@testing-library/react';
+import { fireEvent, render, waitFor, cleanup } from '@testing-library/react';
 import { ProductCard } from '../../../app/components/product/ProductCard';
+import { tappedCardImage } from '../../../app/lib/tappedCardImage';
 import { PRODUCT_IMAGE_PLACEHOLDER } from '../../../app/lib/productImage';
 
 const wishlistState = { ids: [] as number[] };
@@ -93,6 +94,19 @@ describe('ProductCard', () => {
     const card = getByTestId('engine-card');
     expect(card.getAttribute('data-image')).toBe(PRODUCT_IMAGE_PLACEHOLDER);
     expect(card.parentElement?.hasAttribute('data-image-placeholder')).toBe(true);
+  });
+
+  it('remembers the photo it shows when tapped, for the page that opens', () => {
+    const { getByTestId } = render(<ProductCard product={product} />);
+    const img = document.createElement('img');
+    Object.defineProperties(img, {
+      complete: { value: true },
+      naturalWidth: { value: 450 },
+      currentSrc: { value: 'https://cdn.test/width=450/a.jpg' },
+    });
+    getByTestId('engine-card').querySelector('.s-product-card-image')?.append(img);
+    fireEvent.click(img);
+    expect(tappedCardImage(42)).toBe('https://cdn.test/width=450/a.jpg');
   });
 
   it('leaves a product with a photo as it is', () => {

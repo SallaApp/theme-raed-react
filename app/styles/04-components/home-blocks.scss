@@ -1489,13 +1489,25 @@ salla-reviews:not(:has(.s-reviews-swiper-slide)) {
     min-height: 13.5rem;
   }
 
+  /* Room for the dots (`.carousel-dots`, 2.25rem) until the row is measured and they
+     arrive. Three cards never fit at this width, so the dots always come. */
+  @media (max-width: 559px) {
+    .scroll-carousel:not(:has(> .carousel-dots)) > .scroll-carousel__track:has(> :nth-child(3)) {
+      margin-bottom: 2.25rem;
+    }
+  }
+
   /* Phones show two cards and a peek of the third; tablets three; desktop four whole. */
   &__slide {
     flex: 0 0 calc(43% - 0.5rem);
     scroll-snap-align: start;
+    /* What "أضف إلى السلة" beside the wishlist needs on one line. Without it a phone's
+       card starts at 43% and grows to this once the button loads, and the page jumps. */
+    min-width: 11.25rem;
 
     @media (min-width: 640px) {
       flex-basis: calc(30% - 0.5rem);
+      min-width: auto;
     }
 
     @media (min-width: 768px) {

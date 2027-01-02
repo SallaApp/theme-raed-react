@@ -1,10 +1,19 @@
-import { type ComponentRef, useCallback, useEffect, useRef, useState } from 'react';
+import {
+  type ComponentRef,
+  type RefObject,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { SallaSlider } from '@salla.sa/twilight-components-react/slider';
 import { SallaSocialShare } from '@salla.sa/twilight-components-react/social-share';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { useWishlist } from '@salla.sa/twilight-theme-engine/hooks/useWishlist';
 import { Image } from '@salla.sa/twilight-theme-engine/common';
+import { getProductPreview } from '@salla.sa/twilight-theme-engine/api/product';
+import { tappedCardImage } from '../../lib/tappedCardImage';
 import { isNativeApp } from '@salla.sa/twilight-theme-engine/native-app';
 import type { Product, ProductImage } from '@salla.sa/twilight-theme-engine/types';
 import { ArrowRightIcon } from '../icons';
@@ -57,7 +66,7 @@ type ObjectFit = (typeof OBJECT_FITS)[number];
  * Read the `slider_background_size` dropdown setting (string, or `[{value}]`). A store
  * that never saved it gets `contain`, the default `twilight.json` declares.
  */
-function sliderObjectFit(raw: unknown): ObjectFit {
+export function sliderObjectFit(raw: unknown): ObjectFit {
   const first = Array.isArray(raw) ? raw[0] : raw;
   const value =
     typeof first === 'string' ? first : (first as { value?: string } | undefined)?.value;
@@ -134,7 +143,15 @@ export function ProductGallery({ product }: ProductGalleryProps) {
         ? [product.image]
         : [];
 
-  const { posterUrl, hidePoster } = useSliderPoster(images[0]);
+  const { posterUrl, hidePoster } = useSliderPoster(images[0], sliderRef);
+  // Coming from a product card, its photo is already downloaded: behind the poster, it keeps
+  // the image on screen while the gallery's own size loads. Not through hydration, where the
+  // server's HTML has the poster alone.
+  const [cardImage] = useState(() =>
+    hydrated
+      ? (tappedCardImage(product.id) ?? getProductPreview(String(product.id))?.image?.url)
+      : undefined
+  );
 
   const hasManyImages = images.length > 1;
   const openNativeGallery = (selected: ProductImage) => {
@@ -254,7 +271,18 @@ export function ProductGallery({ product }: ProductGalleryProps) {
       </SallaSlider>
 
       {posterUrl && (
-        <div className="product-gallery__poster" aria-hidden="true">
+        <div
+          className="product-gallery__poster"
+          aria-hidden="true"
+          style={
+            cardImage
+              ? {
+                  backgroundImage: `url(${JSON.stringify(cardImage)})`,
+                  backgroundSize: objectFit,
+                }
+              : undefined
+          }
+        >
           <Image
             src={posterUrl}
             alt=""
@@ -299,17 +327,19 @@ function galleryClassName(product: Product, first: ProductImage | undefined): st
  * SSR copy of the first image over the slider until Swiper is up. SallaSlider renders only a
  * skeleton until hydration, so the main image (the LCP) used to be requested late.
  */
-function useSliderPoster(first: ProductImage | undefined) {
+function useSliderPoster(
+  first: ProductImage | undefined,
+  sliderRef: RefObject<ComponentRef<typeof SallaSlider> | null>
+) {
   const url = first?.three_d_image_url ? undefined : first?.url;
   const [shown, setShown] = useState(Boolean(url));
   const hidePoster = useCallback(() => {
-    const image = new window.Image();
-    image.src = url ?? '';
-    // Wait for the (already cached) image to decode so the swap never flashes.
-    Promise.resolve(image.decode?.())
+    // Wait for the slide's own image, the file that takes over, so the swap never flashes.
+    const image = sliderRef.current?.querySelector<HTMLImageElement>('.swiper-slide img');
+    Promise.resolve(image?.decode?.())
       .catch(() => undefined)
       .then(() => setShown(false));
-  }, [url]);
+  }, [sliderRef]);
   return { posterUrl: shown ? url : undefined, hidePoster };
 }
 

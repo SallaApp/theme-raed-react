@@ -5,6 +5,7 @@ import { useWishlist } from '@salla.sa/twilight-theme-engine/hooks/useWishlist';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { registerNativeBookingHook } from '../../lib/nativeBooking';
 import { withImageFallback } from '../../lib/productImage';
+import { rememberCardImage } from '../../lib/tappedCardImage';
 import { withPriceDash } from '../../lib/priceDash';
 import { useShowPriceAsDash } from './PriceAmount';
 import { WishlistHeartButton } from './WishlistHeartButton';
@@ -78,6 +79,7 @@ export function ProductCard(props: ProductCardProps) {
       ref={ref}
       style={{ display: 'contents' }}
       data-image-placeholder={isPlaceholder ? 'true' : undefined}
+      onClickCapture={(e) => rememberCardImage(props.product.id, e.currentTarget)}
     >
       <EngineProductCard {...props} product={product} />
       {footerEl &&

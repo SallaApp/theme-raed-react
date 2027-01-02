@@ -29,6 +29,12 @@
   }
 }
 
+// "Frequently bought together" draws a 440px placeholder before it knows whether the
+// product has any suggestions, then removes it when there are none and the page jumps.
+.s-bought-together-entry:has(> .s-bought-together-skeleton) {
+  display: none;
+}
+
 // share list
 .share-btns-list {
   @apply absolute z-10 overflow-hidden opacity-0 top-12 bg-white flex items-center flex-col shadow-huge rounded;
@@ -1198,4 +1204,60 @@ salla-quick-buy apple-pay-button {
   inset-inline: 0;
   top: 0;
   z-index: 2;
+  background: center / contain no-repeat;
+}
+
+/* The slider has a 1px border on wider screens: without it here, the image shrinks by 2px
+   when the slider takes over. */
+@media (min-width: 768px) {
+  .product-gallery__poster,
+  .product-pending .s-skeleton-card-image {
+    border: 1px solid transparent;
+  }
+}
+
+/* The loading screen (ProductPending.tsx): the engine's skeleton boxes at the loaded page's
+   offsets, so the image and the title stay put when the page takes over. */
+.product-pending {
+  min-height: 100vh; /* keeps the footer off screen until the page is in */
+
+  .s-skeleton-detail-images img {
+    object-fit: var(--product-image-fit, contain);
+  }
+
+  &--card-image .s-skeleton-card-image {
+    background: var(--product-card-image) center / var(--product-image-fit, contain) no-repeat;
+  }
+
+  @media (min-width: 768px) {
+    .s-skeleton-breadcrumb {
+      margin-bottom: 24px;
+    }
+
+    &--no-trail .s-skeleton-breadcrumb {
+      display: none;
+    }
+
+    &--no-trail .s-skeleton-detail-layout {
+      @apply pt-8;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .s-skeleton-breadcrumb {
+      display: none;
+    }
+
+    /* edge to edge, as `.sidebar` */
+    .s-skeleton-detail-images {
+      margin-inline: -10px;
+      width: calc(100% + 20px);
+      max-width: none;
+      padding-bottom: 10px;
+    }
+
+    .s-skeleton-card-image {
+      border-radius: 0;
+    }
+  }
 }
