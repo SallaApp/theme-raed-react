@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render } from '@testing-library/react';
+import { render, waitFor } from '@testing-library/react';
 import { ProductPage } from '../../../app/components/product/ProductPage';
 
 const product = { id: 1719486212, name: 'Part' };
@@ -43,11 +43,15 @@ vi.mock('../../../app/components/common', () => ({ BlockHookSlot: () => null }))
 vi.mock('../../../app/components/home', () => ({ ProductsSlider: () => null }));
 
 describe('ProductPage reviews', () => {
-  it('hides the reviews block when there is nothing to show, instead of an empty frame', () => {
+  it('hides the reviews block when there is nothing to show, instead of an empty frame', async () => {
     const { container } = render(
       <ProductPage product={product as never} page={{} as never} />
     );
-    const comments = container.querySelector('.salla-comments');
+    const comments = await waitFor(() => {
+      const el = container.querySelector('.salla-comments');
+      expect(el).not.toBeNull();
+      return el;
+    });
     expect(comments?.getAttribute('data-item-id')).toBe(String(product.id));
     expect(comments?.getAttribute('data-hide-when-empty')).toBe('true');
   });

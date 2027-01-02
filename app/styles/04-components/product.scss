@@ -29,6 +29,12 @@
   }
 }
 
+// "Frequently bought together" draws a 440px placeholder before it knows whether the
+// product has any suggestions, then removes it when there are none and the page jumps.
+.s-bought-together-entry:has(> .s-bought-together-skeleton) {
+  display: none;
+}
+
 // share list
 .share-btns-list {
   @apply absolute z-10 overflow-hidden opacity-0 top-12 bg-white flex items-center flex-col shadow-huge rounded;

@@ -14,6 +14,7 @@ import { ProductGallery } from './ProductGallery';
 import { ProductDetails } from './ProductDetails';
 import { AddToCartForm } from './AddToCartForm';
 import { BlockHookSlot } from '../common';
+import { RenderWhenSettled } from '../common/RenderWhenSettled';
 import { ProductsSlider } from '../home';
 
 /** Start the related fetch well before the section enters the viewport (CLS). */
@@ -41,18 +42,20 @@ function RelatedProducts({ productId, title }: { productId: number; title: strin
           early so the fetch + growth happen below the viewport (where they
           don't count as layout shift); the default 50px margin grew in-view. */}
       {relatedCount !== 0 && (
-        <RenderWhenVisible rootMargin={BELOW_FOLD_ROOT_MARGIN} estimatedHeight="0px">
-          <div className="container">
-            <ProductsSlider
-              data={{
-                products: { source: 'related', source_value: productId },
-                title,
-                display_all_url: '',
-              }}
-              onResolve={setRelatedCount}
-            />
-          </div>
-        </RenderWhenVisible>
+        <RenderWhenSettled>
+          <RenderWhenVisible rootMargin={BELOW_FOLD_ROOT_MARGIN} estimatedHeight="0px">
+            <div className="container">
+              <ProductsSlider
+                data={{
+                  products: { source: 'related', source_value: productId },
+                  title,
+                  display_all_url: '',
+                }}
+                onResolve={setRelatedCount}
+              />
+            </div>
+          </RenderWhenVisible>
+        </RenderWhenSettled>
       )}
       <HookSlot name="product:related.end" />
     </>
@@ -166,18 +169,20 @@ export function ProductPage({ product: initialProduct, page }: ProductPageProps)
         // `hideWhenEmpty`: with no comments and no form (a guest on a store where
         // visitors can't comment), the block hides instead of leaving its padded
         // empty frame between the product and the footer.
-        <RenderWhenVisible
-          rootMargin={BELOW_FOLD_ROOT_MARGIN}
-          estimatedHeight="0px"
-          className="s-block--full-bg"
-        >
-          <SallaComments
-            key={commentsKey}
-            itemId={product.id}
-            type={'product' as never}
-            hideWhenEmpty
-          />
-        </RenderWhenVisible>
+        <RenderWhenSettled>
+          <RenderWhenVisible
+            rootMargin={BELOW_FOLD_ROOT_MARGIN}
+            estimatedHeight="0px"
+            className="s-block--full-bg"
+          >
+            <SallaComments
+              key={commentsKey}
+              itemId={product.id}
+              type={'product' as never}
+              hideWhenEmpty
+            />
+          </RenderWhenVisible>
+        </RenderWhenSettled>
       )}
 
       {/* App-block hook `product.single.before_product_recommendations` — between the reviews and related */}
