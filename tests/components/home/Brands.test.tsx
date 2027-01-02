@@ -57,6 +57,13 @@ describe('Brands', () => {
     expect(link?.getAttribute('href')).toBe('/brands');
   });
 
+  it('keeps "View All" when the block has no title', () => {
+    themeSettings.is_more_button_enabled = true;
+    const { container } = render(<Brands data={{ brands: mockBrands }} />);
+    expect(container.querySelector('h2')).toBeNull();
+    expect(container.querySelector('.s-block__display-all')?.getAttribute('href')).toBe('/brands');
+  });
+
   it('leaves "View All" out when the theme turns the more button off', () => {
     themeSettings.is_more_button_enabled = false;
     const { container } = render(<Brands data={{ brands: mockBrands, title: 'Our Brands' }} />);
