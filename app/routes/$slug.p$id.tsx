@@ -1,8 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { Product } from '@salla.sa/twilight-theme-engine/routes/product';
 import type { ProductPageProps } from '@salla.sa/twilight-theme-engine/routes/product';
-import { ProductPendingPreview } from '@salla.sa/twilight-theme-engine/skeleton';
 import { ProductPage } from '../components/product/ProductPage';
+import { ProductPending } from '../components/product/ProductPending';
 import { redirectHomeIfNotFound } from '../lib/productNotFound';
 import { extendProductHead, withThemeHead } from '../lib/seoHead';
 
@@ -24,7 +24,7 @@ export const Route = createFileRoute('/{-$locale}/$slug/p{$id}')({
     }
   },
   head: withThemeHead(Product, extendProductHead),
-  pendingComponent: () => <ProductPendingPreview />,
+  pendingComponent: () => <ProductPending />,
   component: ProductComponent,
 });
 

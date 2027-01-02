@@ -41,6 +41,11 @@ vi.mock('@salla.sa/twilight-components-react/slider', () => ({
   },
 }));
 
+const cardPreview = vi.hoisted(() => ({ current: undefined as unknown }));
+vi.mock('@salla.sa/twilight-theme-engine/api/product', () => ({
+  getProductPreview: () => cardPreview.current,
+}));
+
 vi.mock('@salla.sa/twilight-components-react/social-share', () => ({
   SallaSocialShare: () => null,
 }));
@@ -73,6 +78,7 @@ const slides = (container: HTMLElement) => [
 
 beforeEach(() => {
   for (const key of Object.keys(settings)) delete settings[key];
+  cardPreview.current = undefined;
   (window as unknown as { salla: unknown }).salla = {
     event: { on: vi.fn(), off: vi.fn() },
     storage: { get: vi.fn(() => []) },
@@ -211,6 +217,41 @@ describe('ProductGallery first image', () => {
     const { container } = render(<ProductGallery product={product} />);
 
     await waitFor(() => expect(container.querySelector('.product-gallery__poster')).toBeNull());
+  });
+
+  it("keeps the copy until the slide's own image can be shown", async () => {
+    let decoded = () => {};
+    const decode = vi.fn(() => new Promise<void>((resolve) => (decoded = resolve)));
+    HTMLImageElement.prototype.decode = decode;
+    try {
+      const { container } = render(<ProductGallery product={product} />);
+      await act(async () => {});
+      expect(decode.mock.contexts[0]).toBe(container.querySelector('a.swiper-slide img'));
+      expect(container.querySelector('.product-gallery__poster')).not.toBeNull();
+
+      await act(async () => decoded());
+      expect(container.querySelector('.product-gallery__poster')).toBeNull();
+    } finally {
+      delete (HTMLImageElement.prototype as Partial<HTMLImageElement>).decode;
+    }
+  });
+
+  it("shows the tapped card's photo behind the copy while the gallery's size loads", async () => {
+    cardPreview.current = { image: { url: 'https://cdn.test/a-thumbnail.webp' } };
+    HTMLImageElement.prototype.decode = () => new Promise(() => {});
+    try {
+      const { container } = render(<ProductGallery product={product} />);
+      const poster = container.querySelector<HTMLElement>('.product-gallery__poster');
+      expect(poster?.style.backgroundImage).toContain('https://cdn.test/a-thumbnail.webp');
+      expect(poster?.style.backgroundSize).toBe('contain');
+    } finally {
+      delete (HTMLImageElement.prototype as Partial<HTMLImageElement>).decode;
+    }
+  });
+
+  it("leaves the card's photo out of the server's HTML", () => {
+    cardPreview.current = { image: { url: 'https://cdn.test/a-thumbnail.webp' } };
+    expect(renderToString(<ProductGallery product={product} />)).not.toContain('a-thumbnail');
   });
 
   it('renders no copy and sizes for the model when the first item is 3D', () => {
