@@ -179,6 +179,7 @@ function NavColumn({
                 item.id === activeId ? ' is-active' : ''
               }`}
               aria-expanded={item.id === activeId}
+              data-nav-id={String(item.id)}
               onClick={() => onOpenChild(item)}
             >
               <NavLabel item={item} withImage={hasImages} />
@@ -493,7 +494,7 @@ function HeaderNavDrawer({ items, rootRef, entered, itemsIn, onClose }: HeaderNa
       onClose();
       return;
     }
-    setPath((prev) => prev.slice(0, -1));
+    goBack();
   });
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -508,7 +509,28 @@ function HeaderNavDrawer({ items, rootRef, entered, itemsIn, onClose }: HeaderNa
     (level: number, item: MenuItem) => setPath((prev) => [...prev.slice(0, level), item]),
     []
   );
-  const goBack = useCallback(() => setPath((prev) => prev.slice(0, -1)), []);
+
+  // Closing a column (Back, Escape) unmounts it. When focus was in it, or on the
+  // Back button that hides at the root, it would fall to <body>, out of the
+  // drawer's Tab trap; it goes to the row that opened the column instead.
+  const closedRef = useRef<MenuItem | null>(null);
+  const goBack = () => {
+    closedRef.current = path[path.length - 1] ?? null;
+    setPath(path.slice(0, -1));
+  };
+  useEffect(() => {
+    const closed = closedRef.current;
+    closedRef.current = null;
+    const drawer = drawerRef.current;
+    if (!closed || !drawer) return;
+    const active = document.activeElement;
+    if (active && drawer.contains(active) && !active.closest('[aria-hidden="true"]')) return;
+    const column = drawer.querySelectorAll('.site-nav-drawer__panel')[path.length];
+    const opener = Array.from(
+      column?.querySelectorAll<HTMLElement>('[data-nav-id]') ?? []
+    ).find((row) => row.dataset.navId === String(closed.id));
+    opener?.focus();
+  }, [path]);
 
   // Root column + one column per opened parent. All stay mounted so the track
   // can slide either way.

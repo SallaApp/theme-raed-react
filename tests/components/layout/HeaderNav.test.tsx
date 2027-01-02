@@ -110,6 +110,49 @@ describe('HeaderNav', () => {
     expect(container.querySelector('.site-nav-drawer__browse-all')).toBeTruthy();
   });
 
+  describe('closing a column', () => {
+    const homeRow = (container: HTMLElement) =>
+      container.querySelector<HTMLElement>('.site-nav-drawer__link--parent')!;
+
+    it('moves focus from the closed column back to the row that opened it, on Escape', () => {
+      query.data = items;
+      const { container, getByText } = render(<HeaderNav open onClose={() => {}} />);
+      fireEvent.click(getByText('Home'));
+      const child = getByText('Living room').closest('a')!;
+      child.focus();
+
+      fireEvent.keyDown(document, { key: 'Escape' });
+
+      expect(container.querySelectorAll('.site-nav-drawer__panel').length).toBe(1);
+      expect(document.activeElement).toBe(homeRow(container));
+    });
+
+    it('moves focus off the Back button that hides at the root, to the row that opened the column', () => {
+      query.data = items;
+      const { container, getByText } = render(<HeaderNav open onClose={() => {}} />);
+      fireEvent.click(getByText('Home'));
+      const back = container.querySelector<HTMLButtonElement>('.site-nav-drawer__back')!;
+      back.focus();
+
+      fireEvent.click(back);
+
+      expect(back.getAttribute('aria-hidden')).toBe('true');
+      expect(document.activeElement).toBe(homeRow(container));
+    });
+
+    it('leaves focus where it is when it is still on a row the drawer shows', () => {
+      query.data = items;
+      const { getByText } = render(<HeaderNav open onClose={() => {}} />);
+      fireEvent.click(getByText('Home'));
+      const offers = getByText('Offers').closest('a')!;
+      offers.focus();
+
+      fireEvent.keyDown(document, { key: 'Escape' });
+
+      expect(document.activeElement).toBe(offers);
+    });
+  });
+
   it('starts at the root column again when reopened after closing', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     query.data = items;
