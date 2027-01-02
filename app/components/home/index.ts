@@ -10,3 +10,4 @@ export { ProductsSlider } from './ProductsSlider';
 export { SliderProductsWithHeader } from './SliderProductsWithHeader';
 export { Testimonials } from './Testimonials';
 export { EnhancedSquareBanners } from './EnhancedSquareBanners';
+export { StoreDiscountsTabs } from './StoreDiscountsTabs';

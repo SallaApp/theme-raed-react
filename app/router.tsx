@@ -25,6 +25,7 @@ import {
   ProductsSlider,
   SliderProductsWithHeader,
   EnhancedSquareBanners,
+  StoreDiscountsTabs,
   Testimonials,
 } from './components/home';
 import { TestimonialsSkeleton } from './components/common';
@@ -87,6 +88,8 @@ registerHomeComponents({
   'slider-products-with-header': SliderProductsWithHeader,
   'enhanced-square-banners': EnhancedSquareBanners,
   blog: Blog,
+  // المتجر / تخفيضات: newest and on-sale products in two tabs (TD-18855).
+  'store-discounts-tabs': StoreDiscountsTabs,
 });
 
 // Wrapper `<section>` classes for `featured-products` — the engine only styles
@@ -114,6 +117,11 @@ registerHomeComponentConfig({
   },
   'custom-testimonials': {
     className: 's-block s-block--custom-testimonials s-block--full-bg',
+  },
+  // The tab bar and title plus one row of cards, so a lazy placement doesn't shift the page.
+  'store-discounts-tabs': {
+    className: 's-block s-block--store-discounts-tabs',
+    height: '520px',
   },
   testimonial: {
     className: 's-block s-block--testimonial s-block--full-bg',
