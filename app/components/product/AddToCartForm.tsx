@@ -72,9 +72,17 @@ const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
 const handleChange = (e: React.FormEvent<HTMLFormElement>) => {
   const form = e.currentTarget;
   // Not reportValidity(): it focuses and scrolls to the first empty required option mid-edit.
-  const isComplete = Array.from(form.elements).every(
-    (el) => !(el as HTMLInputElement).willValidate || (el as HTMLInputElement).validity.valid
-  );
+  // File options are filled only after the customer uploads, so they must not block the price refresh.
+  // Native validity is untouched, so add to cart still requires the file.
+  const isComplete = Array.from(form.elements).every((el) => {
+    const input = el as HTMLInputElement;
+    return (
+      input.type === 'file' ||
+      input.name?.startsWith('hidden-options') ||
+      !input.willValidate ||
+      input.validity.valid
+    );
+  });
   if (isComplete) {
     window.salla?.product?.getPrice(new FormData(form));
     return;
