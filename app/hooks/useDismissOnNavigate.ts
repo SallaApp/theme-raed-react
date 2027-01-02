@@ -2,6 +2,7 @@ import {
   useEffect,
   useRef,
   useState,
+  type KeyboardEvent,
   type MouseEvent,
   type PointerEvent,
   type RefObject,
@@ -28,6 +29,11 @@ function blurInside(root: Element | null) {
  * focus moves into the menu (keyboard). Not on the pointer leaving the menu:
  * hiding the panel under the pointer is itself a leave, and would reopen it.
  *
+ * Escape dismisses the menu too, so a panel opened by hover or focus can be
+ * closed without moving away from it (WCAG 1.4.13). Focus inside a panel goes
+ * back to its top-level item's link first, so it isn't left on a hidden link.
+ * The next key or focus move opens the panels again.
+ *
  * `ref` is the menu's root element: spread `menuProps` on it, and add
  * `is-dismissed` to the menu's class while `dismissed`.
  */
@@ -45,6 +51,21 @@ export function useDismissOnNavigate(ref: RefObject<HTMLElement | null>) {
   }, [route, ref]);
 
   const reopen = () => setDismissed(false);
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape') {
+      reopen();
+      return;
+    }
+    const target = event.target as Element;
+    if (target.closest('.s-menu-sub-menu')) {
+      target
+        .closest('.s-menu-root-level')
+        ?.querySelector<HTMLElement>(':scope > a')
+        ?.focus();
+    }
+    setDismissed(true);
+  };
 
   const onPointerOver = (event: PointerEvent) => {
     if (!dismissed) return;
@@ -75,7 +96,7 @@ export function useDismissOnNavigate(ref: RefObject<HTMLElement | null>) {
       },
       onPointerOver,
       onFocus: reopen,
-      onKeyDown: reopen,
+      onKeyDown,
     },
   };
 }

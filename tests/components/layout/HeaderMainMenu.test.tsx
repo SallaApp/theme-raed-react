@@ -374,6 +374,26 @@ describe('HeaderMainMenu', () => {
       expect(menuList(container).classList.contains('is-dismissed')).toBe(false);
     });
 
+    it('closes them on Escape, and takes focus out of the panel to its top-level link', () => {
+      const { container } = render(<HeaderMainMenu />);
+      const sub = container.querySelector<HTMLAnchorElement>('a[href="/sub-1"]')!;
+      sub.focus();
+      fireEvent.keyDown(sub, { key: 'Escape' });
+      expect(menuList(container).classList.contains('is-dismissed')).toBe(true);
+      expect(document.activeElement).toBe(container.querySelector('a[href="/item-1"]'));
+    });
+
+    it('closes them on Escape from a top-level link, and opens them on the next key', () => {
+      const { container } = render(<HeaderMainMenu />);
+      const item = container.querySelector<HTMLAnchorElement>('a[href="/item-2"]')!;
+      item.focus();
+      fireEvent.keyDown(item, { key: 'Escape' });
+      expect(menuList(container).classList.contains('is-dismissed')).toBe(true);
+      expect(document.activeElement).toBe(item);
+      fireEvent.keyDown(item, { key: 'Tab' });
+      expect(menuList(container).classList.contains('is-dismissed')).toBe(false);
+    });
+
     it('keeps them open for the "More" item, which goes nowhere', () => {
       state.items = [1, 2, 3, 4, 5].map((n) => ({ id: n, title: `Item ${n}`, url: `/item-${n}` }));
       state.available = 350;
